@@ -347,6 +347,14 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
             </div>
           </div>
 
+          {/* Product Photo Source Picker (Upload from PC, Google Drive, Studio Presets, Link) */}
+          <ImageSourcePicker
+            compact
+            value={image}
+            onChange={setImage}
+            label="Equipment Photo"
+          />
+
           {/* Pricing, Stock & Logistics */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 border-y border-[#E2E4E8] dark:border-[#262A33] py-4">
             <div>
@@ -447,15 +455,6 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
               />
               <span>Include Free Regional Freight</span>
             </label>
-          </div>
-
-          {/* Product Photo Source Picker (Computer, Google Drive, Studio Presets, Link) */}
-          <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-4">
-            <ImageSourcePicker
-              value={image}
-              onChange={setImage}
-              label="Product Image (Upload from Computer, Google Drive, Studio Presets, or Link)"
-            />
           </div>
 
           {/* Engineering Specifications */}

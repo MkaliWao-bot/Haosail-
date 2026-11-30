@@ -2138,7 +2138,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
                                     compact
                                     value={editImageUrl}
                                     onChange={setEditImageUrl}
-                                    label="Replace Machine Photo (Upload from Computer, Google Drive, Presets, or Link)"
+                                    label="Replace Machine Photo"
                                   />
                                 </div>
                               </div>
