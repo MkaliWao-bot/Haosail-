@@ -74,6 +74,12 @@ export async function connectGoogleDrive(): Promise<string> {
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
       throw new Error('Google Drive authorization popup was closed before finishing.');
     }
+    if (code === 'auth/unauthorized-domain') {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+      throw new Error(
+        `Domain "${host}" is not authorized in Firebase Authentication Settings. Add "${host}" under Authorized domains in Firebase Console or reload this preview.`
+      );
+    }
     if (code === 'auth/popup-blocked') {
       throw new Error('Browser blocked the Google sign-in popup. Please allow popups for this site and try again.');
     }

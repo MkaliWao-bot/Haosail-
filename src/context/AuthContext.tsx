@@ -35,6 +35,7 @@ import {
   handleFirestoreError,
   OperationType,
 } from '../firebase';
+import firebaseConfig from '../../firebase-applet-config.json';
 
 export const BOOTSTRAP_ADMIN_EMAIL = 'felitexcyber001@gmail.com';
 
@@ -195,8 +196,15 @@ async function computeInviteId(email: string): Promise<string> {
 function formatAuthError(error: unknown): string {
   const code = (error as { code?: string })?.code || '';
   switch (code) {
+    case 'auth/unauthorized-domain': {
+      const currentHost =
+        typeof window !== 'undefined' && window.location.hostname
+          ? window.location.hostname
+          : 'this domain';
+      return `Sign-in blocked for "${currentHost}". Add "${currentHost}" in Firebase Console → Project "${firebaseConfig.projectId}" → Authentication → Settings → Authorized domains (or reload the preview if you just connected Firebase).`;
+    }
     case 'auth/operation-not-allowed':
-      return "Email/Password sign-in isn't enabled yet in Firebase Console for project 'haosail'. Enable it under Authentication -> Sign-in method -> Email/Password.";
+      return `This sign-in method isn't enabled yet in Firebase Console for project "${firebaseConfig.projectId}". Enable it under Authentication → Sign-in method, or use Continue with Google.`;
     case 'auth/email-already-in-use':
       return 'An account with this email already exists. Switch to Sign In or reset your password.';
     case 'auth/invalid-credential':
