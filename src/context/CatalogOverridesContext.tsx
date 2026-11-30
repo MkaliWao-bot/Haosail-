@@ -21,6 +21,7 @@ export interface CatalogOverrideRecord {
   inStock: boolean;
   stockCount: number;
   archived?: boolean;
+  image?: string;
   updatedBy?: string;
   updatedAt?: Timestamp;
 }
@@ -107,6 +108,7 @@ interface CatalogOverridesContextValue {
     inStock: boolean;
     stockCount: number;
     archived?: boolean;
+    image?: string | null;
   }) => Promise<{ ok: boolean; error?: string }>;
   setProductArchived: (
     product: Product,
@@ -165,6 +167,15 @@ function mapDocToProduct(docData: CatalogProductDoc): Product {
   };
 }
 
+function sanitizeSafeImageUrl(raw: string): string {
+  const trimmed = raw.trim().slice(0, 1000);
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('data:')) {
+    return '';
+  }
+  return trimmed;
+}
+
 function sanitizeCustomProductPayload(
   input: CreateCatalogProductInput,
   productId: string,
@@ -204,7 +215,7 @@ function sanitizeCustomProductPayload(
     isFreeFreight: Boolean(input.isFreeFreight),
     isPopular: Boolean(input.isPopular),
     isNewArrival: input.isNewArrival ?? true,
-    image: input.image.trim().slice(0, 1000),
+    image: sanitizeSafeImageUrl(input.image),
     powerSource: input.powerSource,
     motor: (input.motor.trim().slice(0, 100) || 'Industrial Motor'),
     voltage: (input.voltage.trim().slice(0, 80) || '230V / 50Hz'),
@@ -301,6 +312,7 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
         price: Math.round(override.priceKes),
         stockCount: clampedStock,
         inStock: Boolean(override.inStock && clampedStock > 0),
+        ...(override.image ? { image: override.image } : {}),
       };
     },
     [overridesMap]
@@ -326,6 +338,7 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
     inStock: boolean;
     stockCount: number;
     archived?: boolean;
+    image?: string | null;
   }): Promise<{ ok: boolean; error?: string }> => {
     if (!user || !user.emailVerified || !isAdmin) {
       return { ok: false, error: 'Verified Administrator sign-in required to edit inventory.' };
@@ -341,6 +354,13 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
     const safeInStock = Boolean(input.inStock && safeStock > 0);
     const prevArchived = overridesMap[cleanId]?.archived ?? false;
     const nextArchived = input.archived !== undefined ? Boolean(input.archived) : prevArchived;
+    const prevImage = overridesMap[cleanId]?.image;
+    const resolvedImage =
+      input.image === null
+        ? undefined
+        : typeof input.image === 'string'
+          ? sanitizeSafeImageUrl(input.image) || undefined
+          : prevImage;
     const path = `catalogOverrides/${cleanId}`;
 
     try {
@@ -350,6 +370,7 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
         inStock: safeInStock,
         stockCount: safeStock,
         archived: nextArchived,
+        ...(resolvedImage ? { image: resolvedImage } : {}),
         updatedBy: user.uid,
         updatedAt: serverTimestamp(),
       });

@@ -78,10 +78,13 @@ async function fetchLiveCatalogOverrides(): Promise<Record<string, CatalogOverri
     return overridesCache.data;
   }
 
-  const dbId = firebaseConfig.firestoreDatabaseId || '(default)';
+  const dbId =
+    (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
   const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
     firebaseConfig.projectId
-  )}/databases/${encodeURIComponent(dbId)}/documents:runQuery`;
+  )}/databases/${encodeURIComponent(dbId)}/documents:runQuery?key=${encodeURIComponent(
+    firebaseConfig.apiKey
+  )}`;
 
   try {
     const res = await fetch(url, {

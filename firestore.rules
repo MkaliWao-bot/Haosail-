@@ -82,7 +82,7 @@ service cloud.firestore {
     // Validation Blueprint: CatalogOverride (/catalogOverrides/{productId})
     function isValidCatalogOverride(data, productId) {
       return data.keys().hasAll(['productId', 'priceKes', 'inStock', 'stockCount', 'updatedBy', 'updatedAt'])
-        && data.keys().hasOnly(['productId', 'priceKes', 'inStock', 'stockCount', 'archived', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['productId', 'priceKes', 'inStock', 'stockCount', 'archived', 'image', 'updatedBy', 'updatedAt'])
         && data.productId is string
         && data.productId == productId
         && isOrderId(data.productId)
@@ -94,6 +94,7 @@ service cloud.firestore {
         && data.stockCount >= 0
         && data.stockCount <= 10000
         && (!('archived' in data) || data.archived is bool)
+        && (!('image' in data) || (data.image is string && data.image.size() >= 1 && data.image.size() <= 1000))
         && data.updatedBy is string
         && data.updatedBy == request.auth.uid
         && isValidId(data.updatedBy)
@@ -234,7 +235,7 @@ service cloud.firestore {
         || (prevStatus == 'dispatched' && nextStatus in ['dispatched', 'completed']);
     }
 
-    // Live Catalog Overrides (publicly readable non-PII pricing/stock/archive; Admin-only writes)
+    // Live Catalog Overrides (publicly readable non-PII pricing/stock/photo/archive; Admin-only writes)
     match /catalogOverrides/{productId} {
       allow get: if isOrderId(productId);
       allow list: if request.query.limit <= 200;
@@ -249,7 +250,7 @@ service cloud.firestore {
         && isValidCatalogOverride(incoming(), productId)
         && incoming().productId == existing().productId
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['priceKes', 'inStock', 'stockCount', 'archived', 'updatedBy', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['priceKes', 'inStock', 'stockCount', 'archived', 'image', 'updatedBy', 'updatedAt']);
 
       allow delete: if isOrderId(productId) && isAdmin();
     }

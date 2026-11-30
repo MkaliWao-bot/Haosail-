@@ -1,6 +1,7 @@
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
+import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -21,6 +22,22 @@ import {
   isEmailConfigured,
   sendTransactionalEmail,
 } from './server/notificationService';
+import {
+  buildLlmsFullTxt,
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildSitemapXml,
+  injectSeoHeadIntoHtml,
+  resolveRequestBaseUrl,
+} from './server/seoAioService';
+import {
+  ensureUploadDirectories,
+  importImageFromGoogleDrive,
+  saveBase64MachineImage,
+  UploadApiError,
+  UPLOAD_ROOT_DIR,
+  verifyAdminCaller,
+} from './server/uploadService';
 
 dotenv.config();
 
@@ -30,7 +47,117 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = 3000;
 
+void ensureUploadDirectories();
+
+// Serve uploaded machinery photos statically with cache headers before catch-all
+app.use(
+  '/uploads',
+  express.static(UPLOAD_ROOT_DIR, {
+    maxAge: '7d',
+    fallthrough: false,
+  })
+);
+
+// Larger JSON limit specifically for image upload routes only
+const uploadJsonParser = express.json({ limit: '8mb' });
+
+app.post('/api/uploads/image', uploadJsonParser, async (req, res) => {
+  const clientIp = req.ip || 'express-client';
+  if (!checkRateLimit(`uploads:${clientIp}`)) {
+    return res.status(429).json({ error: 'Too many upload requests. Please wait a moment.' });
+  }
+
+  try {
+    await verifyAdminCaller(req.headers.authorization);
+    const saved = await saveBase64MachineImage(req.body?.dataUrlOrBase64);
+    return res.status(201).json(saved);
+  } catch (err: unknown) {
+    if (err instanceof UploadApiError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Local image upload error:', err);
+    return res.status(500).json({ error: 'Unable to save uploaded image.' });
+  }
+});
+
+app.post('/api/uploads/from-drive', uploadJsonParser, async (req, res) => {
+  const clientIp = req.ip || 'express-client';
+  if (!checkRateLimit(`uploads:${clientIp}`)) {
+    return res.status(429).json({ error: 'Too many upload requests. Please wait a moment.' });
+  }
+
+  try {
+    await verifyAdminCaller(req.headers.authorization);
+    const saved = await importImageFromGoogleDrive(
+      req.body?.fileId,
+      req.body?.driveAccessToken
+    );
+    return res.status(201).json(saved);
+  } catch (err: unknown) {
+    if (err instanceof UploadApiError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Google Drive image import error:', err);
+    return res.status(500).json({ error: 'Unable to import image from Google Drive.' });
+  }
+});
+
 app.use(express.json({ limit: '64kb' }));
+
+// Search & AI Crawler Discovery Endpoints (SEO & AIO)
+app.get('/robots.txt', (req, res) => {
+  const baseUrl = resolveRequestBaseUrl(req);
+  res
+    .status(200)
+    .set('Content-Type', 'text/plain; charset=utf-8')
+    .set('Cache-Control', 'public, max-age=3600')
+    .send(buildRobotsTxt(baseUrl));
+});
+
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const baseUrl = resolveRequestBaseUrl(req);
+    const xml = await buildSitemapXml(baseUrl);
+    res
+      .status(200)
+      .set('Content-Type', 'application/xml; charset=utf-8')
+      .set('Cache-Control', 'public, max-age=900')
+      .send(xml);
+  } catch (err) {
+    console.error('Sitemap generation error:', err);
+    res.status(500).type('text/plain').send('Unable to generate sitemap.');
+  }
+});
+
+app.get('/llms.txt', async (req, res) => {
+  try {
+    const baseUrl = resolveRequestBaseUrl(req);
+    const markdown = await buildLlmsTxt(baseUrl);
+    res
+      .status(200)
+      .set('Content-Type', 'text/markdown; charset=utf-8')
+      .set('Cache-Control', 'public, max-age=900')
+      .send(markdown);
+  } catch (err) {
+    console.error('llms.txt generation error:', err);
+    res.status(500).type('text/plain').send('Unable to generate llms.txt.');
+  }
+});
+
+app.get('/llms-full.txt', async (req, res) => {
+  try {
+    const baseUrl = resolveRequestBaseUrl(req);
+    const markdown = await buildLlmsFullTxt(baseUrl);
+    res
+      .status(200)
+      .set('Content-Type', 'text/markdown; charset=utf-8')
+      .set('Cache-Control', 'public, max-age=900')
+      .send(markdown);
+  } catch (err) {
+    console.error('llms-full.txt generation error:', err);
+    res.status(500).type('text/plain').send('Unable to generate llms-full.txt.');
+  }
+});
 
 // Health check route for runtime & monitoring
 app.get('/api/health', (_req, res) => {
@@ -136,18 +263,41 @@ app.post('/api/notify', async (req, res) => {
   return res.json(result);
 });
 
-// Mount Vite middleware in dev or static files in production
+// Mount Vite middleware in dev or static files in production with dynamic SEO head injection
 async function startServer() {
   if (process.env.NODE_ENV === 'production') {
-    app.use(express.static(path.join(__dirname, 'dist')));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    const distDir = path.join(__dirname, 'dist');
+    app.use(express.static(distDir, { index: false }));
+    app.get('*', async (req, res) => {
+      try {
+        const rawHtml = await fs.readFile(path.join(distDir, 'index.html'), 'utf-8');
+        const baseUrl = resolveRequestBaseUrl(req);
+        const machineParam = typeof req.query.machine === 'string' ? req.query.machine : undefined;
+        const enrichedHtml = await injectSeoHeadIntoHtml(rawHtml, baseUrl, machineParam);
+        res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(enrichedHtml);
+      } catch {
+        res.sendFile(path.join(distDir, 'index.html'));
+      }
     });
   } else {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    app.get('/', async (req, res, next) => {
+      try {
+        const rawHtml = await fs.readFile(path.resolve(__dirname, 'index.html'), 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+        const baseUrl = resolveRequestBaseUrl(req);
+        const machineParam = typeof req.query.machine === 'string' ? req.query.machine : undefined;
+        const enrichedHtml = await injectSeoHeadIntoHtml(transformed, baseUrl, machineParam);
+        res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(enrichedHtml);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   }
 
@@ -157,3 +307,4 @@ async function startServer() {
 }
 
 startServer();
+

@@ -258,8 +258,8 @@
       "required": ["inviteId", "email", "status", "invitedBy", "createdAt", "updatedAt"]
     },
     "CatalogOverride": {
-      "title": "Live Catalog Price, Inventory & Archive Override",
-      "description": "Admin-managed live price, stock count, and archive visibility override for factory catalog machinery.",
+      "title": "Live Catalog Price, Inventory, Photo & Archive Override",
+      "description": "Admin-managed live price, stock count, photo URL, and archive visibility override for factory catalog machinery.",
       "type": "object",
       "properties": {
         "productId": {
@@ -279,6 +279,11 @@
         },
         "archived": {
           "type": "boolean"
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
         },
         "updatedBy": {
           "type": "string",

@@ -19,8 +19,10 @@ import { QuoteDocumentType } from './utils/quotationPdf';
 import { SpecSheetModal } from './components/SpecSheetModal';
 import { AuthModal } from './components/AuthModal';
 import { LegalComplianceModal, LegalTab } from './components/LegalComplianceModal';
+import { BuyerFaqSection } from './components/BuyerFaqSection';
 import { Footer } from './components/Footer';
 import { initTactileButtonPing } from './utils/tactileClick';
+import { syncRuntimeSeoAndSchema } from './utils/seoManager';
 import { LayoutGrid, GitCompare, ShoppingBag, FileText, X, ArrowRight } from 'lucide-react';
 
 const INITIAL_FILTER_STATE: FilterState = {
@@ -139,12 +141,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Deep link support (?machine=<id>) for shareable WhatsApp/URL machine links
+  // Deep link support (?machine=<id> and ?q=<search>) for shareable URLs & search engines
   const [didCheckUrlMachine, setDidCheckUrlMachine] = useState(false);
   useEffect(() => {
     if (didCheckUrlMachine || liveProducts.length === 0) return;
     const params = new URLSearchParams(window.location.search);
     const machineId = params.get('machine');
+    const urlSearchQuery = params.get('q');
+    if (urlSearchQuery && urlSearchQuery.trim()) {
+      setFilterState((prev) => ({ ...prev, searchQuery: urlSearchQuery.trim() }));
+    }
     if (machineId) {
       const matched = liveProducts.find(
         (p) => p.id === machineId || p.sku.toLowerCase() === machineId.toLowerCase()
@@ -166,6 +172,16 @@ export default function App() {
     }
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
   }, [selectedProduct, didCheckUrlMachine]);
+
+  // Dynamic SEO meta tags & Schema.org JSON-LD synchronization
+  useEffect(() => {
+    syncRuntimeSeoAndSchema({
+      selectedProduct: liveSelectedProduct,
+      activeCategory: filterState.category,
+      currentView,
+      liveProducts,
+    });
+  }, [liveSelectedProduct, filterState.category, currentView, liveProducts]);
 
   const isPrintDocumentOpen = isProformaOpen || Boolean(specSheetState);
 
@@ -455,6 +471,12 @@ export default function App() {
 
             {/* Yard Verification, KRA E-TIMS & County Dispatch Proof Strip */}
             <ShowroomProofSection
+              onOpenProforma={() => handleOpenProforma()}
+              onOpenAdvisor={() => setIsAdvisorOpen(true)}
+            />
+
+            {/* Kenyan Buyer FAQ & Semantic AIO Reference Block */}
+            <BuyerFaqSection
               onOpenProforma={() => handleOpenProforma()}
               onOpenAdvisor={() => setIsAdvisorOpen(true)}
             />

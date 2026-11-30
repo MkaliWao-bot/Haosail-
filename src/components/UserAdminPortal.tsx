@@ -49,6 +49,7 @@ import { formatKSh } from '../utils/currency';
 import { downloadCsvFile } from '../utils/csvExport';
 import { AddEditEquipmentModal } from './AddEditEquipmentModal';
 import { HaoSailLogo } from './HaoSailLogo';
+import { ImageSourcePicker } from './ImageSourcePicker';
 import { useTheme } from '../context/ThemeContext';
 
 export type PortalTab =
@@ -173,6 +174,8 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
   const [editPriceKes, setEditPriceKes] = useState('');
   const [editStockCount, setEditStockCount] = useState('');
   const [editInStock, setEditInStock] = useState(true);
+  const [editImageUrl, setEditImageUrl] = useState('');
+  const [editInitialImage, setEditInitialImage] = useState('');
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [isSavingInventory, setIsSavingInventory] = useState(false);
   const [inventoryNotice, setInventoryNotice] = useState<string | null>(null);
@@ -468,6 +471,8 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
     setEditPriceKes(String(item.price));
     setEditStockCount(String(item.stockCount));
     setEditInStock(item.inStock);
+    setEditImageUrl(item.image);
+    setEditInitialImage(item.image);
   };
 
   const handleQuickStockStep = async (item: Product, delta: number) => {
@@ -497,17 +502,47 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
     setInventoryNotice(null);
     setAdminActionError(null);
     try {
+      const trimmedImage = editImageUrl.trim();
+      const imageChanged = trimmedImage !== editInitialImage;
       const res = await saveCatalogOverride({
         productId,
         priceKes: Number(editPriceKes),
         stockCount: Number(editStockCount),
         inStock: editInStock,
+        ...(imageChanged ? { image: trimmedImage || null } : {}),
       });
       if (res.ok) {
-        setInventoryNotice(`Live price & stock saved for ${productId}.`);
+        setInventoryNotice(`Live price, stock & photo saved for ${productId}.`);
         setEditingProductId(null);
       } else {
         setAdminActionError(res.error || 'Failed to update inventory.');
+      }
+    } finally {
+      setIsSavingInventory(false);
+    }
+  };
+
+  const handleRevertPhotoOverride = async (item: Product) => {
+    setIsSavingInventory(true);
+    setInventoryNotice(null);
+    setAdminActionError(null);
+    try {
+      const res = await saveCatalogOverride({
+        productId: item.id,
+        priceKes: Number(editPriceKes) || item.price,
+        stockCount: Number(editStockCount) || item.stockCount,
+        inStock: editInStock,
+        image: null,
+      });
+      if (res.ok) {
+        const baseProduct = PRODUCTS.find((p) => p.id === item.id);
+        if (baseProduct) {
+          setEditImageUrl(baseProduct.image);
+          setEditInitialImage(baseProduct.image);
+        }
+        setInventoryNotice(`Reverted ${item.sku} photo back to default catalog image.`);
+      } else {
+        setAdminActionError(res.error || 'Failed to revert photo override.');
       }
     } finally {
       setIsSavingInventory(false);
@@ -1968,7 +2003,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
                                       }
                                       className="rounded border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#1C2029] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#111315] dark:text-slate-200 hover:border-[#004B97] cursor-pointer"
                                     >
-                                      {isEditing ? 'Cancel' : 'Edit Price'}
+                                      {isEditing ? 'Cancel' : 'Edit & Photo'}
                                     </button>
                                   )}
 
@@ -2024,63 +2059,87 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
                             </div>
 
                             {isEditing && (
-                              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-2.5 border-t border-[#E2E4E8] dark:border-[#262A33] items-end bg-[#F6F6F4]/60 dark:bg-[#111318]/60 p-2.5 rounded-sm">
-                                <div>
-                                  <label className="block text-[10px] font-mono text-[#5A606B] dark:text-slate-400 mb-1">
-                                    Price (KES)
+                              <div className="space-y-3.5 pt-3 border-t border-[#E2E4E8] dark:border-[#262A33] bg-[#F6F6F4]/60 dark:bg-[#111318]/60 p-3 rounded-sm">
+                                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+                                  <div>
+                                    <label className="block text-[10px] font-mono text-[#5A606B] dark:text-slate-400 mb-1">
+                                      Price (KES)
+                                    </label>
+                                    <input
+                                      type="number"
+                                      min={100}
+                                      max={50000000}
+                                      value={editPriceKes}
+                                      onChange={(e) => setEditPriceKes(e.target.value)}
+                                      className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[#111315] dark:text-white"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block text-[10px] font-mono text-[#5A606B] dark:text-slate-400 mb-1">
+                                      Yard Units
+                                    </label>
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      max={10000}
+                                      value={editStockCount}
+                                      onChange={(e) => setEditStockCount(e.target.value)}
+                                      className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[#111315] dark:text-white"
+                                    />
+                                  </div>
+                                  <label className="inline-flex items-center gap-2 py-1.5 cursor-pointer text-[11px] font-medium text-[#111315] dark:text-slate-200">
+                                    <input
+                                      type="checkbox"
+                                      checked={editInStock}
+                                      onChange={(e) => setEditInStock(e.target.checked)}
+                                      className="rounded border-slate-300 text-[#004B97] cursor-pointer"
+                                    />
+                                    <span>Available for Order</span>
                                   </label>
-                                  <input
-                                    type="number"
-                                    min={100}
-                                    max={50000000}
-                                    value={editPriceKes}
-                                    onChange={(e) => setEditPriceKes(e.target.value)}
-                                    className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[#111315] dark:text-white"
-                                  />
-                                </div>
-                                <div>
-                                  <label className="block text-[10px] font-mono text-[#5A606B] dark:text-slate-400 mb-1">
-                                    Yard Units
-                                  </label>
-                                  <input
-                                    type="number"
-                                    min={0}
-                                    max={10000}
-                                    value={editStockCount}
-                                    onChange={(e) => setEditStockCount(e.target.value)}
-                                    className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[#111315] dark:text-white"
-                                  />
-                                </div>
-                                <label className="inline-flex items-center gap-2 py-1.5 cursor-pointer text-[11px] font-medium text-[#111315] dark:text-slate-200">
-                                  <input
-                                    type="checkbox"
-                                    checked={editInStock}
-                                    onChange={(e) => setEditInStock(e.target.checked)}
-                                    className="rounded border-slate-300 text-[#004B97] cursor-pointer"
-                                  />
-                                  <span>Available for Order</span>
-                                </label>
-                                <div className="flex items-center gap-1.5">
-                                  <button
-                                    type="button"
-                                    disabled={isSavingInventory}
-                                    onClick={() => void handleSaveInventoryEdit(item.id)}
-                                    className="flex-1 rounded-sm bg-[#004B97] hover:bg-[#003B78] px-3 py-1.5 text-[11px] font-semibold text-white cursor-pointer disabled:opacity-50"
-                                  >
-                                    Save Live
-                                  </button>
-                                  {hasOverride && (
+                                  <div className="flex items-center gap-1.5">
                                     <button
                                       type="button"
                                       disabled={isSavingInventory}
-                                      onClick={() => void handleResetOverride(item.id)}
-                                      title="Reset to default catalog price & stock"
-                                      aria-label="Reset override"
-                                      className="rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#1C2029] p-1.5 text-[#5A606B] hover:text-rose-600 cursor-pointer"
+                                      onClick={() => void handleSaveInventoryEdit(item.id)}
+                                      className="flex-1 rounded-sm bg-[#004B97] hover:bg-[#003B78] px-3 py-1.5 text-[11px] font-semibold text-white cursor-pointer disabled:opacity-50"
                                     >
-                                      <RotateCcw className="h-3.5 w-3.5" />
+                                      Save Live
                                     </button>
+                                    {hasOverride && (
+                                      <button
+                                        type="button"
+                                        disabled={isSavingInventory}
+                                        onClick={() => void handleResetOverride(item.id)}
+                                        title="Reset price, stock & photo to default catalog values"
+                                        aria-label="Reset override"
+                                        className="rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#1C2029] p-1.5 text-[#5A606B] hover:text-rose-600 cursor-pointer"
+                                      >
+                                        <RotateCcw className="h-3.5 w-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-3 space-y-2">
+                                  {overridesMap[item.id]?.image && (
+                                    <div className="flex items-center justify-between text-[11px] text-[#5A606B] dark:text-slate-400">
+                                      <span>Custom uploaded photo active for this machine</span>
+                                      <button
+                                        type="button"
+                                        disabled={isSavingInventory}
+                                        onClick={() => void handleRevertPhotoOverride(item)}
+                                        className="font-mono text-[10px] font-semibold text-[#004B97] dark:text-sky-400 hover:underline cursor-pointer"
+                                      >
+                                        Revert to Factory Photo
+                                      </button>
+                                    </div>
                                   )}
+                                  <ImageSourcePicker
+                                    compact
+                                    value={editImageUrl}
+                                    onChange={setEditImageUrl}
+                                    label="Replace Machine Photo (Upload from Computer, Google Drive, Presets, or Link)"
+                                  />
                                 </div>
                               </div>
                             )}

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check, AlertCircle, Image as ImageIcon } from 'lucide-react';
+import { X, AlertCircle } from 'lucide-react';
 import { Category, PowerSource, Product } from '../types/machinery';
 import { CATEGORIES_CONFIG } from '../data/machineryData';
 import { STUDIO_IMAGE_PRESETS } from '../data/studioImageLibrary';
 import { CreateCatalogProductInput } from '../context/CatalogOverridesContext';
+import { ImageSourcePicker } from './ImageSourcePicker';
 
 interface AddEditEquipmentModalProps {
   isOpen: boolean;
@@ -448,68 +449,13 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
             </label>
           </div>
 
-          {/* Product Studio Image Picker */}
-          <div className="space-y-2.5 border-t border-[#E2E4E8] dark:border-[#262A33] pt-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium text-[#111315] dark:text-white flex items-center gap-1.5">
-                <ImageIcon className="h-3.5 w-3.5 text-[#004B97] dark:text-sky-400" />
-                <span>Product Image (Select Studio Preset or Paste Path/URL)</span>
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-              <div className="md:col-span-8 space-y-2">
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
-                  {STUDIO_IMAGE_PRESETS.map((preset) => {
-                    const selected = image === preset.src;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => setImage(preset.src)}
-                        title={`${preset.label} (${preset.category})`}
-                        className={`relative aspect-[4/3] overflow-hidden rounded-sm border transition-all cursor-pointer ${
-                          selected
-                            ? 'border-[#004B97] ring-2 ring-[#004B97]/40'
-                            : 'border-[#E2E4E8] dark:border-[#262A33] opacity-80 hover:opacity-100'
-                        }`}
-                      >
-                        <img
-                          src={preset.src}
-                          alt={preset.label}
-                          className="h-full w-full object-cover"
-                        />
-                        {selected && (
-                          <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#004B97] text-white">
-                            <Check className="h-2.5 w-2.5" />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <input
-                  type="text"
-                  maxLength={1000}
-                  value={image}
-                  onChange={(e) => setImage(e.target.value)}
-                  placeholder="/assets/aistudio/... or https://..."
-                  className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 font-mono text-[11px] text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
-                />
-              </div>
-
-              <div className="md:col-span-4 aspect-[4/3] overflow-hidden rounded-md border border-[#E2E4E8] dark:border-[#262A33] bg-[#ECECE8] dark:bg-[#1C2029]">
-                {image ? (
-                  <img
-                    src={image}
-                    alt="Selected equipment preview"
-                    className="h-full w-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : null}
-              </div>
-            </div>
+          {/* Product Photo Source Picker (Computer, Google Drive, Studio Presets, Link) */}
+          <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-4">
+            <ImageSourcePicker
+              value={image}
+              onChange={setImage}
+              label="Product Image (Upload from Computer, Google Drive, Studio Presets, or Link)"
+            />
           </div>
 
           {/* Engineering Specifications */}
