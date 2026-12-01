@@ -11,6 +11,16 @@ interface CatalogOverrideRecord {
   priceKes: number;
   inStock: boolean;
   stockCount: number;
+  archived?: boolean;
+}
+
+interface CustomCatalogProductRecord {
+  id: string;
+  sku: string;
+  name: string;
+  price: number;
+  inStock: boolean;
+  stockCount: number;
 }
 
 export interface OrderLineInput {
@@ -67,17 +77,26 @@ export class OrderVerificationError extends Error {
   }
 }
 
-let overridesCache: { expiresAt: number; data: Record<string, CatalogOverrideRecord> } = {
+let liveCatalogCache: {
+  expiresAt: number;
+  overrides: Record<string, CatalogOverrideRecord>;
+  customProducts: Record<string, CustomCatalogProductRecord>;
+} = {
   expiresAt: 0,
-  data: {},
+  overrides: {},
+  customProducts: {},
 };
 
-async function fetchLiveCatalogOverrides(): Promise<Record<string, CatalogOverrideRecord>> {
-  const now = Date.now();
-  if (now < overridesCache.expiresAt) {
-    return overridesCache.data;
-  }
-
+async function runFirestoreCollectionQuery(
+  collectionId: string
+): Promise<
+  Array<
+    Record<
+      string,
+      { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean }
+    >
+  >
+> {
   const dbId =
     (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
   const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
@@ -86,51 +105,106 @@ async function fetchLiveCatalogOverrides(): Promise<Record<string, CatalogOverri
     firebaseConfig.apiKey
   )}`;
 
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        structuredQuery: {
-          from: [{ collectionId: 'catalogOverrides' }],
-          limit: 200,
-        },
-      }),
-    });
-    if (!res.ok) {
-      return overridesCache.data;
-    }
-    const rows = (await res.json()) as Array<{
-      document?: {
-        fields?: Record<
-          string,
-          { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean }
-        >;
-      };
-    }>;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId }],
+        limit: 200,
+      },
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Firestore query failed with HTTP ${res.status}`);
+  }
+  const rows = (await res.json()) as Array<{
+    document?: {
+      fields?: Record<
+        string,
+        { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean }
+      >;
+    };
+  }>;
+  return (rows || [])
+    .map((r) => r.document?.fields)
+    .filter(
+      (
+        f
+      ): f is Record<
+        string,
+        { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean }
+      > => Boolean(f)
+    );
+}
 
-    const parsed: Record<string, CatalogOverrideRecord> = {};
-    for (const row of rows || []) {
-      const f = row.document?.fields;
-      if (!f) continue;
+async function fetchLiveCatalogState(): Promise<{
+  overrides: Record<string, CatalogOverrideRecord>;
+  customProducts: Record<string, CustomCatalogProductRecord>;
+}> {
+  const now = Date.now();
+  if (now < liveCatalogCache.expiresAt) {
+    return {
+      overrides: liveCatalogCache.overrides,
+      customProducts: liveCatalogCache.customProducts,
+    };
+  }
+
+  try {
+    const [overrideFieldsList, customFieldsList] = await Promise.all([
+      runFirestoreCollectionQuery('catalogOverrides'),
+      runFirestoreCollectionQuery('catalogProducts'),
+    ]);
+
+    const parsedOverrides: Record<string, CatalogOverrideRecord> = {};
+    for (const f of overrideFieldsList) {
       const productId = f.productId?.stringValue;
       const rawPrice = f.priceKes?.doubleValue ?? Number(f.priceKes?.integerValue);
       const inStock = f.inStock?.booleanValue;
       const stockCount = Number(f.stockCount?.integerValue ?? 0);
+      const archived = f.archived?.booleanValue === true;
       if (productId && Number.isFinite(rawPrice) && typeof inStock === 'boolean') {
-        parsed[productId] = {
+        parsedOverrides[productId] = {
           productId,
           priceKes: rawPrice,
           inStock,
+          stockCount: Number.isFinite(stockCount) ? stockCount : 0,
+          archived,
+        };
+      }
+    }
+
+    const parsedCustom: Record<string, CustomCatalogProductRecord> = {};
+    for (const f of customFieldsList) {
+      const productId = f.productId?.stringValue;
+      const sku = f.sku?.stringValue;
+      const name = f.name?.stringValue;
+      const rawPrice = f.priceKes?.doubleValue ?? Number(f.priceKes?.integerValue);
+      const inStock = f.inStock?.booleanValue ?? true;
+      const stockCount = Number(f.stockCount?.integerValue ?? 0);
+      if (productId && sku && name && Number.isFinite(rawPrice)) {
+        parsedCustom[productId] = {
+          id: productId,
+          sku,
+          name,
+          price: rawPrice,
+          inStock: Boolean(inStock && stockCount > 0),
           stockCount: Number.isFinite(stockCount) ? stockCount : 0,
         };
       }
     }
 
-    overridesCache = { expiresAt: now + 15_000, data: parsed };
-    return parsed;
+    liveCatalogCache = {
+      expiresAt: now + 15_000,
+      overrides: parsedOverrides,
+      customProducts: parsedCustom,
+    };
+    return { overrides: parsedOverrides, customProducts: parsedCustom };
   } catch {
-    return overridesCache.data;
+    return {
+      overrides: liveCatalogCache.overrides,
+      customProducts: liveCatalogCache.customProducts,
+    };
   }
 }
 
@@ -215,7 +289,7 @@ export async function processAuthoritativeOrder(
   const deliveryMode =
     payload.deliveryMode === 'depot-pickup' ? 'depot-pickup' : 'direct-site';
 
-  const overrides = await fetchLiveCatalogOverrides();
+  const { overrides, customProducts } = await fetchLiveCatalogState();
 
   let subtotal = 0;
   let totalUnits = 0;
@@ -225,7 +299,7 @@ export async function processAuthoritativeOrder(
     if (!line || typeof line.productId !== 'string') {
       throw new OrderVerificationError(400, 'Invalid line item product reference.');
     }
-    const baseItem = SERVER_CATALOG_ITEMS[line.productId];
+    const baseItem = customProducts[line.productId] || SERVER_CATALOG_ITEMS[line.productId];
     if (!baseItem) {
       throw new OrderVerificationError(400, `Unknown SKU/product ID: ${line.productId}`);
     }
@@ -239,16 +313,39 @@ export async function processAuthoritativeOrder(
     }
 
     const override = overrides[line.productId];
-    if (override && (!override.inStock || override.stockCount === 0)) {
+    if (override?.archived) {
+      throw new OrderVerificationError(
+        409,
+        `${baseItem.name} (${baseItem.sku}) is no longer available for order.`
+      );
+    }
+
+    const customRecord = customProducts[line.productId];
+    const effectiveInStock = override
+      ? Boolean(override.inStock && override.stockCount > 0)
+      : customRecord
+        ? Boolean(customRecord.inStock && customRecord.stockCount > 0)
+        : true;
+    const effectiveStockCount = override
+      ? override.stockCount
+      : customRecord
+        ? customRecord.stockCount
+        : undefined;
+
+    if (!effectiveInStock || effectiveStockCount === 0) {
       throw new OrderVerificationError(
         409,
         `${baseItem.name} (${baseItem.sku}) is currently out of stock.`
       );
     }
-    if (override && override.stockCount > 0 && qty > override.stockCount) {
+    if (
+      typeof effectiveStockCount === 'number' &&
+      effectiveStockCount > 0 &&
+      qty > effectiveStockCount
+    ) {
       throw new OrderVerificationError(
         409,
-        `Only ${override.stockCount} unit(s) of ${baseItem.name} remaining in stock.`
+        `Only ${effectiveStockCount} unit(s) of ${baseItem.name} remaining in stock.`
       );
     }
 
