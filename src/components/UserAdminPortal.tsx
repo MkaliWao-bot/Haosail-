@@ -86,7 +86,10 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
   const {
     user,
     isAdmin,
+    isTempStaff,
+    isStaffOrAdmin,
     isBootstrappedAdmin,
+    tempStaffSession,
     accountProfile,
     privateInfo,
     userOrders,
@@ -119,6 +122,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
   const [activeTab, setActiveTab] = useState<PortalTab>(() => {
     if (initialTab) return initialTab;
     if (attemptedAdminLogin && isAdmin) return 'admin-overview';
+    if (isTempStaff && !user) return 'admin-inventory';
     return 'profile';
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -127,8 +131,10 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
   useEffect(() => {
     if (attemptedAdminLogin && isAdmin && (activeTab === 'profile' || activeTab === 'orders')) {
       setActiveTab('admin-overview');
+    } else if (isTempStaff && !user && (activeTab === 'profile' || activeTab === 'orders')) {
+      setActiveTab('admin-inventory');
     }
-  }, [attemptedAdminLogin, isAdmin, activeTab]);
+  }, [attemptedAdminLogin, isAdmin, isTempStaff, user, activeTab]);
 
   // Workshop Profile form state
   const [displayName, setDisplayName] = useState('');
@@ -885,7 +891,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
           <div className="space-y-6">
             {/* Identity Summary */}
             <div className="flex items-center gap-3 pb-4 border-b border-[#E2E4E8] dark:border-[#262A33]">
-              {user.photoURL ? (
+              {user?.photoURL ? (
                 <img
                   src={user.photoURL}
                   alt={accountProfile?.displayName || user.displayName || 'Account avatar'}
@@ -894,61 +900,74 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
                 />
               ) : (
                 <div className="h-9 w-9 rounded-full bg-[#004B97] text-white flex items-center justify-center font-mono text-xs font-bold shrink-0">
-                  {(accountProfile?.displayName || user.displayName || user.email || 'H')[0].toUpperCase()}
+                  {(
+                    accountProfile?.displayName ||
+                    user?.displayName ||
+                    user?.email ||
+                    tempStaffSession?.staffName ||
+                    'H'
+                  )[0].toUpperCase()}
                 </div>
               )}
               <div className="min-w-0">
                 <p className="text-xs font-bold text-[#111315] dark:text-white truncate">
-                  {accountProfile?.displayName || user.displayName || 'Workshop Client'}
+                  {accountProfile?.displayName ||
+                    user?.displayName ||
+                    tempStaffSession?.staffName ||
+                    'Workshop Client'}
                 </p>
                 <p className="font-mono text-[10px] text-[#5A606B] dark:text-slate-400 truncate">
-                  {user.email}
+                  {user?.email || 'Server Staff Session'}
                 </p>
                 <p className="mt-0.5 font-mono text-[10px] font-semibold text-[#004B97] dark:text-sky-400">
                   {isBootstrappedAdmin
                     ? 'Root Administrator'
                     : isAdmin
                       ? 'Staff Dispatch Admin'
-                      : 'Verified Buyer'}
+                      : isTempStaff
+                        ? 'Temporary Staff Mode'
+                        : 'Verified Buyer'}
                 </p>
               </div>
             </div>
 
-            {/* Workshop Buyer Section */}
-            <div className="space-y-1">
-              <div className="px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5A606B] dark:text-slate-500">
-                Workshop Account
+            {/* Workshop Buyer Section (only when signed into Firebase Buyer/Admin account) */}
+            {user && (
+              <div className="space-y-1">
+                <div className="px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5A606B] dark:text-slate-500">
+                  Workshop Account
+                </div>
+                <button
+                  type="button"
+                  onClick={() => switchTab('profile')}
+                  className={navButtonClass('profile')}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Building2 className="h-3.5 w-3.5 shrink-0" />
+                    <span>Workshop Profile</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchTab('orders')}
+                  className={navButtonClass('orders')}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <PackageCheck className="h-3.5 w-3.5 shrink-0" />
+                    <span>My Orders</span>
+                  </span>
+                  <span className="font-mono text-[11px] tabular-nums opacity-80">
+                    {userOrders.length}
+                  </span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => switchTab('profile')}
-                className={navButtonClass('profile')}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Building2 className="h-3.5 w-3.5 shrink-0" />
-                  <span>Workshop Profile</span>
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => switchTab('orders')}
-                className={navButtonClass('orders')}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <PackageCheck className="h-3.5 w-3.5 shrink-0" />
-                  <span>My Orders</span>
-                </span>
-                <span className="font-mono text-[11px] tabular-nums opacity-80">
-                  {userOrders.length}
-                </span>
-              </button>
-            </div>
+            )}
 
-            {/* Admin Console Section */}
-            {isAdmin && (
+            {/* Admin & Staff Operations Section */}
+            {isStaffOrAdmin && (
               <div className="space-y-1">
                 <div className="px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                  Admin Operations
+                  {isAdmin ? 'Admin Operations' : 'Temporary Staff Tools'}
                 </div>
                 <button
                   type="button"
@@ -1015,36 +1034,42 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
 
           <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-3 text-[11px] font-mono text-[#5A606B] dark:text-slate-400">
             <div>Nairobi Industrial Yard</div>
-            <div className="text-[10px] opacity-80">UID: {user.uid.slice(0, 12)}…</div>
+            <div className="text-[10px] opacity-80">
+              {user ? `UID: ${user.uid.slice(0, 12)}…` : 'Session: Temporary Staff'}
+            </div>
           </div>
         </aside>
 
         {/* Mobile Quick Horizontal Tab Bar */}
         <div className="flex flex-1 flex-col overflow-hidden">
           <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto border-b border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] px-4 py-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => switchTab('profile')}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer ${
-                activeTab === 'profile'
-                  ? 'bg-[#004B97] text-white'
-                  : 'text-[#5A606B] dark:text-slate-300'
-              }`}
-            >
-              Profile
-            </button>
-            <button
-              type="button"
-              onClick={() => switchTab('orders')}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer ${
-                activeTab === 'orders'
-                  ? 'bg-[#004B97] text-white'
-                  : 'text-[#5A606B] dark:text-slate-300'
-              }`}
-            >
-              Orders ({userOrders.length})
-            </button>
-            {isAdmin && (
+            {user && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => switchTab('profile')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                    activeTab === 'profile'
+                      ? 'bg-[#004B97] text-white'
+                      : 'text-[#5A606B] dark:text-slate-300'
+                  }`}
+                >
+                  Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchTab('orders')}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer ${
+                    activeTab === 'orders'
+                      ? 'bg-[#004B97] text-white'
+                      : 'text-[#5A606B] dark:text-slate-300'
+                  }`}
+                >
+                  Orders ({userOrders.length})
+                </button>
+              </>
+            )}
+            {isStaffOrAdmin && (
               <>
                 <button
                   type="button"
@@ -1108,8 +1133,30 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
           {/* Internally Scrollable Main Workspace Content */}
           <main className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8">
             <div className="mx-auto max-w-6xl space-y-6">
+              {isTempStaff && !isAdmin && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/30 px-4 py-3 text-xs text-amber-950 dark:text-amber-200">
+                  <div className="space-y-0.5">
+                    <span className="font-semibold block">
+                      Temporary Staff Session Active ({tempStaffSession?.staffName || 'Yard Staff'})
+                    </span>
+                    <span className="text-[11px] opacity-90">
+                      <strong>Inventory &amp; Catalog</strong> (prices, stock, new machinery, and PC/link photo uploads) are unlocked and live. Customer orders, B2B PII, and Firebase staff invites stay protected until Firebase Auth domain setup is completed.
+                    </span>
+                  </div>
+                  {activeTab !== 'admin-inventory' && (
+                    <button
+                      type="button"
+                      onClick={() => switchTab('admin-inventory')}
+                      className="btn-press rounded-md bg-[#004B97] hover:bg-[#003B78] px-3 py-1.5 text-[11px] font-semibold text-white cursor-pointer whitespace-nowrap"
+                    >
+                      Go to Inventory &amp; Catalog
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* 1. WORKSHOP PROFILE TAB */}
-              {activeTab === 'profile' && (
+              {activeTab === 'profile' && user && (
                 <section className="rounded-lg border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] p-6 sm:p-8">
                   <div className="border-b border-[#E2E4E8] dark:border-[#262A33] pb-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -1336,7 +1383,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
               )}
 
               {/* 3. ADMIN OVERVIEW DASHBOARD */}
-              {isAdmin && activeTab === 'admin-overview' && (
+              {isStaffOrAdmin && activeTab === 'admin-overview' && (
                 <div className="space-y-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -1570,7 +1617,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
               )}
 
               {/* 4. ADMIN ORDERS & DISPATCH CONSOLE */}
-              {isAdmin && activeTab === 'admin-orders' && (
+              {isStaffOrAdmin && activeTab === 'admin-orders' && (
                 <section className="rounded-lg border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] p-5 sm:p-6 space-y-4">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#E2E4E8] dark:border-[#262A33] pb-4">
                     <div>
@@ -1788,7 +1835,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
               )}
 
               {/* 5. ADMIN INVENTORY & CATALOG CRUD */}
-              {isAdmin && activeTab === 'admin-inventory' && (
+              {isStaffOrAdmin && activeTab === 'admin-inventory' && (
                 <section className="rounded-lg border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] p-5 sm:p-6 space-y-4">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#E2E4E8] dark:border-[#262A33] pb-4">
                     <div>
@@ -2152,7 +2199,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
               )}
 
               {/* 6. ADMIN CUSTOMERS & B2B DIRECTORY */}
-              {isAdmin && activeTab === 'admin-customers' && (
+              {isStaffOrAdmin && activeTab === 'admin-customers' && (
                 <section className="rounded-lg border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] p-5 sm:p-6 space-y-4">
                   <div className="border-b border-[#E2E4E8] dark:border-[#262A33] pb-4">
                     <h1 className="font-display text-xl font-bold text-[#111315] dark:text-white">
@@ -2224,7 +2271,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
               )}
 
               {/* 7. ADMIN STAFF & ACCESS CONTROL */}
-              {isAdmin && activeTab === 'admin-staff' && (
+              {isStaffOrAdmin && activeTab === 'admin-staff' && (
                 <section className="rounded-lg border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] p-5 sm:p-6 space-y-6">
                   <div className="border-b border-[#E2E4E8] dark:border-[#262A33] pb-4 flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -2573,7 +2620,15 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
                         </span>
                       </div>
                       <p className="text-[#5A606B] dark:text-slate-400 leading-relaxed">
-                        Signed in as <span className="font-mono font-semibold text-[#111315] dark:text-white">{user.email}</span> (UID: <span className="font-mono">{user.uid}</span>). You have full access to <strong>Overview</strong>, <strong>Orders &amp; Dispatch</strong>, <strong>Inventory &amp; Catalog</strong>, and <strong>Customers &amp; B2B</strong>. Only the Root Administrator (<span className="font-mono">{BOOTSTRAP_ADMIN_EMAIL}</span>) can invite or revoke other staff accounts.
+                        {user ? (
+                          <>
+                            Signed in as <span className="font-mono font-semibold text-[#111315] dark:text-white">{user.email}</span> (UID: <span className="font-mono">{user.uid}</span>). You have full access to <strong>Overview</strong>, <strong>Orders &amp; Dispatch</strong>, <strong>Inventory &amp; Catalog</strong>, and <strong>Customers &amp; B2B</strong>. Only the Root Administrator (<span className="font-mono">{BOOTSTRAP_ADMIN_EMAIL}</span>) can invite or revoke other staff accounts.
+                          </>
+                        ) : (
+                          <>
+                            Signed in via <strong>Temporary Staff Passcode</strong> as <span className="font-mono font-semibold text-[#111315] dark:text-white">{tempStaffSession?.staffName || 'HaoSail Yard Staff'}</span>. You can manage <strong>Inventory &amp; Catalog</strong>, stock counts, prices, and photo uploads now. Once Firebase Auth is connected for your domain, verified staff emails can also manage dispatch orders and customer profiles.
+                          </>
+                        )}
                       </p>
                     </div>
                   )}

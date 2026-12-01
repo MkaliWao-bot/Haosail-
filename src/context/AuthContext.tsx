@@ -36,8 +36,20 @@ import {
   OperationType,
 } from '../firebase';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { clearTempStaffToken, setTempStaffToken } from '../utils/staffSessionToken';
 
 export const BOOTSTRAP_ADMIN_EMAIL = 'felitexcyber001@gmail.com';
+
+export interface TempStaffSession {
+  staffName: string;
+  roleLabel: string;
+  expiresAt: number;
+}
+
+export interface TempStaffAuthStatus {
+  configured: boolean;
+  mode: 'env' | 'claimed' | 'unclaimed';
+}
 
 export interface UserAccountData {
   uid: string;
@@ -113,7 +125,11 @@ interface AuthContextValue {
   isAuthReady: boolean;
   isSigningIn: boolean;
   isAdmin: boolean;
+  isTempStaff: boolean;
+  isStaffOrAdmin: boolean;
   isBootstrappedAdmin: boolean;
+  tempStaffSession: TempStaffSession | null;
+  tempStaffStatus: TempStaffAuthStatus | null;
   authError: string | null;
   authNotice: string | null;
   accountProfile: UserAccountData | null;
@@ -124,6 +140,9 @@ interface AuthContextValue {
   adminInvites: AdminInviteRecord[];
   clearAuthError: () => void;
   clearAuthNotice: () => void;
+  refreshTempStaffStatus: () => Promise<void>;
+  claimTempStaffPasscode: (passcode: string, staffName?: string) => Promise<boolean>;
+  signInWithTempStaffPasscode: (passcode: string, staffName?: string) => Promise<boolean>;
   signInWithGoogle: () => Promise<boolean>;
   signInWithEmail: (email: string, password: string) => Promise<boolean>;
   signUpWithEmail: (input: {
@@ -232,6 +251,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [tempStaffSession, setTempStaffSession] = useState<TempStaffSession | null>(null);
+  const [tempStaffStatus, setTempStaffStatus] = useState<TempStaffAuthStatus | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [accountProfile, setAccountProfile] = useState<UserAccountData | null>(null);
@@ -242,11 +263,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [adminInvites, setAdminInvites] = useState<AdminInviteRecord[]>([]);
   const [verificationTick, setVerificationTick] = useState(0);
 
+  const isTempStaff = Boolean(tempStaffSession && Date.now() < tempStaffSession.expiresAt);
+  const isStaffOrAdmin = isAdmin || isTempStaff;
+
   const isBootstrappedAdmin = Boolean(
     user?.emailVerified && (user.email || '').toLowerCase() === BOOTSTRAP_ADMIN_EMAIL
   );
 
   const pendingWorkshopRef = useRef<string>('');
+
+  const refreshTempStaffStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/staff-auth/status');
+      if (!res.ok) return;
+      const data = (await res.json()) as TempStaffAuthStatus;
+      if (data && typeof data.configured === 'boolean') {
+        setTempStaffStatus(data);
+      }
+    } catch {
+      // Ignore if backend status is unreachable
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshTempStaffStatus();
+  }, [refreshTempStaffStatus]);
 
   const ensureUserDocuments = useCallback(async (firebaseUser: User) => {
     if (!firebaseUser.emailVerified) {
@@ -640,11 +681,93 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const claimTempStaffPasscode = async (passcode: string, staffName?: string): Promise<boolean> => {
+    setAuthError(null);
+    setAuthNotice(null);
+    setIsSigningIn(true);
+    try {
+      const res = await fetch('/api/staff-auth/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode, staffName }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        token?: string;
+        staffName?: string;
+        roleLabel?: string;
+        expiresAt?: number;
+        error?: string;
+      };
+      if (!res.ok || !body.token) {
+        setAuthError(body.error || 'Unable to set temporary staff passcode.');
+        await refreshTempStaffStatus();
+        return false;
+      }
+      setTempStaffToken(body.token);
+      setTempStaffSession({
+        staffName: body.staffName || 'HaoSail Yard Staff',
+        roleLabel: body.roleLabel || 'Temporary Staff Session',
+        expiresAt: body.expiresAt || Date.now() + 12 * 60 * 60 * 1000,
+      });
+      setTempStaffStatus({ configured: true, mode: 'claimed' });
+      setAuthNotice('Temporary staff passcode activated. Catalog & Inventory tools are unlocked.');
+      return true;
+    } catch {
+      setAuthError('Unable to reach staff authentication service. Please retry.');
+      return false;
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const signInWithTempStaffPasscode = async (
+    passcode: string,
+    staffName?: string
+  ): Promise<boolean> => {
+    setAuthError(null);
+    setAuthNotice(null);
+    setIsSigningIn(true);
+    try {
+      const res = await fetch('/api/staff-auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode, staffName }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        token?: string;
+        staffName?: string;
+        roleLabel?: string;
+        expiresAt?: number;
+        error?: string;
+      };
+      if (!res.ok || !body.token) {
+        setAuthError(body.error || 'Incorrect temporary staff passcode.');
+        return false;
+      }
+      setTempStaffToken(body.token);
+      setTempStaffSession({
+        staffName: body.staffName || 'HaoSail Yard Staff',
+        roleLabel: body.roleLabel || 'Temporary Staff Session',
+        expiresAt: body.expiresAt || Date.now() + 12 * 60 * 60 * 1000,
+      });
+      return true;
+    } catch {
+      setAuthError('Unable to reach staff authentication service. Please retry.');
+      return false;
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
   const signOutUser = async () => {
     setAuthError(null);
     setAuthNotice(null);
     setIsAdmin(false);
-    await signOut(auth);
+    setTempStaffSession(null);
+    clearTempStaffToken();
+    if (auth.currentUser) {
+      await signOut(auth);
+    }
   };
 
   const updateWorkshopDetails = async (input: {
@@ -1010,7 +1133,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthReady,
         isSigningIn,
         isAdmin,
+        isTempStaff,
+        isStaffOrAdmin,
         isBootstrappedAdmin,
+        tempStaffSession,
+        tempStaffStatus,
         authError,
         authNotice,
         accountProfile,
@@ -1021,6 +1148,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         adminInvites,
         clearAuthError: () => setAuthError(null),
         clearAuthNotice: () => setAuthNotice(null),
+        refreshTempStaffStatus,
+        claimTempStaffPasscode,
+        signInWithTempStaffPasscode,
         signInWithGoogle,
         signInWithEmail,
         signUpWithEmail,

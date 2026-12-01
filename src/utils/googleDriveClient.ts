@@ -6,6 +6,7 @@ import {
   signInWithPopup,
 } from 'firebase/auth';
 import { auth } from '../firebase';
+import { getTempStaffToken } from './staffSessionToken';
 
 export const DRIVE_READONLY_SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
 
@@ -238,18 +239,19 @@ export async function uploadLocalMachineImage(
   }
 
   const currentUser = auth.currentUser;
-  if (!currentUser) {
+  const tempToken = getTempStaffToken();
+  const bearerToken = currentUser ? await currentUser.getIdToken() : tempToken;
+  if (!bearerToken) {
     throw new Error('Please sign in as an Admin or Staff member before uploading.');
   }
 
-  const idToken = await currentUser.getIdToken();
   const dataUrlOrBase64 = await optimizeImageToDataUrl(file);
 
   const res = await fetch('/api/uploads/image', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${idToken}`,
+      Authorization: `Bearer ${bearerToken}`,
     },
     body: JSON.stringify({ dataUrlOrBase64 }),
   });
@@ -279,16 +281,17 @@ export async function importDriveImageToServer(
     throw new Error('DRIVE_AUTH_REQUIRED');
   }
   const currentUser = auth.currentUser;
-  if (!currentUser) {
+  const tempToken = getTempStaffToken();
+  const bearerToken = currentUser ? await currentUser.getIdToken() : tempToken;
+  if (!bearerToken) {
     throw new Error('Please sign in as an Admin or Staff member before importing.');
   }
 
-  const idToken = await currentUser.getIdToken();
   const res = await fetch('/api/uploads/from-drive', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${idToken}`,
+      Authorization: `Bearer ${bearerToken}`,
     },
     body: JSON.stringify({
       fileId,

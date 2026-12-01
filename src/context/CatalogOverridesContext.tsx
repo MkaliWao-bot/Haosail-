@@ -14,6 +14,7 @@ import {
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { Category, PowerSource, Product } from '../types/machinery';
 import { useAuth } from './AuthContext';
+import { getTempStaffToken } from '../utils/staffSessionToken';
 
 export interface CatalogOverrideRecord {
   productId: string;
@@ -234,10 +235,45 @@ function sanitizeCustomProductPayload(
 }
 
 export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, isAdmin } = useAuth();
-  const [overridesMap, setOverridesMap] = useState<Record<string, CatalogOverrideRecord>>({});
-  const [customProductsDocs, setCustomProductsDocs] = useState<CatalogProductDoc[]>([]);
+  const { user, isAdmin, isTempStaff } = useAuth();
+  const [firestoreOverridesMap, setFirestoreOverridesMap] = useState<Record<string, CatalogOverrideRecord>>({});
+  const [firestoreCustomDocs, setFirestoreCustomDocs] = useState<CatalogProductDoc[]>([]);
+  const [tempOverridesMap, setTempOverridesMap] = useState<Record<string, CatalogOverrideRecord>>({});
+  const [tempCustomDocs, setTempCustomDocs] = useState<CatalogProductDoc[]>([]);
   const [isLoadingOverrides, setIsLoadingOverrides] = useState(true);
+
+  const reloadServerCatalog = useCallback(async () => {
+    try {
+      const res = await fetch('/api/staff-catalog');
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        overrides?: Record<string, CatalogOverrideRecord>;
+        customProducts?: Record<string, CatalogProductDoc>;
+      };
+      if (data.overrides && typeof data.overrides === 'object') {
+        setTempOverridesMap(data.overrides);
+      }
+      if (data.customProducts && typeof data.customProducts === 'object') {
+        const list = Object.values(data.customProducts);
+        list.sort((a, b) => {
+          const msA = (a as unknown as { createdAtIso?: string }).createdAtIso
+            ? Date.parse((a as unknown as { createdAtIso: string }).createdAtIso)
+            : 0;
+          const msB = (b as unknown as { createdAtIso?: string }).createdAtIso
+            ? Date.parse((b as unknown as { createdAtIso: string }).createdAtIso)
+            : 0;
+          return msB - msA;
+        });
+        setTempCustomDocs(list);
+      }
+    } catch {
+      // Ignore if backend catalog endpoint is unreachable
+    }
+  }, []);
+
+  useEffect(() => {
+    void reloadServerCatalog();
+  }, [reloadServerCatalog]);
 
   useEffect(() => {
     const overridesQuery = query(collection(db, 'catalogOverrides'), limit(200));
@@ -252,7 +288,7 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
             nextMap[data.productId] = data;
           }
         }
-        setOverridesMap(nextMap);
+        setFirestoreOverridesMap(nextMap);
         setIsLoadingOverrides(false);
       },
       (error) => {
@@ -271,7 +307,7 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
           const msB = b.createdAt?.toMillis?.() ?? 0;
           return msB - msA;
         });
-        setCustomProductsDocs(docs);
+        setFirestoreCustomDocs(docs);
       },
       (error) => {
         handleFirestoreError(error, OperationType.LIST, 'catalogProducts');
@@ -283,6 +319,18 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
       unsubscribeProducts();
     };
   }, []);
+
+  const overridesMap = useMemo(
+    () => ({ ...tempOverridesMap, ...firestoreOverridesMap }),
+    [tempOverridesMap, firestoreOverridesMap]
+  );
+
+  const customProductsDocs = useMemo(() => {
+    const byId = new Map<string, CatalogProductDoc>();
+    for (const d of tempCustomDocs) byId.set(d.productId, d);
+    for (const d of firestoreCustomDocs) byId.set(d.productId, d);
+    return Array.from(byId.values());
+  }, [tempCustomDocs, firestoreCustomDocs]);
 
   const customProducts = useMemo(
     () => customProductsDocs.map(mapDocToProduct),
@@ -340,8 +388,11 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
     archived?: boolean;
     image?: string | null;
   }): Promise<{ ok: boolean; error?: string }> => {
-    if (!user || !user.emailVerified || !isAdmin) {
-      return { ok: false, error: 'Verified Administrator sign-in required to edit inventory.' };
+    const firebaseAdminActive = Boolean(user && user.emailVerified && isAdmin);
+    const tempStaffToken = !firebaseAdminActive && isTempStaff ? getTempStaffToken() : null;
+
+    if (!firebaseAdminActive && !tempStaffToken) {
+      return { ok: false, error: 'Verified Administrator or Staff sign-in required to edit inventory.' };
     }
 
     const cleanId = input.productId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
@@ -361,8 +412,36 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
         : typeof input.image === 'string'
           ? sanitizeSafeImageUrl(input.image) || undefined
           : prevImage;
-    const path = `catalogOverrides/${cleanId}`;
 
+    if (!firebaseAdminActive && tempStaffToken) {
+      try {
+        const res = await fetch('/api/staff-catalog/override', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${tempStaffToken}`,
+          },
+          body: JSON.stringify({
+            productId: cleanId,
+            priceKes: safePrice,
+            inStock: safeInStock,
+            stockCount: safeStock,
+            archived: nextArchived,
+            ...(input.image === null ? { image: null } : resolvedImage ? { image: resolvedImage } : {}),
+          }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !body.ok) {
+          return { ok: false, error: body.error || 'Unable to save catalog override.' };
+        }
+        await reloadServerCatalog();
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Unable to reach catalog server.' };
+      }
+    }
+
+    const path = `catalogOverrides/${cleanId}`;
     try {
       await setDoc(doc(db, 'catalogOverrides', cleanId), {
         productId: cleanId,
@@ -371,7 +450,7 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
         stockCount: safeStock,
         archived: nextArchived,
         ...(resolvedImage ? { image: resolvedImage } : {}),
-        updatedBy: user.uid,
+        updatedBy: user!.uid,
         updatedAt: serverTimestamp(),
       });
       return { ok: true };
@@ -401,10 +480,30 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
   const clearCatalogOverride = async (
     productId: string
   ): Promise<{ ok: boolean; error?: string }> => {
-    if (!user || !user.emailVerified || !isAdmin) {
-      return { ok: false, error: 'Verified Administrator sign-in required.' };
+    const firebaseAdminActive = Boolean(user && user.emailVerified && isAdmin);
+    const tempStaffToken = !firebaseAdminActive && isTempStaff ? getTempStaffToken() : null;
+    if (!firebaseAdminActive && !tempStaffToken) {
+      return { ok: false, error: 'Verified Administrator or Staff sign-in required.' };
     }
     const cleanId = productId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+
+    if (!firebaseAdminActive && tempStaffToken) {
+      try {
+        const res = await fetch(`/api/staff-catalog/override/${encodeURIComponent(cleanId)}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${tempStaffToken}` },
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !body.ok) {
+          return { ok: false, error: body.error || 'Unable to clear catalog override.' };
+        }
+        await reloadServerCatalog();
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Unable to clear catalog override.' };
+      }
+    }
+
     const path = `catalogOverrides/${cleanId}`;
     try {
       await deleteDoc(doc(db, 'catalogOverrides', cleanId));
@@ -422,8 +521,10 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
   const createCatalogProduct = async (
     input: CreateCatalogProductInput
   ): Promise<{ ok: boolean; productId?: string; error?: string }> => {
-    if (!user || !user.emailVerified || !isAdmin) {
-      return { ok: false, error: 'Verified Administrator sign-in required to add inventory.' };
+    const firebaseAdminActive = Boolean(user && user.emailVerified && isAdmin);
+    const tempStaffToken = !firebaseAdminActive && isTempStaff ? getTempStaffToken() : null;
+    if (!firebaseAdminActive && !tempStaffToken) {
+      return { ok: false, error: 'Verified Administrator or Staff sign-in required to add inventory.' };
     }
 
     if (!input.name.trim() || !input.sku.trim()) {
@@ -431,6 +532,31 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
     }
     if (!input.image.trim()) {
       return { ok: false, error: 'Select a studio product image or enter a valid image path.' };
+    }
+
+    if (!firebaseAdminActive && tempStaffToken) {
+      try {
+        const res = await fetch('/api/staff-catalog/product', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${tempStaffToken}`,
+          },
+          body: JSON.stringify(input),
+        });
+        const body = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          productId?: string;
+          error?: string;
+        };
+        if (!res.ok || !body.ok) {
+          return { ok: false, error: body.error || 'Unable to add machine to catalog.' };
+        }
+        await reloadServerCatalog();
+        return { ok: true, productId: body.productId };
+      } catch {
+        return { ok: false, error: 'Unable to reach catalog server.' };
+      }
     }
 
     const slugBase = input.sku
@@ -444,10 +570,10 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
     const path = `catalogProducts/${productId}`;
 
     try {
-      const payload = sanitizeCustomProductPayload(input, productId, user.uid);
+      const payload = sanitizeCustomProductPayload(input, productId, user!.uid);
       await setDoc(doc(db, 'catalogProducts', productId), {
         ...payload,
-        createdBy: user.uid,
+        createdBy: user!.uid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -466,14 +592,38 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
     productId: string,
     input: CreateCatalogProductInput
   ): Promise<{ ok: boolean; error?: string }> => {
-    if (!user || !user.emailVerified || !isAdmin) {
-      return { ok: false, error: 'Verified Administrator sign-in required to update catalog.' };
+    const firebaseAdminActive = Boolean(user && user.emailVerified && isAdmin);
+    const tempStaffToken = !firebaseAdminActive && isTempStaff ? getTempStaffToken() : null;
+    if (!firebaseAdminActive && !tempStaffToken) {
+      return { ok: false, error: 'Verified Administrator or Staff sign-in required to update catalog.' };
     }
 
     const cleanId = productId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+
+    if (!firebaseAdminActive && tempStaffToken) {
+      try {
+        const res = await fetch(`/api/staff-catalog/product/${encodeURIComponent(cleanId)}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${tempStaffToken}`,
+          },
+          body: JSON.stringify(input),
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !body.ok) {
+          return { ok: false, error: body.error || 'Unable to update machine details.' };
+        }
+        await reloadServerCatalog();
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Unable to reach catalog server.' };
+      }
+    }
+
     const path = `catalogProducts/${cleanId}`;
     try {
-      const payload = sanitizeCustomProductPayload(input, cleanId, user.uid);
+      const payload = sanitizeCustomProductPayload(input, cleanId, user!.uid);
       const { productId: _pid, ...updatableFields } = payload;
       await updateDoc(doc(db, 'catalogProducts', cleanId), {
         ...updatableFields,
@@ -493,10 +643,30 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
   const deleteCatalogProduct = async (
     productId: string
   ): Promise<{ ok: boolean; error?: string }> => {
-    if (!user || !user.emailVerified || !isAdmin) {
-      return { ok: false, error: 'Verified Administrator sign-in required to remove inventory.' };
+    const firebaseAdminActive = Boolean(user && user.emailVerified && isAdmin);
+    const tempStaffToken = !firebaseAdminActive && isTempStaff ? getTempStaffToken() : null;
+    if (!firebaseAdminActive && !tempStaffToken) {
+      return { ok: false, error: 'Verified Administrator or Staff sign-in required to remove inventory.' };
     }
     const cleanId = productId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+
+    if (!firebaseAdminActive && tempStaffToken) {
+      try {
+        const res = await fetch(`/api/staff-catalog/product/${encodeURIComponent(cleanId)}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${tempStaffToken}` },
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !body.ok) {
+          return { ok: false, error: body.error || 'Unable to remove machine from catalog.' };
+        }
+        await reloadServerCatalog();
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Unable to reach catalog server.' };
+      }
+    }
+
     const path = `catalogProducts/${cleanId}`;
     try {
       await deleteDoc(doc(db, 'catalogProducts', cleanId));

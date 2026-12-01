@@ -3,6 +3,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import firebaseConfig from '../firebase-applet-config.json';
 import { verifyFirebaseIdToken } from './orderService';
+import { verifyTempStaffBearerToken } from './staffAuthService';
 
 const BOOTSTRAP_ADMIN_EMAIL = 'felitexcyber001@gmail.com';
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB max stored image size
@@ -34,6 +35,14 @@ export async function verifyAdminCaller(
   const raw = Array.isArray(bearerHeader) ? bearerHeader[0] : bearerHeader;
   if (!raw || !raw.startsWith('Bearer ')) {
     throw new UploadApiError(401, 'Sign in as an Administrator or Staff member to upload images.');
+  }
+
+  const tempClaims = verifyTempStaffBearerToken(raw);
+  if (tempClaims) {
+    return {
+      uid: `temp_staff:${tempClaims.staffName}`,
+      email: tempClaims.staffName,
+    };
   }
 
   const verified = await verifyFirebaseIdToken(raw);

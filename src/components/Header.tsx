@@ -40,7 +40,7 @@ export const Header: React.FC<HeaderProps> = ({
   activeCategory,
 }) => {
   const { isDarkMode } = useTheme();
-  const { user, isAdmin, accountProfile } = useAuth();
+  const { user, isAdmin, isTempStaff, tempStaffSession, accountProfile } = useAuth();
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#15181E]/95 backdrop-blur-md border-b border-[#E2E4E8] dark:border-[#262A33] transition-colors duration-150">
@@ -129,8 +129,14 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onOpenAuth}
               className="btn-press flex items-center gap-2 rounded-md border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#1C2029] hover:border-[#004B97] dark:hover:border-sky-400 text-[#111315] dark:text-white px-2.5 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap shrink-0"
-              aria-label={user ? 'Workshop Account' : 'Sign In'}
-              title={user ? accountProfile?.displayName || user.email || 'Workshop Account' : 'Sign In / Create Account'}
+              aria-label={user ? 'Workshop Account' : isTempStaff ? 'Staff Console' : 'Sign In'}
+              title={
+                user
+                  ? accountProfile?.displayName || user.email || 'Workshop Account'
+                  : isTempStaff
+                    ? `${tempStaffSession?.staffName || 'HaoSail Staff'} (Temporary Staff Session)`
+                    : 'Sign In / Create Account'
+              }
             >
               {user && (accountProfile?.photoUrl || user.photoURL) ? (
                 <img
@@ -145,13 +151,15 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="hidden sm:inline max-w-[110px] truncate">
                 {user
                   ? (accountProfile?.displayName || user.displayName || 'Account').split(' ')[0]
-                  : 'Sign In'}
+                  : isTempStaff
+                    ? (tempStaffSession?.staffName || 'Staff').split(' ')[0]
+                    : 'Sign In'}
               </span>
-              {user && isAdmin && (
+              {(user && isAdmin) || isTempStaff ? (
                 <span className="hidden md:inline font-mono text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">
-                  Admin
+                  {isAdmin ? 'Admin' : 'Staff'}
                 </span>
-              )}
+              ) : null}
             </button>
           )}
         </div>

@@ -13,6 +13,7 @@ import {
 } from './server/advisorService';
 import {
   OrderVerificationError,
+  invalidateOrderCatalogCache,
   processAuthoritativeOrder,
   verifyFirebaseIdToken,
   VerifyOrderInput,
@@ -38,6 +39,22 @@ import {
   UPLOAD_ROOT_DIR,
   verifyAdminCaller,
 } from './server/uploadService';
+import {
+  claimInitialTempStaffPasscode,
+  getTempStaffAuthStatus,
+  loginWithTempStaffPasscode,
+  StaffAuthError,
+  verifyTempStaffBearerToken,
+} from './server/staffAuthService';
+import {
+  createTempCatalogProduct,
+  deleteTempCatalogOverride,
+  deleteTempCatalogProduct,
+  readTempCatalog,
+  saveTempCatalogOverride,
+  TempCatalogError,
+  updateTempCatalogProduct,
+} from './server/staffCatalogStore';
 
 dotenv.config();
 
@@ -168,6 +185,174 @@ app.get('/api/health', (_req, res) => {
     emailConfigured: isEmailConfigured(),
     timestamp: new Date().toISOString(),
   });
+});
+
+// Temporary Staff Passcode Authentication (used while Firebase domain/auth migration is pending)
+app.get('/api/staff-auth/status', async (_req, res) => {
+  try {
+    const status = await getTempStaffAuthStatus();
+    return res.json(status);
+  } catch (err) {
+    console.error('Staff auth status error:', err);
+    return res.status(500).json({ error: 'Unable to check temporary staff login status.' });
+  }
+});
+
+app.post('/api/staff-auth/claim', async (req, res) => {
+  const clientIp = req.ip || 'express-client';
+  if (!checkRateLimit(`staff-auth:${clientIp}`)) {
+    return res.status(429).json({ error: 'Too many attempts. Please wait a minute and try again.' });
+  }
+  try {
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as {
+      passcode?: unknown;
+      staffName?: unknown;
+    };
+    const session = await claimInitialTempStaffPasscode(body.passcode, body.staffName);
+    return res.status(201).json(session);
+  } catch (err: unknown) {
+    if (err instanceof StaffAuthError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Staff passcode claim error:', err);
+    return res.status(500).json({ error: 'Unable to configure temporary staff passcode.' });
+  }
+});
+
+app.post('/api/staff-auth/login', async (req, res) => {
+  const clientIp = req.ip || 'express-client';
+  if (!checkRateLimit(`staff-auth:${clientIp}`)) {
+    return res.status(429).json({ error: 'Too many login attempts. Please wait a minute.' });
+  }
+  try {
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as {
+      passcode?: unknown;
+      staffName?: unknown;
+    };
+    const session = await loginWithTempStaffPasscode(body.passcode, body.staffName);
+    return res.json(session);
+  } catch (err: unknown) {
+    if (err instanceof StaffAuthError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Staff passcode login error:', err);
+    return res.status(500).json({ error: 'Unable to verify temporary staff passcode.' });
+  }
+});
+
+app.get('/api/staff-auth/session', (req, res) => {
+  const claims = verifyTempStaffBearerToken(req.headers.authorization);
+  if (!claims) {
+    return res.status(401).json({ active: false, error: 'Invalid or expired staff session.' });
+  }
+  return res.json({
+    active: true,
+    staffName: claims.staffName,
+    roleLabel: claims.roleLabel,
+    expiresAt: claims.exp,
+  });
+});
+
+// Temporary Staff Server Catalog Endpoints (public read of catalog overrides/items; Staff/Admin auth for writes)
+app.get('/api/staff-catalog', async (_req, res) => {
+  try {
+    const state = await readTempCatalog();
+    return res.json(state);
+  } catch (err) {
+    console.error('Read temp catalog error:', err);
+    return res.status(500).json({ error: 'Unable to read temporary catalog store.' });
+  }
+});
+
+app.post('/api/staff-catalog/override', async (req, res) => {
+  try {
+    const caller = await verifyAdminCaller(req.headers.authorization);
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<
+      string,
+      unknown
+    >;
+    const record = await saveTempCatalogOverride(body, caller.email || caller.uid);
+    invalidateOrderCatalogCache();
+    return res.json({ ok: true, record });
+  } catch (err: unknown) {
+    if (err instanceof UploadApiError || err instanceof TempCatalogError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Save temp catalog override error:', err);
+    return res.status(500).json({ error: 'Unable to save catalog override.' });
+  }
+});
+
+app.delete('/api/staff-catalog/override/:productId', async (req, res) => {
+  try {
+    await verifyAdminCaller(req.headers.authorization);
+    await deleteTempCatalogOverride(req.params.productId);
+    invalidateOrderCatalogCache();
+    return res.json({ ok: true });
+  } catch (err: unknown) {
+    if (err instanceof UploadApiError || err instanceof TempCatalogError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Delete temp catalog override error:', err);
+    return res.status(500).json({ error: 'Unable to clear catalog override.' });
+  }
+});
+
+app.post('/api/staff-catalog/product', async (req, res) => {
+  try {
+    const caller = await verifyAdminCaller(req.headers.authorization);
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<
+      string,
+      unknown
+    >;
+    const record = await createTempCatalogProduct(body, caller.email || caller.uid);
+    invalidateOrderCatalogCache();
+    return res.status(201).json({ ok: true, productId: record.productId, record });
+  } catch (err: unknown) {
+    if (err instanceof UploadApiError || err instanceof TempCatalogError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Create temp catalog product error:', err);
+    return res.status(500).json({ error: 'Unable to add equipment to temporary catalog.' });
+  }
+});
+
+app.put('/api/staff-catalog/product/:productId', async (req, res) => {
+  try {
+    const caller = await verifyAdminCaller(req.headers.authorization);
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<
+      string,
+      unknown
+    >;
+    const record = await updateTempCatalogProduct(
+      req.params.productId,
+      body,
+      caller.email || caller.uid
+    );
+    invalidateOrderCatalogCache();
+    return res.json({ ok: true, record });
+  } catch (err: unknown) {
+    if (err instanceof UploadApiError || err instanceof TempCatalogError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Update temp catalog product error:', err);
+    return res.status(500).json({ error: 'Unable to update equipment details.' });
+  }
+});
+
+app.delete('/api/staff-catalog/product/:productId', async (req, res) => {
+  try {
+    await verifyAdminCaller(req.headers.authorization);
+    await deleteTempCatalogProduct(req.params.productId);
+    invalidateOrderCatalogCache();
+    return res.json({ ok: true });
+  } catch (err: unknown) {
+    if (err instanceof UploadApiError || err instanceof TempCatalogError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Delete temp catalog product error:', err);
+    return res.status(500).json({ error: 'Unable to delete equipment from temporary catalog.' });
+  }
 });
 
 // Multi-turn Gemini chat endpoint for HaoSail Technical Desk

@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   Lock,
   Check,
+  KeyRound,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { PortalTab, UserAdminPortal } from './UserAdminPortal';
@@ -27,10 +28,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     user,
     isSigningIn,
     isAdmin,
+    isTempStaff,
+    tempStaffStatus,
     authError,
     authNotice,
     clearAuthError,
     clearAuthNotice,
+    refreshTempStaffStatus,
+    claimTempStaffPasscode,
+    signInWithTempStaffPasscode,
     signInWithGoogle,
     signInWithEmail,
     signUpWithEmail,
@@ -45,6 +51,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const [loginPassword, setLoginPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
+  // Temporary Staff Passcode state
+  const [staffLoginSubmode, setStaffLoginSubmode] = useState<'passcode' | 'email'>('passcode');
+  const [tempStaffName, setTempStaffName] = useState('');
+  const [tempPasscode, setTempPasscode] = useState('');
+  const [tempPasscodeConfirm, setTempPasscodeConfirm] = useState('');
+
   const [signupFullName, setSignupFullName] = useState('');
   const [signupWorkshop, setSignupWorkshop] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
@@ -56,28 +68,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   useEffect(() => {
     if (!isOpen) return;
-    if (user && user.emailVerified && isAdmin && attemptedAdminLogin) {
-      setPortalInitialTab('admin-overview');
+    if (authMode === 'admin') {
+      void refreshTempStaffStatus();
     }
-  }, [isOpen, user, isAdmin, attemptedAdminLogin]);
+  }, [isOpen, authMode, refreshTempStaffStatus]);
 
   useEffect(() => {
-    if (!isOpen || (user && user.emailVerified)) return;
+    if (!isOpen) return;
+    if (user && user.emailVerified && isAdmin && attemptedAdminLogin) {
+      setPortalInitialTab('admin-overview');
+    } else if (isTempStaff && !user) {
+      setPortalInitialTab('admin-inventory');
+    }
+  }, [isOpen, user, isAdmin, isTempStaff, attemptedAdminLogin]);
+
+  useEffect(() => {
+    if (!isOpen || (user && user.emailVerified) || isTempStaff) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, user, onClose]);
+  }, [isOpen, user, isTempStaff, onClose]);
 
   if (!isOpen) return null;
 
-  // Signed-in & verified users open directly into the Full-Page User / Admin Portal
-  if (user && user.emailVerified) {
+  // Signed-in verified Firebase users OR active Temporary Staff sessions open the Full-Page Portal
+  if ((user && user.emailVerified) || isTempStaff) {
     return (
       <UserAdminPortal
-        initialTab={portalInitialTab || (isAdmin ? 'admin-overview' : 'profile')}
-        attemptedAdminLogin={attemptedAdminLogin}
+        initialTab={
+          portalInitialTab ||
+          (isAdmin ? 'admin-overview' : isTempStaff ? 'admin-inventory' : 'profile')
+        }
+        attemptedAdminLogin={attemptedAdminLogin || isTempStaff}
         onClose={onClose}
       />
     );
@@ -136,6 +160,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       return;
     }
     await sendPasswordReset(loginEmail);
+  };
+
+  const handleTempStaffSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLocalError(null);
+    const isUnclaimed = tempStaffStatus?.mode === 'unclaimed';
+    if (!tempPasscode.trim()) {
+      setLocalError('Enter a temporary staff passcode.');
+      return;
+    }
+    if (isUnclaimed) {
+      if (tempPasscode.trim().length < 6) {
+        setLocalError('Temporary staff passcode must be at least 6 characters.');
+        return;
+      }
+      if (tempPasscode.trim() !== tempPasscodeConfirm.trim()) {
+        setLocalError('Passcodes do not match.');
+        return;
+      }
+      setAttemptedAdminLogin(true);
+      setPortalInitialTab('admin-inventory');
+      await claimTempStaffPasscode(tempPasscode.trim(), tempStaffName.trim());
+    } else {
+      setAttemptedAdminLogin(true);
+      setPortalInitialTab('admin-inventory');
+      await signInWithTempStaffPasscode(tempPasscode.trim(), tempStaffName.trim());
+    }
   };
 
   const activeError = localError || authError;
@@ -378,16 +429,201 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   {isSigningIn ? 'Creating Account...' : 'Create Account with Email'}
                 </button>
               </form>
+            ) : authMode === 'admin' ? (
+              <div className="space-y-4 text-xs">
+                <div className="grid grid-cols-2 rounded-md border border-[#E2E4E8] dark:border-[#262A33] bg-[#F6F6F4] dark:bg-[#111318] p-1 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStaffLoginSubmode('passcode');
+                      setLocalError(null);
+                      clearAuthError();
+                    }}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded py-1.5 transition-colors cursor-pointer ${
+                      staffLoginSubmode === 'passcode'
+                        ? 'bg-white dark:bg-[#1C2029] text-[#004B97] dark:text-amber-300 shadow-xs'
+                        : 'text-[#5A606B] dark:text-slate-400 hover:text-[#111315] dark:hover:text-white'
+                    }`}
+                  >
+                    <KeyRound className="h-3 w-3" />
+                    <span>Temporary Staff Passcode</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStaffLoginSubmode('email');
+                      setLocalError(null);
+                      clearAuthError();
+                    }}
+                    className={`rounded py-1.5 transition-colors cursor-pointer ${
+                      staffLoginSubmode === 'email'
+                        ? 'bg-white dark:bg-[#1C2029] text-[#004B97] dark:text-white shadow-xs'
+                        : 'text-[#5A606B] dark:text-slate-400 hover:text-[#111315] dark:hover:text-white'
+                    }`}
+                  >
+                    Firebase Admin Email
+                  </button>
+                </div>
+
+                {staffLoginSubmode === 'passcode' ? (
+                  <form onSubmit={handleTempStaffSubmit} className="space-y-3.5">
+                    <div className="rounded-md border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 p-3 text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed">
+                      <span className="font-semibold block mb-0.5">
+                        {tempStaffStatus?.mode === 'unclaimed'
+                          ? 'First-Time Setup: Create Temporary Staff Passcode'
+                          : 'Temporary Staff Access (No Email Required)'}
+                      </span>
+                      {tempStaffStatus?.mode === 'unclaimed'
+                        ? 'Set a shared passcode for your HaoSail staff team right now. They can sign in immediately to manage catalog pricing, stock, equipment listings, and photos while Firebase Auth is pending.'
+                        : 'Enter the shared HaoSail staff passcode to manage Inventory, Equipment, Stock & Photos without email login.'}
+                    </div>
+
+                    <div>
+                      <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
+                        Staff Name / Desk Label (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={60}
+                        value={tempStaffName}
+                        onChange={(e) => setTempStaffName(e.target.value)}
+                        placeholder="e.g. James · Industrial Area Yard"
+                        className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] dark:focus:border-sky-400 focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
+                        {tempStaffStatus?.mode === 'unclaimed'
+                          ? 'Create Temporary Staff Passcode (min. 6 chars) *'
+                          : 'Temporary Staff Passcode *'}
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          minLength={tempStaffStatus?.mode === 'unclaimed' ? 6 : 1}
+                          value={tempPasscode}
+                          onChange={(e) => setTempPasscode(e.target.value)}
+                          placeholder="••••••••"
+                          className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 pr-9 text-[#111315] dark:text-white focus:border-[#004B97] dark:focus:border-sky-400 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label="Toggle passcode visibility"
+                          className="absolute right-2.5 top-2.5 text-[#5A606B] hover:text-[#111315] dark:hover:text-white cursor-pointer"
+                        >
+                          {showPassword ? (
+                            <EyeOff className="h-3.5 w-3.5" />
+                          ) : (
+                            <Eye className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {tempStaffStatus?.mode === 'unclaimed' && (
+                      <div>
+                        <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
+                          Confirm Temporary Staff Passcode *
+                        </label>
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          minLength={6}
+                          value={tempPasscodeConfirm}
+                          onChange={(e) => setTempPasscodeConfirm(e.target.value)}
+                          placeholder="••••••••"
+                          className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] dark:focus:border-sky-400 focus:outline-none"
+                        />
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={isSigningIn}
+                      className="btn-press w-full rounded-md bg-[#004B97] hover:bg-[#003B78] py-2.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
+                    >
+                      {isSigningIn
+                        ? 'Verifying Staff Passcode...'
+                        : tempStaffStatus?.mode === 'unclaimed'
+                          ? 'Save Passcode & Open Staff Console'
+                          : 'Sign In with Staff Passcode'}
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleSignInSubmit} className="space-y-3.5">
+                    <div className="rounded-md border border-[#E2E4E8] dark:border-[#262A33] bg-[#F6F6F4] dark:bg-[#111318] p-3 text-[11px] text-[#5A606B] dark:text-slate-300 leading-relaxed">
+                      <span className="font-semibold text-[#111315] dark:text-white block mb-0.5">
+                        Verified Firebase Admin &amp; Invited Staff
+                      </span>
+                      Sign in with your verified administrator or invited staff email via Password or Google below once your Firebase domain is authorized.
+                    </div>
+
+                    <div>
+                      <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
+                        Email Address *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
+                        placeholder="admin@haosail.ke"
+                        className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] dark:focus:border-sky-400 focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="font-medium text-[#5A606B] dark:text-slate-300">
+                          Password *
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => switchAuthMode('forgot')}
+                          className="font-mono text-[11px] text-[#004B97] dark:text-sky-400 hover:underline cursor-pointer"
+                        >
+                          Forgot password?
+                        </button>
+                      </div>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          value={loginPassword}
+                          onChange={(e) => setLoginPassword(e.target.value)}
+                          placeholder="••••••••"
+                          className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 pr-9 text-[#111315] dark:text-white focus:border-[#004B97] dark:focus:border-sky-400 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label="Toggle password visibility"
+                          className="absolute right-2.5 top-2.5 text-[#5A606B] hover:text-[#111315] dark:hover:text-white cursor-pointer"
+                        >
+                          {showPassword ? (
+                            <EyeOff className="h-3.5 w-3.5" />
+                          ) : (
+                            <Eye className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSigningIn}
+                      className="btn-press w-full rounded-md bg-[#004B97] hover:bg-[#003B78] py-2.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
+                    >
+                      {isSigningIn ? 'Signing In...' : 'Sign In to Admin Console'}
+                    </button>
+                  </form>
+                )}
+              </div>
             ) : (
               <form onSubmit={handleSignInSubmit} className="space-y-3.5 text-xs">
-                {authMode === 'admin' && (
-                  <div className="rounded-md border border-amber-200 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/30 p-3 text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed">
-                    <span className="font-semibold block mb-0.5">Administrator &amp; Invited Staff Access</span>
-                    Sign in with your verified administrator or invited staff email (e.g.{' '}
-                    <span className="font-mono">johndoe@gmail.com</span>) via Password or Google below to open the full-page Operations, Inventory &amp; Dispatch console.
-                  </div>
-                )}
-
                 <div>
                   <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
                     Email Address *
@@ -397,7 +633,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder={authMode === 'admin' ? 'johndoe@gmail.com' : 'you@workshop.co.ke'}
+                    placeholder="you@workshop.co.ke"
                     className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] dark:focus:border-sky-400 focus:outline-none"
                   />
                 </div>
@@ -444,16 +680,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   disabled={isSigningIn}
                   className="btn-press w-full rounded-md bg-[#004B97] hover:bg-[#003B78] py-2.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-60"
                 >
-                  {isSigningIn
-                    ? 'Signing In...'
-                    : authMode === 'admin'
-                      ? 'Sign In to Admin Console'
-                      : 'Sign In with Email'}
+                  {isSigningIn ? 'Signing In...' : 'Sign In with Email'}
                 </button>
               </form>
             )}
 
-            {authMode !== 'forgot' && (
+            {authMode !== 'forgot' && !(authMode === 'admin' && staffLoginSubmode === 'passcode') && (
               <>
                 <div className="relative flex items-center py-0.5">
                   <div className="flex-grow border-t border-[#E2E4E8] dark:border-[#262A33]" />

@@ -5,6 +5,7 @@ import {
 } from './catalogManifest';
 import { sendTransactionalEmail, NotificationResult } from './notificationService';
 import firebaseConfig from '../firebase-applet-config.json';
+import { readTempCatalog } from './staffCatalogStore';
 
 interface CatalogOverrideRecord {
   productId: string;
@@ -87,6 +88,10 @@ let liveCatalogCache: {
   customProducts: {},
 };
 
+export function invalidateOrderCatalogCache(): void {
+  liveCatalogCache.expiresAt = 0;
+}
+
 async function runFirestoreCollectionQuery(
   collectionId: string
 ): Promise<
@@ -151,12 +156,23 @@ async function fetchLiveCatalogState(): Promise<{
   }
 
   try {
-    const [overrideFieldsList, customFieldsList] = await Promise.all([
-      runFirestoreCollectionQuery('catalogOverrides'),
-      runFirestoreCollectionQuery('catalogProducts'),
+    const [overrideFieldsList, customFieldsList, tempState] = await Promise.all([
+      runFirestoreCollectionQuery('catalogOverrides').catch(() => []),
+      runFirestoreCollectionQuery('catalogProducts').catch(() => []),
+      readTempCatalog(),
     ]);
 
     const parsedOverrides: Record<string, CatalogOverrideRecord> = {};
+    for (const [id, ov] of Object.entries(tempState.overrides)) {
+      parsedOverrides[id] = {
+        productId: ov.productId,
+        priceKes: ov.priceKes,
+        inStock: ov.inStock,
+        stockCount: ov.stockCount,
+        archived: ov.archived === true,
+      };
+    }
+
     for (const f of overrideFieldsList) {
       const productId = f.productId?.stringValue;
       const rawPrice = f.priceKes?.doubleValue ?? Number(f.priceKes?.integerValue);
@@ -175,6 +191,17 @@ async function fetchLiveCatalogState(): Promise<{
     }
 
     const parsedCustom: Record<string, CustomCatalogProductRecord> = {};
+    for (const [id, cp] of Object.entries(tempState.customProducts)) {
+      parsedCustom[id] = {
+        id: cp.productId,
+        sku: cp.sku,
+        name: cp.name,
+        price: cp.priceKes,
+        inStock: Boolean(cp.inStock && cp.stockCount > 0),
+        stockCount: cp.stockCount,
+      };
+    }
+
     for (const f of customFieldsList) {
       const productId = f.productId?.stringValue;
       const sku = f.sku?.stringValue;
