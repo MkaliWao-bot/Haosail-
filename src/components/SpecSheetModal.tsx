@@ -48,7 +48,7 @@ export const SpecSheetModal: React.FC<SpecSheetModalProps> = ({
   });
 
   const lipaMonthlyFrom =
-    product.price > 80000 ? Math.round((product.price * 0.7 * (1 + 0.12 * 2)) / 24) : null;
+    product.price >= 400000 ? Math.round((product.price * 0.3 * (1 + 0.12 * 2)) / 24) : null;
 
   const freightLabel =
     product.freightTier === 'heavy-freight'
@@ -194,7 +194,7 @@ export const SpecSheetModal: React.FC<SpecSheetModalProps> = ({
               <div className="grid grid-cols-2 divide-x divide-[#E2E4E8] dark:divide-[#262A33] rounded-md border border-[#E2E4E8] dark:border-[#262A33] bg-[#F6F6F4] dark:bg-[#111318] p-3 print:bg-slate-50 print:border-slate-300 print:divide-slate-300">
                 <div className="pr-3">
                   <span className="block font-mono text-[10px] uppercase text-[#5A606B] dark:text-slate-400 print:text-slate-600">
-                    List Price (Excl. 16% VAT)
+                    List Price (Incl. 16% VAT)
                   </span>
                   <span className="font-mono text-lg font-bold text-[#111315] dark:text-white tabular-nums print:text-slate-900">
                     {formatKSh(product.price)}

@@ -45,7 +45,7 @@ interface ProductDetailModalProps {
   ) => void;
 }
 
-const DEPOSIT_OPTIONS = [20, 30, 40, 50];
+const DEPOSIT_OPTIONS = [70];
 
 const FREIGHT_LABEL_MAP: Record<Product['freightTier'], string> = {
   'standard-ground': 'Standard Courier / Van Dispatch',
@@ -64,11 +64,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   onRequestProforma,
   onOpenSpecSheet,
 }) => {
-  const isLipaPolePoleEligible = Boolean(product && product.price > 80000);
+  const isLipaPolePoleEligible = Boolean(product && product.price >= 400000);
 
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<'lipa-pole-pole' | 'specs' | 'features'>(() =>
-    product && product.price > 80000 ? 'lipa-pole-pole' : 'specs'
+    product && product.price >= 400000 ? 'lipa-pole-pole' : 'specs'
   );
   const [imgFailed, setImgFailed] = useState(false);
   const [isAddedToCart, setIsAddedToCart] = useState(false);
@@ -80,8 +80,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   });
   const [selectedCountyId, setSelectedCountyId] = useState<string>('nairobi');
 
-  // Lipa Pole Pole state (eligible strictly for machines > KES 80,000)
-  const [depositPercent, setDepositPercent] = useState<number>(30);
+  // Lipa Pole Pole state (eligible strictly for machines >= KES 400,000, 70% deposit)
+  const [depositPercent, setDepositPercent] = useState<number>(70);
   const [installmentCadence, setInstallmentCadence] = useState<'monthly' | 'weekly'>('monthly');
   const [loanTenureMonths, setLoanTenureMonths] = useState<number>(12);
   const [loanTenureWeeks, setLoanTenureWeeks] = useState<number>(24);
@@ -95,6 +95,17 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const [applicantCompany, setApplicantCompany] = useState<string>('');
 
   const [isLaunchingCheckout, setIsLaunchingCheckout] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!product) return;
+    setQuantity(1);
+    setImgFailed(false);
+    setDepositPercent(70);
+    setSelectedVoltage(product.specs.voltage.split('/')[0].trim());
+    setActiveTab(product.price >= 400000 ? 'lipa-pole-pole' : 'specs');
+    setPlanSubmitted(false);
+    setShowPlanForm(false);
+  }, [product?.id]);
 
   useEffect(() => {
     if (!product) return;
@@ -171,7 +182,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const activeInstallment =
     installmentCadence === 'monthly' ? monthlyInstallment : weeklyInstallment;
 
-  const previewMonthlyFrom = Math.round((product.price * 0.7 * (1 + annualRate * 2)) / 24);
+  const previewMonthlyFrom = Math.round((product.price * 0.3 * (1 + annualRate * 2)) / 24);
 
   const specRows: Array<{ label: string; value: string }> = [
     { label: 'Motor / Power Unit', value: product.specs.motor },
@@ -399,6 +410,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <div className="flex flex-wrap items-baseline gap-2.5">
                     <span className="font-mono text-3xl font-semibold text-[#111315] dark:text-white tracking-tight tabular-nums">
                       {formatKSh(product.price)}
+                    </span>
+                    <span className="font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                      Incl. 16% VAT
                     </span>
                     {product.originalPrice && product.originalPrice > product.price && (
                       <>
@@ -656,21 +670,17 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <span className="block text-[11px] font-medium text-[#5A606B] dark:text-slate-400 mb-1.5">
-                            Down Payment
+                            Down Payment (Mandatory 70%)
                           </span>
-                          <div className="grid grid-cols-4 gap-1.5">
+                          <div className="flex items-center gap-2">
                             {DEPOSIT_OPTIONS.map((pct) => (
                               <button
                                 key={pct}
                                 type="button"
                                 onClick={() => setDepositPercent(pct)}
-                                className={`py-1.5 rounded-md font-mono text-[11px] font-semibold border transition-colors cursor-pointer ${
-                                  depositPercent === pct
-                                    ? 'border-[#004B97] bg-[#004B97] text-white'
-                                    : 'border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] text-[#111315] dark:text-slate-300 hover:border-[#004B97]'
-                                }`}
+                                className="flex-1 py-1.5 px-3 rounded-md font-mono text-[11px] font-semibold border border-[#004B97] bg-[#004B97] text-white cursor-pointer"
                               >
-                                {pct}%
+                                {pct}% Deposit (30% Balance Financed)
                               </button>
                             ))}
                           </div>

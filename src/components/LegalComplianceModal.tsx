@@ -86,7 +86,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
                   01. Pricing, 16% VAT &amp; KRA eTIMS Compliance
                 </h3>
                 <p>
-                  All catalog equipment prices are quoted in Kenyan Shillings (KES) excluding Value Added Tax unless explicitly labelled otherwise. At checkout and on every official proforma invoice, 16% Kenya Revenue Authority (KRA) VAT is calculated transparently on the taxable subtotal and issued under company PIN <span className="font-mono font-semibold text-[#111315] dark:text-white">{STORE_CONFIG.companyKraPin}</span> with a verifiable eTIMS control reference.
+                  All catalog equipment prices are quoted in Kenyan Shillings (KES) inclusive of 16% Value Added Tax (VAT). At checkout and on every official proforma invoice, the included 16% Kenya Revenue Authority (KRA) VAT component is itemized transparently under company PIN <span className="font-mono font-semibold text-[#111315] dark:text-white">{STORE_CONFIG.companyKraPin}</span> with a verifiable eTIMS control reference.
                 </p>
               </div>
               <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-4">
@@ -141,10 +141,10 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
             <div className="space-y-4">
               <div>
                 <h3 className="font-display text-sm font-bold text-[#111315] dark:text-white mb-1.5">
-                  01. Lipa Pole Pole Equipment Financing (&gt; KSh 80,000)
+                  01. Lipa Pole Pole Equipment Financing (≥ KSh 400,000)
                 </h3>
                 <p>
-                  Workshop owners and contractors procuring equipment orders exceeding KSh 80,000 may select a 20%, 30%, 40%, or 50% down payment settled via M-Pesa Paybill <span className="font-mono text-[#111315] dark:text-white">{STORE_CONFIG.paybill}</span> or RTGS wire, with the financed balance scheduled over 6–24 monthly or 12–52 weekly installments at a transparent 12% per annum flat administrative schedule.
+                  Workshop owners and contractors procuring equipment orders from KSh 400,000 and above qualify for Lipa Pole Pole financing with a 70% down payment settled via M-Pesa Paybill <span className="font-mono text-[#111315] dark:text-white">{STORE_CONFIG.paybill}</span> or RTGS wire, with the 30% financed balance scheduled over 6–24 monthly or 12–52 weekly installments at a transparent 12% per annum flat administrative schedule.
                 </p>
               </div>
               <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-4">

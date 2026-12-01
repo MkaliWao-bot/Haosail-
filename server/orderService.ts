@@ -399,16 +399,14 @@ export async function processAuthoritativeOrder(
       : 0;
 
   const taxableAmount = Math.max(0, subtotal - voucherDiscount + deliveryCost + servicesCost);
-  const vatAmount = Math.round(taxableAmount * 0.16);
-  const grandTotal = taxableAmount + vatAmount;
+  const grandTotal = taxableAmount;
+  const vatAmount = grandTotal - Math.round(grandTotal / 1.16);
 
-  const isLipaPolePoleEligible = subtotal > 80000;
+  const isLipaPolePoleEligible = subtotal >= 400000;
   const isLipaPolePoleActive =
     isLipaPolePoleEligible && payload.settlementMode === 'lipa-pole-pole';
 
-  const validDeposit = [20, 30, 40, 50].includes(Number(payload.depositPercent))
-    ? Number(payload.depositPercent)
-    : 30;
+  const validDeposit = 70;
   const depositDueToday = Math.round((grandTotal * validDeposit) / 100);
   const financedBalance = grandTotal - depositDueToday;
   const annualRate = 0.12;

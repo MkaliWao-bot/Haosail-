@@ -253,12 +253,12 @@ export function downloadQuotationPdf(payload: QuotationPdfPayload): string {
   doc.text(`Account No: ${STORE_CONFIG.bankAccount} (KES)`, margin + 4, y + 15.8);
   doc.text(`M-Pesa Paybill: ${STORE_CONFIG.paybill}  |  Account Ref: ${payload.quoteNumber}`, margin + 4, y + 20.6);
 
-  if (payload.grandTotal > 80000) {
-    const lipaDown = Math.round(payload.grandTotal * 0.2);
+  if (payload.grandTotal >= 400000) {
+    const lipaDown = Math.round(payload.grandTotal * 0.7);
     doc.setTextColor(0, 75, 151);
     doc.setFont('helvetica', 'bold');
     doc.text(
-      `Lipa Pole Pole Option: Reserve with 20% deposit (${formatKSh(lipaDown)}), balance over 3-6 months.`,
+      `Lipa Pole Pole Option: Reserve with 70% deposit (${formatKSh(lipaDown)}), 30% balance over 6-24 months.`,
       margin + 4,
       y + 26.5,
       { maxWidth: leftSummaryW - 8 }
@@ -282,7 +282,7 @@ export function downloadQuotationPdf(payload: QuotationPdfPayload): string {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(90, 96, 107);
-  doc.text('Subtotal (Excl. VAT)', rightSummaryX + 4, y + 7);
+  doc.text('Subtotal (Incl. 16% VAT)', rightSummaryX + 4, y + 7);
   doc.setTextColor(17, 19, 21);
   doc.setFont('helvetica', 'bold');
   doc.text(formatKSh(payload.subtotal), rightSummaryX + rightSummaryW - 4, y + 7, { align: 'right' });
@@ -301,7 +301,7 @@ export function downloadQuotationPdf(payload: QuotationPdfPayload): string {
 
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(90, 96, 107);
-  doc.text('VAT (16% KRA E-TIMS)', rightSummaryX + 4, y + 20);
+  doc.text('Included VAT (16% KRA E-TIMS)', rightSummaryX + 4, y + 20);
   doc.setTextColor(17, 19, 21);
   doc.setFont('helvetica', 'bold');
   doc.text(formatKSh(payload.vat16), rightSummaryX + rightSummaryW - 4, y + 20, { align: 'right' });
@@ -312,7 +312,7 @@ export function downloadQuotationPdf(payload: QuotationPdfPayload): string {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
   doc.setTextColor(17, 19, 21);
-  doc.text('Total Payable', rightSummaryX + 4, y + 32.5);
+  doc.text('Total Payable (Incl. VAT)', rightSummaryX + 4, y + 32.5);
   doc.setFontSize(11);
   doc.setTextColor(0, 75, 151);
   doc.text(formatKSh(payload.grandTotal), rightSummaryX + rightSummaryW - 4, y + 32.5, {
@@ -325,10 +325,8 @@ export function downloadQuotationPdf(payload: QuotationPdfPayload): string {
       doc.addPage();
       y = 18;
     }
-    const down20 = Math.round(payload.grandTotal * 0.2);
-    const bal80 = payload.grandTotal - down20;
-    const down30 = Math.round(payload.grandTotal * 0.3);
-    const bal70 = payload.grandTotal - down30;
+    const down70 = Math.round(payload.grandTotal * 0.7);
+    const bal30 = payload.grandTotal - down70;
 
     doc.setFillColor(240, 247, 255);
     doc.setDrawColor(0, 75, 151);
@@ -343,12 +341,12 @@ export function downloadQuotationPdf(payload: QuotationPdfPayload): string {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.6);
     doc.text(
-      `• 20% Deposit Option: ${formatKSh(down20)}  |  80% Bank / SACCO Financed Principal: ${formatKSh(bal80)}`,
+      `• Required 70% Deposit: ${formatKSh(down70)}  |  30% Bank / SACCO Financed Principal: ${formatKSh(bal30)}`,
       margin + 4,
       y + 11.5
     );
     doc.text(
-      `• 30% Deposit Option: ${formatKSh(down30)}  |  70% Bank / SACCO Financed Principal: ${formatKSh(bal70)}`,
+      `• Qualification: Lipa Pole Pole & Asset-Finance splits apply to machinery orders from KSh 400,000 (all prices 16% VAT inclusive).`,
       margin + 4,
       y + 16.5
     );

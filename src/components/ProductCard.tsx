@@ -24,8 +24,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const [isAddedRecently, setIsAddedRecently] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
-  const isLipaEligible = product.price > 80000;
-  const lipaEntryDeposit = Math.round(product.price * 0.2);
+  const isLipaEligible = product.price >= 400000;
+  const lipaEntryDeposit = Math.round(product.price * 0.7);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -135,7 +135,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="grid grid-cols-2 divide-x divide-[#E2E4E8] dark:divide-[#262A33] border-t border-[#E2E4E8] dark:border-[#262A33] bg-[#F6F6F4]/60 dark:bg-[#111318]/65">
         <div className="px-4 py-3">
           <div className="flex items-center justify-between gap-1 text-[11px] text-[#5A606B] dark:text-slate-400">
-            <span>Cash Price</span>
+            <span>Cash Price (Incl. VAT)</span>
             {product.originalPrice &&
               product.originalPrice > product.price &&
               Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) >= 15 && (
@@ -160,7 +160,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         <div className="px-4 py-3">
           <div className="text-[11px] text-[#5A606B] dark:text-slate-400 truncate">
-            {isLipaEligible ? 'Lipa 20% Down' : 'Settlement'}
+            {isLipaEligible ? 'Lipa 70% Down' : 'Settlement'}
           </div>
           <div
             className={`mt-0.5 font-mono text-[14px] font-semibold tabular-nums truncate ${

@@ -15,13 +15,13 @@ export const STOREFRONT_FAQS: StorefrontFaqItem[] = [
     id: 'faq-etims-sacco',
     question: 'Do you issue KRA eTIMS tax invoices and proforma packs for SACCO or bank asset finance?',
     answer:
-      'Yes. Every online quote and order generates an official KRA eTIMS-ready proforma invoice (inclusive of 16% VAT breakdown), machinery technical spec sheet, and Commercial Asset-Finance Pack addressed to your company, SACCO, or Kenyan bank.',
+      'Yes. All catalog prices are 16% VAT inclusive, and every online quote and order generates an official KRA eTIMS-ready proforma invoice (with itemized 16% VAT breakdown), machinery technical spec sheet, and Commercial Asset-Finance Pack addressed to your company, SACCO, or Kenyan bank.',
   },
   {
     id: 'faq-lipa-pole-pole',
     question: 'How does Lipa Pole Pole flexible workshop financing work?',
     answer:
-      'Machines priced at KSh 80,000 or above qualify for Lipa Pole Pole installment checkout: lock your unit with a 20% to 50% deposit via M-Pesa Paybill 408282 or Bank RTGS, then clear the balance over 3, 6, 9, or 12 months or flexible weekly cycles.',
+      'Machines and orders from KSh 400,000 and above qualify for Lipa Pole Pole installment checkout: lock your unit with a 70% deposit via M-Pesa Paybill 408282 or Bank RTGS, then clear the 30% balance over 6 to 24 months or flexible weekly cycles.',
   },
   {
     id: 'faq-delivery-counties',

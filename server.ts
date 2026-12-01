@@ -204,11 +204,7 @@ app.post('/api/staff-auth/claim', async (req, res) => {
     return res.status(429).json({ error: 'Too many attempts. Please wait a minute and try again.' });
   }
   try {
-    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as {
-      passcode?: unknown;
-      staffName?: unknown;
-    };
-    const session = await claimInitialTempStaffPasscode(body.passcode, body.staffName);
+    const session = await claimInitialTempStaffPasscode(req.body?.passcode, req.body?.staffName);
     return res.status(201).json(session);
   } catch (err: unknown) {
     if (err instanceof StaffAuthError) {
@@ -225,11 +221,7 @@ app.post('/api/staff-auth/login', async (req, res) => {
     return res.status(429).json({ error: 'Too many login attempts. Please wait a minute.' });
   }
   try {
-    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as {
-      passcode?: unknown;
-      staffName?: unknown;
-    };
-    const session = await loginWithTempStaffPasscode(body.passcode, body.staffName);
+    const session = await loginWithTempStaffPasscode(req.body?.passcode, req.body?.staffName);
     return res.json(session);
   } catch (err: unknown) {
     if (err instanceof StaffAuthError) {

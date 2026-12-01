@@ -147,8 +147,8 @@ export const ProformaInvoiceModal: React.FC<ProformaInvoiceModalProps> = ({
     deliveryMode === 'direct-site' ? currentCounty.tailgateCost : currentCounty.depotPickupCost;
   const deliveryCost = quoteItems.length === 0 ? 0 : subtotal > 200000 ? 0 : rawDelivery;
   const taxableSubtotal = subtotal + deliveryCost;
-  const vat16 = Math.round(taxableSubtotal * 0.16);
-  const grandTotal = taxableSubtotal + vat16;
+  const grandTotal = taxableSubtotal;
+  const vat16 = grandTotal - Math.round(grandTotal / 1.16);
 
   const handleAddMachineToQuote = (machine: Product) => {
     setQuoteItems((prev) => {
@@ -227,10 +227,10 @@ export const ProformaInvoiceModal: React.FC<ProformaInvoiceModalProps> = ({
       '',
       ...itemLines,
       '',
-      `Subtotal (Excl. VAT): ${formatKSh(subtotal)}`,
+      `Subtotal (Incl. 16% VAT): ${formatKSh(subtotal)}`,
       `Freight: ${deliveryCost === 0 ? 'FREE' : formatKSh(deliveryCost)}`,
-      `VAT (16% KRA E-TIMS): ${formatKSh(vat16)}`,
-      `Total Payable: ${formatKSh(grandTotal)}`,
+      `Included VAT (16% KRA E-TIMS): ${formatKSh(vat16)}`,
+      `Total Payable (Incl. VAT): ${formatKSh(grandTotal)}`,
       `Valid Until: ${validUntilDate}`,
     ]
       .filter((line) => line !== undefined)
@@ -778,7 +778,7 @@ export const ProformaInvoiceModal: React.FC<ProformaInvoiceModalProps> = ({
             {/* Right Col: Totals */}
             <div className="sm:col-span-5 space-y-2 text-xs">
               <div className="flex justify-between text-[#5A606B] dark:text-slate-400">
-                <span>Subtotal (Excl. VAT)</span>
+                <span>Subtotal (Incl. 16% VAT)</span>
                 <span className="font-mono font-semibold text-[#111315] dark:text-white tabular-nums">
                   {formatKSh(subtotal)}
                 </span>
@@ -790,22 +790,22 @@ export const ProformaInvoiceModal: React.FC<ProformaInvoiceModalProps> = ({
                 </span>
               </div>
               <div className="flex justify-between text-[#5A606B] dark:text-slate-400">
-                <span>VAT (16% KRA E-TIMS)</span>
+                <span>Included VAT (16% KRA E-TIMS)</span>
                 <span className="font-mono font-semibold text-[#111315] dark:text-white tabular-nums">
                   {formatKSh(vat16)}
                 </span>
               </div>
               <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-2.5 flex justify-between text-sm sm:text-base text-[#111315] dark:text-white font-bold">
-                <span className="font-display">Total Payable (KES)</span>
+                <span className="font-display">Total Payable (KES · Incl. VAT)</span>
                 <span className="text-[#004B97] dark:text-sky-400 font-mono tabular-nums">
                   {formatKSh(grandTotal)}
                 </span>
               </div>
 
-              {grandTotal > 80000 && (
+              {grandTotal >= 400000 && (
                 <div className="rounded border border-[#004B97]/20 dark:border-sky-400/25 bg-[#004B97]/5 dark:bg-sky-950/30 px-3 py-2 text-[11px] font-mono text-[#004B97] dark:text-sky-300 tabular-nums">
-                  Lipa Pole Pole Option: Reserve with 20% down (
-                  <strong>{formatKSh(Math.round(grandTotal * 0.2))}</strong>)
+                  Lipa Pole Pole Option: Reserve with 70% down (
+                  <strong>{formatKSh(Math.round(grandTotal * 0.7))}</strong>)
                 </div>
               )}
             </div>
@@ -823,15 +823,15 @@ export const ProformaInvoiceModal: React.FC<ProformaInvoiceModalProps> = ({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-[11px] tabular-nums">
                 <div className="rounded border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] px-3 py-2">
-                  <span className="text-[#5A606B] dark:text-slate-400 block">20% Client Deposit / 80% Financed</span>
+                  <span className="text-[#5A606B] dark:text-slate-400 block">70% Client Deposit / 30% Financed</span>
                   <span className="font-semibold text-[#111315] dark:text-white">
-                    {formatKSh(Math.round(grandTotal * 0.2))} down · {formatKSh(grandTotal - Math.round(grandTotal * 0.2))} loan
+                    {formatKSh(Math.round(grandTotal * 0.7))} down · {formatKSh(grandTotal - Math.round(grandTotal * 0.7))} balance
                   </span>
                 </div>
                 <div className="rounded border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] px-3 py-2">
-                  <span className="text-[#5A606B] dark:text-slate-400 block">30% Client Deposit / 70% Financed</span>
+                  <span className="text-[#5A606B] dark:text-slate-400 block">Lipa Pole Pole Qualification</span>
                   <span className="font-semibold text-[#111315] dark:text-white">
-                    {formatKSh(Math.round(grandTotal * 0.3))} down · {formatKSh(grandTotal - Math.round(grandTotal * 0.3))} loan
+                    {grandTotal >= 400000 ? 'Eligible (Order ≥ KSh 400,000)' : 'Requires Order ≥ KSh 400,000'}
                   </span>
                 </div>
               </div>

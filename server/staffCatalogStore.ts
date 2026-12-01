@@ -4,6 +4,10 @@ import path from 'path';
 const DATA_DIR = path.resolve(process.cwd(), 'server', '.data');
 const TEMP_CATALOG_FILE = path.resolve(DATA_DIR, 'temp-catalog.json');
 
+async function ensureCatalogDir(): Promise<void> {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+}
+
 export interface TempCatalogOverrideRecord {
   productId: string;
   priceKes: number;
@@ -114,7 +118,7 @@ export async function readTempCatalog(): Promise<TempCatalogState> {
 }
 
 async function writeTempCatalog(state: TempCatalogState): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
+  await ensureCatalogDir();
   const tmpFile = `${TEMP_CATALOG_FILE}.${process.pid}.${Date.now()}.tmp`;
   await fs.writeFile(tmpFile, JSON.stringify(state, null, 2), { encoding: 'utf-8', mode: 0o600 });
   await fs.rename(tmpFile, TEMP_CATALOG_FILE);

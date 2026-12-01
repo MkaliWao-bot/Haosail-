@@ -43,8 +43,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     (sum, item) => sum + item.product.specs.weightLbs * item.quantity,
     0
   );
-  const estimatedTax = Math.round(subtotal * 0.16);
-  const total = subtotal + estimatedTax;
+  const total = subtotal;
+  const estimatedTax = total - Math.round(total / 1.16);
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
@@ -352,7 +352,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   {/* Order Total Summary */}
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs font-normal">
                     <div className="flex justify-between text-slate-600">
-                      <span>Machinery Subtotal:</span>
+                      <span>Machinery Subtotal (Incl. VAT):</span>
                       <span className="text-slate-900 font-semibold">{formatKSh(subtotal)}</span>
                     </div>
                     <div className="flex justify-between text-slate-600 mt-1">
@@ -360,11 +360,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <span className="text-emerald-700 font-semibold">Complimentary (Over KSh 200,000)</span>
                     </div>
                     <div className="flex justify-between text-slate-600 mt-1">
-                      <span>Estimated VAT (16% KRA):</span>
+                      <span>Included VAT (16% KRA):</span>
                       <span className="text-slate-900 font-normal">{formatKSh(estimatedTax)}</span>
                     </div>
                     <div className="border-t border-slate-200 mt-2 pt-2 flex justify-between text-sm text-slate-900">
-                      <span className="font-bold">Total Due (KES):</span>
+                      <span className="font-bold">Total Due (KES · Incl. VAT):</span>
                       <span className="text-[#004b97] font-semibold tracking-tight">{formatKSh(total)}</span>
                     </div>
                   </div>

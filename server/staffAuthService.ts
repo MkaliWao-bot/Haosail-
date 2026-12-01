@@ -5,8 +5,6 @@ import path from 'path';
 const DATA_DIR = path.resolve(process.cwd(), 'server', '.data');
 const PASSCODE_FILE = path.resolve(DATA_DIR, 'staff-passcode.json');
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
-
-// Session signing secret: uses env var when configured, else ephemeral random 32-byte key in memory
 const EPHEMERAL_SESSION_SECRET = crypto.randomBytes(32);
 
 function getSessionSigningKey(): Buffer {
@@ -45,7 +43,7 @@ export class StaffAuthError extends Error {
   }
 }
 
-function getEnvPasscode(): string {
+function getEnvTempPasscode(): string {
   return (process.env.STAFF_TEMP_PASSCODE || '').trim();
 }
 
@@ -74,7 +72,7 @@ async function readStoredPasscode(): Promise<StoredPasscodeRecord | null> {
 }
 
 export async function getTempStaffAuthStatus(): Promise<TempStaffAuthStatus> {
-  if (getEnvPasscode().length > 0) {
+  if (getEnvTempPasscode()) {
     return { configured: true, mode: 'env' };
   }
   const stored = await readStoredPasscode();
@@ -176,10 +174,10 @@ export async function claimInitialTempStaffPasscode(
   roleLabel: string;
   expiresAt: number;
 }> {
-  if (getEnvPasscode().length > 0) {
+  if (getEnvTempPasscode()) {
     throw new StaffAuthError(
       409,
-      'A temporary staff passcode is already configured in server settings.'
+      'Temporary staff passcode is already configured via server environment.'
     );
   }
 
@@ -187,7 +185,7 @@ export async function claimInitialTempStaffPasscode(
   if (existing) {
     throw new StaffAuthError(
       409,
-      'Temporary staff passcode has already been set. Sign in with the active passcode.'
+      'A temporary staff passcode has already been set. Sign in with that passcode.'
     );
   }
 
@@ -196,12 +194,15 @@ export async function claimInitialTempStaffPasscode(
   }
   const passcode = passcodeInput.trim();
   if (passcode.length < 6 || passcode.length > 128) {
-    throw new StaffAuthError(400, 'Passcode must be between 6 and 128 characters.');
+    throw new StaffAuthError(
+      400,
+      'Temporary staff passcode must be between 6 and 128 characters.'
+    );
   }
 
+  const staffName = sanitizeStaffName(staffNameInput);
   const salt = crypto.randomBytes(16);
   const derived = crypto.scryptSync(passcode, salt, 64);
-  const staffName = sanitizeStaffName(staffNameInput);
 
   await fs.mkdir(DATA_DIR, { recursive: true });
   const record: StoredPasscodeRecord = {
@@ -221,7 +222,7 @@ export async function claimInitialTempStaffPasscode(
     if ((err as { code?: string })?.code === 'EEXIST') {
       throw new StaffAuthError(
         409,
-        'Temporary staff passcode has already been set. Sign in with the active passcode.'
+        'A temporary staff passcode has already been set. Sign in with that passcode.'
       );
     }
     throw err;
@@ -243,22 +244,23 @@ export async function loginWithTempStaffPasscode(
     throw new StaffAuthError(400, 'Enter the temporary staff passcode.');
   }
   const candidate = passcodeInput.trim();
-  const envPasscode = getEnvPasscode();
+  const staffName = sanitizeStaffName(staffNameInput);
 
-  if (envPasscode.length > 0) {
+  const envPasscode = getEnvTempPasscode();
+  if (envPasscode) {
     const a = crypto.createHash('sha256').update(candidate).digest();
     const b = crypto.createHash('sha256').update(envPasscode).digest();
     if (!crypto.timingSafeEqual(a, b)) {
       throw new StaffAuthError(401, 'Incorrect temporary staff passcode.');
     }
-    return issueTempStaffToken(sanitizeStaffName(staffNameInput));
+    return issueTempStaffToken(staffName);
   }
 
   const stored = await readStoredPasscode();
   if (!stored) {
     throw new StaffAuthError(
       404,
-      'No temporary staff passcode has been set yet. Set one first using the setup form.'
+      'No temporary staff passcode has been set yet. Create one in the setup form first.'
     );
   }
 
@@ -273,5 +275,5 @@ export async function loginWithTempStaffPasscode(
     throw new StaffAuthError(401, 'Incorrect temporary staff passcode.');
   }
 
-  return issueTempStaffToken(sanitizeStaffName(staffNameInput));
+  return issueTempStaffToken(staffName);
 }

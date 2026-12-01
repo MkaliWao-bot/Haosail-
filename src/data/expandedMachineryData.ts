@@ -27,13 +27,35 @@ import comboWoodworkerImg from '../assets/images/prod_combo_woodworker_179553155
 import waterPumpImg from '../assets/images/prod_water_pump_1795531553975.jpg';
 import silentCompressorImg from '../assets/images/kenyan_silent_compressor_1794998110381.jpg';
 import rotaryHammerImg from '../assets/images/prod_rotary_hammer_1795531556008.jpg';
+import oilDrainerImg from '../assets/images/prod_oil_drainer_1795531212605.jpg';
+import greasePumpImg from '../assets/images/pneumatic_grease_pump_1792571650905.jpg';
+import sprayBoothImg from '../assets/images/prod_spray_booth_1795531128923.jpg';
+import toolboxCartImg from '../assets/images/prod_toolbox_cart_1795531215123.jpg';
+import airCompressorImg from '../assets/images/prod_air_compressor_1795531214485.jpg';
+import electricPressureWasherImg from '../assets/images/prod_electric_washer_clean.jpg';
+import foamMachineImg from '../assets/images/prod_foam_machine_1795531212010.jpg';
+
+import pdfTyreChangerFullArmImg from '../assets/images/pdf_tyre_changer_full_arm.jpg';
+import pdfTruckTyreChangerImg from '../assets/images/pdf_truck_tyre_changer.jpg';
+import pdfTruckVulcanizerImg from '../assets/images/pdf_truck_vulcanizer.jpg';
+import pdfScissorLiftHighRiseImg from '../assets/images/pdf_scissor_lift_high_rise.jpg';
+import pdfPitRackImg from '../assets/images/pdf_pit_rack.jpg';
+import pdfSpringCompressorImg from '../assets/images/pdf_spring_compressor.jpg';
+import pdfSafetyStandsImg from '../assets/images/pdf_safety_stands.jpg';
+import pdfBatteryTesterImg from '../assets/images/pdf_battery_tester_dy3015c.jpg';
+import pdfImpactWrenchImg from '../assets/images/pdf_impact_wrench.jpg';
+import pdfHydraulicPress30tImg from '../assets/images/pdf_hydraulic_press_30t.jpg';
+import pdfVacSingleMotorImg from '../assets/images/pdf_vac_single_motor.jpg';
+import pdfMultifunctionWood16inImg from '../assets/images/pdf_multifunction_wood_16in.jpg';
+import pdfWoodPlanerStandaloneImg from '../assets/images/pdf_wood_planer_standalone.jpg';
+import pdfEdgeBanderMfImg from '../assets/images/pdf_edge_bander_mf.jpg';
 
 export const EXPANDED_HAOSAIL_MACHINES: Product[] = [
   // ============================================================================
   // AUTO MAINTENANCE & GARAGE (+9 items -> 21 total)
   // ============================================================================
 
-  // 42. Portable Mid-Rise Scissor Car Lift 3.5T
+  // 42. Portable Mid-Rise Scissor Car Lift 3.5T (550,000)
   {
     id: 'hs-sl-435k',
     sku: 'HS-HSL350C-LFT',
@@ -43,8 +65,8 @@ export const EXPANDED_HAOSAIL_MACHINES: Product[] = [
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'vehicle-lifts',
     subCategoryLabel: 'Vehicle Lifts (2P / 4P / Scissor)',
-    price: 435000,
-    originalPrice: 485000,
+    price: 550000,
+    originalPrice: 610000,
     rating: 4.9,
     reviewsCount: 22,
     inStock: true,
@@ -81,18 +103,18 @@ export const EXPANDED_HAOSAIL_MACHINES: Product[] = [
     ]
   },
 
-  // 43. Automatic Auto A/C Recovery & Recharging Machine
+  // 43. Automatic Auto A/C Recovery & Recharging Machine (HaoSail X568 / AC-600) 350,000
   {
     id: 'hs-acr-365k',
     sku: 'HS-AC600-R134',
-    name: 'Automatic Car A/C Refrigerant Recovery & Recharge Station HaoSail AC-600',
+    name: 'Automatic Car A/C Refrigerant Recovery & Recharge Station HaoSail X568 / AC-600',
     subtitle: '4-Stage R134a Recovery, Deep Vacuum, Oil Injection & Electronic Scale Charging',
     category: 'auto-maintenance',
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'ac-diagnostics',
     subCategoryLabel: 'A/C Service & Diagnostics',
-    price: 365000,
-    originalPrice: 410000,
+    price: 350000,
+    originalPrice: 390000,
     rating: 4.8,
     reviewsCount: 19,
     inStock: true,
@@ -223,7 +245,7 @@ export const EXPANDED_HAOSAIL_MACHINES: Product[] = [
     ]
   },
 
-  // 46. Heavy-Duty 12V/24V Battery Charger & Boost Starter
+  // 46. Heavy-Duty 12V/24V Battery Charger & Boost Starter 50,000
   {
     id: 'hs-bc-24k',
     sku: 'HS-BC600-STR',
@@ -233,8 +255,8 @@ export const EXPANDED_HAOSAIL_MACHINES: Product[] = [
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'lubrication',
     subCategoryLabel: 'Garage Power & Maintenance',
-    price: 24000,
-    originalPrice: 28500,
+    price: 50000,
+    originalPrice: 58000,
     rating: 4.7,
     reviewsCount: 44,
     inStock: true,
@@ -981,7 +1003,7 @@ export const EXPANDED_HAOSAIL_MACHINES: Product[] = [
     ]
   },
 
-  // 62. Full 5-in-1 Multi-Function Combination Woodworking Machine
+  // 62. Full 5-in-1 Multi-Function Combination Woodworking Machine 180,000
   {
     id: 'hs-cw-130k',
     sku: 'HS-ML393-5IN1',
@@ -991,8 +1013,8 @@ export const EXPANDED_HAOSAIL_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'cnc-shaping',
     subCategoryLabel: 'Combo Machines & Shapers',
-    price: 130000,
-    originalPrice: 148000,
+    price: 180000,
+    originalPrice: 205000,
     rating: 4.8,
     reviewsCount: 36,
     inStock: true,
@@ -1309,6 +1331,1633 @@ export const EXPANDED_HAOSAIL_MACHINES: Product[] = [
       '1/2" Pneumatic Twin-Hammer Air Impact Wrench (680 Nm)',
       '2 SDS Masonry Bits + Flat & Point Demolition Chisels',
       'Heavy-Duty Blow-Molded Workshop Carry Case'
+    ]
+  },
+
+  // ============================================================================
+  // 2026 PRICELIST ADDITIONS — AUTO MAINTENANCE (+19 items)
+  // ============================================================================
+
+  // 69. Full-Arm Assist Tyre Changer HaoSail TC-980 (280,000)
+  {
+    id: 'hs-tc-full-280k',
+    sku: 'HS-TC980-AST',
+    name: 'Full-Arm Assist Tyre Changer Machine HaoSail TC-980 Tilt-Back',
+    subtitle: 'Pneumatic Tilt-Back Column with Run-Flat & Low-Profile Right Assist Arm (10"–26")',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'tyre-wheel',
+    subCategoryLabel: 'Tyre & Wheel Service',
+    price: 280000,
+    originalPrice: 315000,
+    rating: 4.9,
+    reviewsCount: 19,
+    inStock: true,
+    stockCount: 6,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isPopular: true,
+    isNewArrival: true,
+    powerSource: 'corded-230v',
+    image: pdfTyreChangerFullArmImg,
+    specs: {
+      motor: '1.1 kW (1.5 HP) High-Torque Reversible Motor',
+      voltage: '230V / 1-Phase / 50Hz (8–10 Bar Air)',
+      amperage: '10.0 Amps',
+      capacity: 'External Clamp: 10"–24" · Internal Clamp: 12"–26"',
+      footprint: '1,120 mm W x 960 mm D x 1,920 mm H',
+      weightLbs: 680,
+      warrantyYears: 3,
+      rpm: '7 / 14 RPM Dual-Speed Turntable + Pneumatic Tilt Column',
+      arborOrSpindle: 'Right Pneumatic Helper Arm with Bead Depressor Roller & Lifting Disc',
+    },
+    description: 'Heavy commercial full-arm automatic tyre changer built for run-flat tyres, SUV low-profile alloy rims, and high-volume urban tyre fitment centers.',
+    features: [
+      'Pneumatic tilt-back main tower locks at the push of a pedal for fast repeat wheel swaps',
+      'Multifunction right assist arm presses stiff run-flat sidewalls effortlessly without rim scuffing',
+      '2,500 kg pneumatic side bead breaker cylinder with dual-axis articulation blade',
+      'Built-in air filter-regulator-lubricator (FRL) protects pneumatic valves and pistons'
+    ],
+    includedItems: [
+      'HaoSail TC-980 Full-Arm Assist Tyre Changer',
+      'Pneumatic Right-Side Helper Column with Roller & Presser',
+      'Filter-Regulator-Lubricator & Clip-On Tyre Inflator Gauge',
+      'Alloy Rim Plastic Protectors & Tyre Lever Bar'
+    ]
+  },
+
+  // 70. Heavy Truck & Bus Tyre Changer HaoSail TTC-560 (950,000)
+  {
+    id: 'hs-tc-trk-950k',
+    sku: 'HS-TTC560-TRK',
+    name: 'Heavy Truck & Bus Tyre Changer Machine HaoSail TTC-560 Electro-Hydraulic',
+    subtitle: 'Universal 14"–26" Electro-Hydraulic Rim Clamping for Trucks, Buses & Tractors',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'tyre-wheel',
+    subCategoryLabel: 'Tyre & Wheel Service',
+    price: 950000,
+    originalPrice: 1050000,
+    rating: 5.0,
+    reviewsCount: 11,
+    inStock: true,
+    stockCount: 3,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isPopular: true,
+    isNewArrival: true,
+    powerSource: '3-phase-400v',
+    image: pdfTruckTyreChangerImg,
+    specs: {
+      motor: '2.2 kW Gearbox Motor + 1.5 kW Hydraulic Pump Unit',
+      voltage: '400V / 3-Phase / 50Hz',
+      amperage: '9.5 Amps',
+      capacity: '14"–26" Rim Diameter · Max Wheel Dia: 1,600 mm · Max Width: 780 mm',
+      footprint: '2,000 mm L x 1,550 mm W x 1,050 mm H',
+      weightLbs: 1250,
+      warrantyYears: 3,
+      rpm: 'Dual-Direction Hydraulic Chuck Rotation · 24V Safe Remote Console',
+      arborOrSpindle: 'Self-Centering 4-Jaw Hydraulic Chuck (Max Wheel Weight 500 kg)',
+    },
+    description: 'Commercial electro-hydraulic truck, bus, and agricultural tyre changer designed for transport fleet depots, highway tyre bays, and PSV Sacco workshops.',
+    features: [
+      'Lifts, clamps, breaks beads, and mounts 17.5"–26" tubeless and split-ring truck tyres effortlessly',
+      'Portable low-voltage 24V joystick control pedestal lets one technician monitor both sides',
+      'Hydraulic traveling tool carriage rotates bevel disc and mounting hook into position rapidly',
+      'Quickly adjustable chuck jaw extensions adapt from light trucks to heavy prime movers'
+    ],
+    includedItems: [
+      'HaoSail TTC-560 Heavy Truck Tyre Changer Chassis',
+      'Mobile 24V Control Pedestal with Joystick & Foot Pedals',
+      'Heavy Truck Bead Clamp, Long Tyre Bar & Grease Bucket Holder'
+    ]
+  },
+
+  // 71. Heavy Truck Tyre Vulcanizer Machine HaoSail VZ-900 (90,000)
+  {
+    id: 'hs-vlc-trk-90k',
+    sku: 'HS-VZ900-TRK',
+    name: 'Heavy Truck & Tractor Tyre Vulcanizer Machine HaoSail VZ-900 Pedestal',
+    subtitle: 'Dual-Head Floor Stand Thermostatic Vulcanizer for Truck Sidewalls & Crown Repairs',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'tyre-wheel',
+    subCategoryLabel: 'Tyre & Wheel Service',
+    price: 90000,
+    originalPrice: 105000,
+    rating: 4.9,
+    reviewsCount: 16,
+    inStock: true,
+    stockCount: 8,
+    freightTier: 'freight-ltl',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'corded-230v',
+    image: pdfTruckVulcanizerImg,
+    specs: {
+      motor: 'Dual 500W (1,000W Total) Thermostatic Heating Plates',
+      voltage: '230V / 1-Phase / 50Hz',
+      amperage: '4.5 Amps',
+      capacity: 'Truck & Agricultural Tyres 6.50–20 up to 12.00R20 & 11R22.5',
+      footprint: '650 mm L x 420 mm W x 1,450 mm H',
+      weightLbs: 155,
+      warrantyYears: 2,
+      rpm: '140°C–165°C Auto Constant Heat · 0–120 Min Timer',
+      arborOrSpindle: 'Screw-Jack Handwheel C-Arm + Rotating Contoured Heating Shoes',
+    },
+    description: 'Deep-throat pedestal truck tyre vulcanizer engineered for repairing deep tread cuts, shoulder injuries, and inner-tube splices on heavy commercial truck tyres.',
+    features: [
+      'Independent top and bottom heating elements cure thick truck casings inside and out simultaneously',
+      'Deep heavy-walled steel C-frame reaches across wide 315/80R22.5 commercial truck tyres',
+      'Supplied with interchangeable curved matrices for tread crown, shoulder, and sidewall contours',
+      'Automatic digital timer cuts heater power at cure completion to prevent rubber scorching'
+    ],
+    includedItems: [
+      'HaoSail VZ-900 Pedestal Truck Vulcanizer Unit',
+      '6 Interchangeable Contoured Aluminium Curing Matrices',
+      'Heavy-Duty Clamping Handwheel & Cushion Pad'
+    ]
+  },
+
+  // 72. High-Rise Scissor Alignment Car Lift HaoSail HSL-4000 (1,000,000)
+  {
+    id: 'hs-sl-high-1000k',
+    sku: 'HS-HSL4000-HGH',
+    name: 'High-Rise Scissor Alignment Car Lift HaoSail HSL-4000 (4.0-Ton)',
+    subtitle: 'Full-Height 1,850mm Runway Scissor Hoist with Integrated Rolling Jack & Alignment Plates',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'vehicle-lifts',
+    subCategoryLabel: 'Vehicle Lifts (2P / 4P / Scissor)',
+    price: 1000000,
+    originalPrice: 1120000,
+    rating: 5.0,
+    reviewsCount: 14,
+    inStock: true,
+    stockCount: 3,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isPopular: true,
+    isNewArrival: true,
+    powerSource: '3-phase-400v',
+    image: pdfScissorLiftHighRiseImg,
+    specs: {
+      motor: '3.0 kW Electro-Hydraulic Station with Control Cabinet',
+      voltage: '400V / 3-Phase / 50Hz',
+      amperage: '8.5 Amps',
+      capacity: '4,000 kg Lifting Capacity · 1,850 mm Max Standing Lift Height',
+      footprint: '4,600 mm Runway Length x 2,120 mm Overall Width',
+      weightLbs: 4100,
+      warrantyYears: 5,
+      rpm: '50-Second Smooth Rise · Pneumatic Safety Ratchet Locks',
+      arborOrSpindle: 'Synchronized Four-Cylinder Hydraulic System + Rolling Wheel-Free Jack',
+    },
+    description: 'Full-rise electro-hydraulic scissor alignment lift with integrated center wheel-free secondary jack, front turntable pockets, and rear slip plates for precision 3D alignment bays.',
+    features: [
+      'Lifts vehicles a full 1.85 metres for comfortable stand-up underbody mechanical and alignment service',
+      'Secondary wheel-free lifting table raises all four tyres clear of the runway for brake & suspension work',
+      'Dual photoelectric synchronization sensors maintain dead-level runway height under uneven loads',
+      'Automatic pneumatic safety pawl locks disengage smoothly via push-button control console'
+    ],
+    includedItems: [
+      'HaoSail HSL-4000 Dual-Runway High-Rise Scissor Lift',
+      'Standing Electro-Hydraulic Control Cabinet',
+      'Rear Alignment Slip Plates, Front Turntable Pockets & 4 Rubber Blocks',
+      'Approach Ramps & Anchor Bolts Kit'
+    ]
+  },
+
+  // 73. On-Ground Inspection Pit Rack Track System HaoSail PR-400 (400,000)
+  {
+    id: 'hs-pit-ong-400k',
+    sku: 'HS-PR400-ONG',
+    name: 'On-Ground Inspection Pit Rack Alignment Platform HaoSail PR-400',
+    subtitle: 'Surface-Mounted Precision Level Track with Front Turntable Recesses & Rear Slip Plates',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'vehicle-lifts',
+    subCategoryLabel: 'Vehicle Lifts (2P / 4P / Scissor)',
+    price: 400000,
+    originalPrice: 445000,
+    rating: 4.8,
+    reviewsCount: 12,
+    inStock: true,
+    stockCount: 4,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: pdfPitRackImg,
+    specs: {
+      motor: 'Heavy Structural Surface-Mount Inspection Frame (Non-Powered)',
+      voltage: 'Mechanical / Air Optional for Rolling Jack',
+      amperage: 'N/A',
+      capacity: '4,500 kg Static Axle Load · Built for 3D Wheel Alignment',
+      footprint: '4,800 mm L x 2,180 mm W (Bolt-Down Concrete Slab Surface)',
+      weightLbs: 1580,
+      warrantyYears: 5,
+      rpm: '±0.5 mm Runway Flatness Calibration Tolerance',
+      arborOrSpindle: 'Removable Turntable Recess Covers + Long Ball-Bearing Rear Slip Plates',
+    },
+    description: 'Precision leveled surface-mount inspection pit rack that turns any concrete service pit into a dead-level 3D wheel alignment station without breaking deep floor recesses.',
+    features: [
+      'Bolts directly atop an existing garage inspection pit with micro-shimmable leveling feet',
+      'Heavy diamond-tread steel runways with wheel chocks and drive-on approach ramps',
+      'Precision dual-bearing rear slip plates eliminate lateral suspension scrub during toe checks',
+      'Open center runway rail accommodates rolling pit jacks for axle-free camber adjustments'
+    ],
+    includedItems: [
+      'Left & Right On-Ground Precision Runways with Cross-Bracing',
+      'Pair of Integrated Ball-Bearing Rear Slip Plates',
+      'Pair of Mechanical Turntables & Drive-On Approach Ramps'
+    ]
+  },
+
+  // 74. In-Ground Flush Inspection Pit Rack System HaoSail PR-450 (450,000)
+  {
+    id: 'hs-pit-ing-450k',
+    sku: 'HS-PR450-ING',
+    name: 'In-Ground Flush Inspection Pit Rack Alignment System HaoSail PR-450',
+    subtitle: 'Floor-Flush Recessed Alignment Track with Pit-Jack Rails & Locking Slip Plates',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'vehicle-lifts',
+    subCategoryLabel: 'Vehicle Lifts (2P / 4P / Scissor)',
+    price: 450000,
+    originalPrice: 495000,
+    rating: 4.9,
+    reviewsCount: 10,
+    inStock: true,
+    stockCount: 3,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: pdfPitRackImg,
+    specs: {
+      motor: 'Flush-Recessed Alignment Runway & Pit Curb Frame',
+      voltage: 'Mechanical / Air Optional for Rolling Jack',
+      amperage: 'N/A',
+      capacity: '5,000 kg Static Axle Load · Commercial 3D Alignment Bay',
+      footprint: '5,000 mm L x 2,200 mm W (Recessed Flush-Floor Curb)',
+      weightLbs: 1820,
+      warrantyYears: 5,
+      rpm: '±0.3 mm Laser-Leveled Runway Tolerance',
+      arborOrSpindle: 'Heavy Galvanized Pit Curb Edging + Rolling Bridge Jack Track',
+    },
+    description: 'Drive-over flush-mounted inspection pit rack engineered for high-throughput alignment centers where zero ramp step clearance speeds bay drive-in and accommodates low sports sedans.',
+    features: [
+      'Sits completely flush with surrounding workshop epoxy floor for zero approach ramp obstruction',
+      'Includes heavy-gauge steel pit-edge curbing angle and precision levelling bolts',
+      'Extended rear slip plates with pneumatic pin locks handle short to long-wheelbase 4x4s',
+      'Inner C-channel rail supports heavy rolling hydraulic pit jacks for front-end lifting'
+    ],
+    includedItems: [
+      'Complete In-Ground Flush Runway Track Assembly',
+      'Recessed Pit Edge Curb Angles & Anchor Bolt Kit',
+      'Rear Ball-Bearing Slip Plates & Front Turntable Set'
+    ]
+  },
+
+  // 75. Manual Coil & Strut Spring Compressor HaoSail SC-1000 (40,000)
+  {
+    id: 'hs-spr-man-40k',
+    sku: 'HS-SC1000-MAN',
+    name: 'Manual Floor Coil & MacPherson Strut Spring Compressor HaoSail SC-1000',
+    subtitle: 'Ratcheting Safety-Cage Vertical Spring Press for Sedans & 4x4 Struts (1.0-Ton)',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'jacks-hoists',
+    subCategoryLabel: 'Jacks, Cranes & Tool Sets',
+    price: 40000,
+    originalPrice: 48000,
+    rating: 4.8,
+    reviewsCount: 24,
+    inStock: true,
+    stockCount: 14,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: pdfSpringCompressorImg,
+    specs: {
+      motor: 'Heavy Cast-Iron Acme Screw Gear Drive',
+      voltage: 'Manual Crank / 1/2" Ratchet Drive',
+      amperage: 'N/A',
+      capacity: '1,000 kg Compression Force · Spring Dia: 100–250 mm',
+      footprint: '480 mm x 400 mm Base x 1,140 mm H',
+      weightLbs: 78,
+      warrantyYears: 2,
+      rpm: '7-Hole Vertical Locking Positions (Up to 500 mm Strut Stroke)',
+      arborOrSpindle: 'Dual Forged Vinyl-Coated Spring Clasp Yokes',
+    },
+    description: 'Safe floor-mounted manual MacPherson strut spring compressor eliminating the hazard of portable two-hook hand compressors during shock absorber replacements.',
+    features: [
+      'Single technician safely compresses stiff SUV and passenger coil springs in seconds',
+      'Included upper and lower forged clasp yokes accept 4-inch to 10-inch diameter springs',
+      'Integrated lower strut lock bracket stabilizes damper bodies while unzipping top mount nuts',
+      'Bolt-down base flanges keep the tower rock-steady on workshop concrete floors'
+    ],
+    includedItems: [
+      'HaoSail SC-1000 Vertical Spring Compressor Stand',
+      'Small & Large Interchangeable Spring Clasp Jaws',
+      'Operating Handle Crank & Safety Retention Strap'
+    ]
+  },
+
+  // 76. Hydraulic Coil Spring Compressor Stand HaoSail HSC-1500 (45,000)
+  {
+    id: 'hs-spr-hyd-45k',
+    sku: 'HS-HSC1500-HYD',
+    name: 'Hydraulic Foot-Operated Coil Spring Compressor HaoSail HSC-1500 (1.5-Ton)',
+    subtitle: 'Hands-Free Foot-Pump Strut Press with Safety Retaining Chain & Guard',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'jacks-hoists',
+    subCategoryLabel: 'Jacks, Cranes & Tool Sets',
+    price: 45000,
+    originalPrice: 54000,
+    rating: 4.9,
+    reviewsCount: 21,
+    inStock: true,
+    stockCount: 12,
+    freightTier: 'freight-ltl',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: pdfSpringCompressorImg,
+    specs: {
+      motor: '1.5-Ton Foot-Actuated Hydraulic Bottle Ram',
+      voltage: 'Manual Foot Hydraulic (No Power Required)',
+      amperage: 'N/A',
+      capacity: '1,500 kg Compression Force · Max Strut Length: 780 mm',
+      footprint: '500 mm x 420 mm Wide Base x 1,180 mm H',
+      weightLbs: 92,
+      warrantyYears: 2,
+      rpm: '325 mm Hydraulic Ram Stroke + Slow-Release Foot Pedal',
+      arborOrSpindle: '4 Adjustable Claw Hooks + Safety Retention Chain',
+    },
+    description: 'Commercial foot-operated hydraulic coil spring compressor built for busy suspension bays servicing Hilux, Prado, Land Cruiser, and sedan MacPherson struts.',
+    features: [
+      'Hands-free foot pump pedal raises the hydraulic saddle smoothly while both hands hold the strut',
+      'High 1,500 kg hydraulic force compresses heavy-duty 4x4 lift springs effortlessly',
+      'Heavy-gauge steel locking jaws adjust quickly across 7 column heights',
+      'Safety chain encircles spring coils during compression for extra workshop protection'
+    ],
+    includedItems: [
+      'HaoSail HSC-1500 Hydraulic Strut Compressor Frame',
+      'Foot-Operated 1.5T Hydraulic Pump Cylinder',
+      'Set of 4 Interchangeable Yoke Claws & Safety Chain'
+    ]
+  },
+
+  // 77. 3-Tonne Safety Axle Jack Stands (Pair) HaoSail JS-3T (4,000)
+  {
+    id: 'hs-sst-3t-4k',
+    sku: 'HS-JS3T-PAIR',
+    name: '3-Tonne Heavy-Duty Safety Axle Jack Stands (Pair) HaoSail JS-3T',
+    subtitle: 'Self-Locking Ductile Ratchet Bar Axle Stands with Double-Lock Safety Pin (290–425 mm)',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'jacks-hoists',
+    subCategoryLabel: 'Jacks, Cranes & Tool Sets',
+    price: 4000,
+    originalPrice: 5000,
+    rating: 4.8,
+    reviewsCount: 44,
+    inStock: true,
+    stockCount: 60,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: pdfSafetyStandsImg,
+    specs: {
+      motor: 'Mechanical Sawtooth Ductile Iron Ratchet Column',
+      voltage: 'Non-Electric Safety Equipment',
+      amperage: 'N/A',
+      capacity: '3,000 kg (3.0-Ton) per Pair · Height: 290–425 mm',
+      footprint: '195 mm x 175 mm Wide Pyramid Welded Base (Each)',
+      weightLbs: 15,
+      warrantyYears: 3,
+      rpm: '10-Position Sawtooth Ratchet + Secondary Lock Pin',
+      arborOrSpindle: 'Wide V-Notch Load Saddle with Welded Foot Pads',
+    },
+    description: 'Essential garage safety stands in signature HaoSail blue for supporting sedans, vans, and light pickups after raising with a floor jack.',
+    features: [
+      'Dual safety lock: ductile iron ratchet pawl plus secondary solid steel safety pin',
+      'Wide pyramid welded sheet-steel base prevents sinking on warm asphalt or garage floors',
+      'Notched saddle cradles pinch welds, control arms, and solid axle tubes cleanly',
+      'Supplied as a matched 2-stand pair'
+    ],
+    includedItems: [
+      '2 x HaoSail JS-3T 3-Tonne Safety Jack Stands',
+      '2 x Tethered Solid Steel Safety Lock Pins'
+    ]
+  },
+
+  // 78. 6-Tonne Heavy-Duty Safety Axle Jack Stands (Pair) HaoSail JS-6T (8,000)
+  {
+    id: 'hs-sst-6t-8k',
+    sku: 'HS-JS6T-PAIR',
+    name: '6-Tonne Commercial Truck Safety Axle Stands (Pair) HaoSail JS-6T',
+    subtitle: 'Extra-Tall Ratchet Support Stands with Double Safety Lock for 4x4s & Canters (395–605 mm)',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'jacks-hoists',
+    subCategoryLabel: 'Jacks, Cranes & Tool Sets',
+    price: 8000,
+    originalPrice: 10000,
+    rating: 4.9,
+    reviewsCount: 38,
+    inStock: true,
+    stockCount: 40,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: pdfSafetyStandsImg,
+    specs: {
+      motor: 'Forged Ductile Iron Multi-Tooth Ratchet Bar',
+      voltage: 'Non-Electric Safety Equipment',
+      amperage: 'N/A',
+      capacity: '6,000 kg (6.0-Ton) per Pair · Height: 395–605 mm',
+      footprint: '275 mm x 250 mm Reinforced Wide Foot Base (Each)',
+      weightLbs: 28,
+      warrantyYears: 3,
+      rpm: '12-Step Ratchet Adjustment + Through-Pin Safety Lock',
+      arborOrSpindle: 'Deep Cradle V-Saddle for Heavy SUV & Truck Axles',
+    },
+    description: 'Heavy tall-chassis 6-tonne axle stand pair built for high-clearance 4x4s, Land Cruisers, minibuses, and light commercial trucks.',
+    features: [
+      'Extra-tall 605 mm maximum extension clears lifted 4x4 chassis rails easily',
+      'Double locking mechanism combines counterweight pawl and positive lock pin',
+      'Heavy-gauge folded steel base with anti-sink foot plates distributes load evenly',
+      'Supplied as a matched pair finished in chip-resistant HaoSail blue'
+    ],
+    includedItems: [
+      '2 x HaoSail JS-6T 6-Tonne Heavy Safety Jack Stands',
+      '2 x Secondary Locking Safety Pins'
+    ]
+  },
+
+  // 79. Long-Reach 5-Tonne Commercial Trolley Floor Jack HaoSail FJ-5000 (90,000)
+  {
+    id: 'hs-fj-5t-90k',
+    sku: 'HS-FJ5000-HD',
+    name: 'Long-Reach 5-Tonne Commercial Trolley Floor Jack HaoSail FJ-5000',
+    subtitle: 'Extended Chassis Air/Manual Hydraulic Floor Jack for Lorries, Buses & Farm Equipment',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'jacks-hoists',
+    subCategoryLabel: 'Jacks, Cranes & Tool Sets',
+    price: 90000,
+    originalPrice: 105000,
+    rating: 4.9,
+    reviewsCount: 22,
+    inStock: true,
+    stockCount: 9,
+    freightTier: 'freight-ltl',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: floorJackImg,
+    specs: {
+      motor: 'Heavy Single-Piece Cast Hydraulic Power Unit',
+      voltage: 'Manual Foot + Handle Pump (No Power Required)',
+      amperage: 'N/A',
+      capacity: '5,000 kg (5.0-Ton) · Lift Range: 150–560 mm',
+      footprint: '1,340 mm Long Chassis x 390 mm W',
+      weightLbs: 195,
+      warrantyYears: 3,
+      rpm: 'Foot-Pedal Fast Saddle Approach + T-Handle 3-Position Lock',
+      arborOrSpindle: 'Heavy Forged Steel Load Arm & Wide Steel Wheels',
+    },
+    description: 'Long-chassis 5-tonne commercial service floor jack built to reach deep under front and rear axles of Canters, Matatus, tractors, and delivery vans.',
+    features: [
+      'Extra-long 1.34-metre frame reaches recessed truck front beams without crawling under the bumper',
+      'Foot pump pedal rapidly brings the saddle up to axle contact before heavy handle pumping',
+      'Internal overload safety valve protects seals against excessive weight',
+      'Heavy machined steel front wheels and rear swivel casters track smoothly over workshop concrete'
+    ],
+    includedItems: [
+      'HaoSail FJ-5000 5-Ton Long-Reach Trolley Jack',
+      'Locking 3-Position T-Handle Assembly'
+    ]
+  },
+
+  // 80. Heavy Bus & Truck 10-Tonne Trolley Floor Jack HaoSail FJ-10T (120,000)
+  {
+    id: 'hs-fj-10t-120k',
+    sku: 'HS-FJ10T-TRK',
+    name: 'Heavy Bus & Truck 10-Tonne Commercial Trolley Floor Jack HaoSail FJ-10T',
+    subtitle: 'Ultra-Heavy 10-Tonne Hydraulic Service Jack for Coaches, Tippers & Earthmovers',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'jacks-hoists',
+    subCategoryLabel: 'Jacks, Cranes & Tool Sets',
+    price: 120000,
+    originalPrice: 138000,
+    rating: 5.0,
+    reviewsCount: 15,
+    inStock: true,
+    stockCount: 5,
+    freightTier: 'freight-ltl',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: floorJackImg,
+    specs: {
+      motor: 'Industrial 10-Ton Hydraulic Ram + Foot Quick-Lift',
+      voltage: 'Manual Hydraulic Pump (No Power Required)',
+      amperage: 'N/A',
+      capacity: '10,000 kg (10.0-Ton) · Lift Range: 165–580 mm',
+      footprint: '1,520 mm Long Chassis x 460 mm W',
+      weightLbs: 285,
+      warrantyYears: 3,
+      rpm: 'T-Handle Safety Lock + Knurled Release Twist Valve',
+      arborOrSpindle: 'Solid Plate Steel Sideframes with Oversized Saddle Pad',
+    },
+    description: 'Top-capacity 10-tonne commercial workshop floor jack engineered for highway transport depots, bus companies, quarry trucks, and heavy agricultural machinery bays.',
+    features: [
+      'True 10,000 kg lift rating supports loaded commercial rear differentials and coach axles',
+      '1.52-metre extra-long reach places pump handle well outside the vehicle wheel arch',
+      'Twin return springs retract the saddle promptly when lowered unloaded',
+      'Heavy-wall steel plate chassis with solid forged steel casters built for industrial yards'
+    ],
+    includedItems: [
+      'HaoSail FJ-10T 10-Ton Heavy Floor Jack',
+      '3-Position Locking Long T-Handle'
+    ]
+  },
+
+  // 81. 70L Luxury-Head Pneumatic Waste Oil Drainer HaoSail OD-70L (45,000)
+  {
+    id: 'hs-od-lux-45k',
+    sku: 'HS-OD70L-LUX',
+    name: '70L Luxury-Head Pneumatic Waste Oil Drainer HaoSail OD-70L (Glass Cup)',
+    subtitle: 'Air-Operated 70L Tank with Transparent Borosilicate Oil Sight Chamber & Suction Probes',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'lubrication',
+    subCategoryLabel: 'Lubrication & Greasing',
+    price: 45000,
+    originalPrice: 54000,
+    rating: 4.9,
+    reviewsCount: 27,
+    inStock: true,
+    stockCount: 15,
+    freightTier: 'standard-ground',
+    isFreeFreight: true,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: oilDrainerImg,
+    specs: {
+      motor: 'Pneumatic Venturi Vacuum Extractor & Air Evacuation',
+      voltage: 'Compressed Air (6–8 Bar Supply)',
+      amperage: 'N/A',
+      capacity: '70 Litre Coated Tank + 10L Borosilicate Glass Inspection Cylinder',
+      footprint: '480 mm x 420 mm x 1,420–1,800 mm Adjustable Funnel Height',
+      weightLbs: 66,
+      warrantyYears: 2,
+      rpm: 'Venturi Vacuum Draw: 1.5–2.2 L/min · 1–2 Bar Tank Purge',
+      arborOrSpindle: 'Transparent Graduated Pre-Chamber + Telescopic Catch Pan',
+    },
+    description: 'Deluxe luxury-head oil drainer and dipstick vacuum extractor featuring an illuminated transparent borosilicate measurement chamber so mechanics can inspect extracted oil clarity and volume in real time.',
+    features: [
+      'Graduated transparent measuring cylinder clearly shows extracted crankcase volume and debris',
+      'Wide anti-splash height-adjustable steel funnel aligns easily under 2-post car lifts',
+      'Pressurized air purge empties the 70L reservoir cleanly into waste drums via gooseneck pipe',
+      'Supplied with 6 rigid copper and flexible nylon dipstick suction probes'
+    ],
+    includedItems: [
+      'HaoSail OD-70L Luxury-Head Oil Drainer & Extractor Unit',
+      '10L Borosilicate Measuring Pre-Chamber Assembly',
+      '6 Suction Probes + BMW/VW/Mercedes Dipstick Adaptors'
+    ]
+  },
+
+  // 82. Pneumatic Greasing Machine 13kg HaoSail PGP-13 (30,000)
+  {
+    id: 'hs-pgp-13k-30k',
+    sku: 'HS-PGP13-PMP',
+    name: 'Portable 13kg Pneumatic Greasing Machine HaoSail PGP-13',
+    subtitle: 'Mobile 50:1 Air-Operated 13kg Chassis Lubricator Cart with Wheels & Booster Gun',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'lubrication',
+    subCategoryLabel: 'Lubrication & Greasing',
+    price: 30000,
+    originalPrice: 36000,
+    rating: 4.8,
+    reviewsCount: 31,
+    inStock: true,
+    stockCount: 20,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: greasePumpImg,
+    specs: {
+      motor: '50:1 High-Pressure Air Piston Pump',
+      voltage: 'Compressed Air (6–8 Bar Input)',
+      amperage: 'N/A',
+      capacity: '13 kg Integral Steel Grease Hopper · Output up to 400 Bar',
+      footprint: '340 mm W x 380 mm D x 780 mm H',
+      weightLbs: 32,
+      warrantyYears: 2,
+      rpm: '850 g/min Continuous Grease Output',
+      dustPortSize: '4-Metre High-Pressure Reinforced Hose + 360° Swivel Gun',
+    },
+    description: 'Compact 13kg wheeled pneumatic grease dispenser for fast undercarriage, prop-shaft, and kingpin lubrication in passenger garages and earthmoving service bays.',
+    features: [
+      '50:1 air motor develops 300–400 Bar injection pressure to clear stiff chassis grease nipples',
+      'Includes rubber-edged follower plate to prevent air pockets and pump down every gram of grease',
+      'Mounted on a rugged 2-wheel pull trolley for effortless bay-to-bay transport',
+      'Supplied with 4m high-pressure rubber hose and 360° rotary Z-swivel control nozzle'
+    ],
+    includedItems: [
+      'HaoSail PGP-13 13kg Drum & Trolley Cart',
+      '50:1 Air Pump Head with Pressure Gauge',
+      'Follower Plate, 4m HP Hose & Control Grease Gun'
+    ]
+  },
+
+  // 83. Portable 8L Foot/Manual Greasing Machine HaoSail GM-08L (10,000)
+  {
+    id: 'hs-pgp-8l-10k',
+    sku: 'HS-GM08L-MAN',
+    name: 'Portable 8-Litre Manual Foot-Operated Grease Pump HaoSail GM-08L',
+    subtitle: 'Zero-Power High-Pressure Field Chassis Greasing Bucket for Tractors & Site Fleets',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'lubrication',
+    subCategoryLabel: 'Lubrication & Greasing',
+    price: 10000,
+    originalPrice: 13000,
+    rating: 4.7,
+    reviewsCount: 39,
+    inStock: true,
+    stockCount: 32,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: greasePumpImg,
+    specs: {
+      motor: 'High-Pressure Spring-Assisted Manual Plunger',
+      voltage: 'Manual Hand/Foot Pump (Zero Air or Power Needed)',
+      amperage: 'N/A',
+      capacity: '8 Litre Sealed Grease Canister · 250 Bar Working Pressure',
+      footprint: '290 mm Dia x 460 mm H',
+      weightLbs: 19,
+      warrantyYears: 2,
+      rpm: '5g per Full Pedal/Lever Stroke',
+      dustPortSize: '2.5m High-Pressure Flexible Grease Hose & Needle Coupler',
+    },
+    description: 'Compact manual 8-litre bulk greasing machine ideal for field mechanics, shamba tractors, and transport lorries where compressed air lines are unavailable.',
+    features: [
+      'Delivers up to 250 Bar output using foot pedal or hand lever without electricity or air',
+      'Spring-loaded steel follower plate keeps grease primed cleanly down to the bottom of the bucket',
+      'Reinforced carry handle and non-slip foot plate keep the canister planted on dirt or gravel',
+      'Fits inside any pickup toolbox or service van for emergency roadside greasing'
+    ],
+    includedItems: [
+      'HaoSail GM-08L 8-Litre Grease Bucket Assembly',
+      '2.5m Hydraulic Hose & High-Pressure Control Nozzle'
+    ]
+  },
+
+  // 84. Infrared Curing Auto Spray Booth HaoSail SB-6800IR (1,500,000)
+  {
+    id: 'hs-sb-ir-1500k',
+    sku: 'HS-SB6800-IR',
+    name: 'Electric Infrared Auto Spray Booth Machine HaoSail SB-6800IR',
+    subtitle: '7m Down-Draft Automotive Paint & Baking Booth with 24kW Carbon Infrared Curing Tubes',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'paint-spray-booth',
+    subCategoryLabel: 'Spray Booth & Finishing',
+    price: 1500000,
+    originalPrice: 1680000,
+    rating: 4.9,
+    reviewsCount: 13,
+    inStock: true,
+    stockCount: 2,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isPopular: true,
+    isNewArrival: true,
+    powerSource: '3-phase-400v',
+    image: sprayBoothImg,
+    specs: {
+      motor: 'Dual 4.0 kW Intake + 5.5 kW Exhaust Turbines + 24 kW IR Lamps',
+      voltage: '400V / 3-Phase / 50Hz',
+      amperage: '42.0 Amps (with Full IR Cure Bank)',
+      capacity: 'Internal Chamber: 6.9m L x 3.9m W x 2.7m H (Full Sedan/SUV)',
+      footprint: '7.0m L x 5.2m W x 3.3m H',
+      weightLbs: 5900,
+      warrantyYears: 5,
+      rpm: '24,000 m³/h Air Circulation · Zoned Quartz/Carbon IR Baking (80°C)',
+      arborOrSpindle: '8 Groups of 3kW Short-Wave Infrared Curing Emitters',
+    },
+    description: 'Zero-diesel clean electric infrared spray & baking booth designed for urban collision centers in Nairobi and Mombasa. Cures clearcoat from the metal panel outward in 15 minutes with zero burner soot or fuel storage tanks.',
+    features: [
+      'Short-wave carbon infrared lamps bake single panels or the entire vehicle with selective zone switches',
+      'Zero diesel storage required—clean 3-phase electric operation meets municipal urban zoning',
+      '50mm EPS rock-wool insulated steel wall panels lock heat cleanly inside the cabin',
+      'Full overhead ceiling diffusion filters and dual exhaust turbine extractors eliminate paint mist'
+    ],
+    includedItems: [
+      'Modular 7m Insulated Cabin Panels, Entry Doors & Ramps',
+      'Intake & Exhaust Centrifugal Blower Units with Ducting',
+      '8-Bank Infrared Baking Emitter System & Digital PLC Control Panel',
+      'Ceiling Micro-Filter & Floor Glass Fiber Media Set'
+    ]
+  },
+
+  // 85. Digital 12V/24V Battery Tester & Printer Analyzer HaoSail DY3015C (40,000)
+  {
+    id: 'hs-bt-40k',
+    sku: 'HS-DY3015C-BAT',
+    name: 'Digital 12V/24V Battery Tester & Thermal Printer Analyzer HaoSail DY3015C',
+    subtitle: 'Conductance Cranking, Charging & Alternator Ripple Analyzer with Instant Receipt Printer',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'ac-diagnostics',
+    subCategoryLabel: 'A/C Service & Diagnostics',
+    price: 40000,
+    originalPrice: 48000,
+    rating: 4.9,
+    reviewsCount: 28,
+    inStock: true,
+    stockCount: 16,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'cordless-18v',
+    image: pdfBatteryTesterImg,
+    specs: {
+      motor: 'Microprocessor Conductance & Ripple Sensing Circuit',
+      voltage: '12V & 24V Automotive / Commercial Batteries (8–30V DC)',
+      amperage: 'Measures 100 – 2,000 CCA (EN / SAE / JIS / DIN / IEC)',
+      capacity: 'Tests Flooded, AGM Flat, AGM Spiral, GEL & EFB Batteries',
+      footprint: '190 mm L x 100 mm W x 42 mm H',
+      weightLbs: 3,
+      warrantyYears: 2,
+      rpm: 'Built-In Thermal Receipt Printer (Instant Printout)',
+      arborOrSpindle: 'Reverse-Polarity Protected Heavy Copper Kelvin Clamps',
+    },
+    description: 'Workshop conductance battery, starter, and alternator analyzer with integrated thermal printer. Delivers a stamped customer test printout showing exact SOH (State of Health), SOC, CCA capacity, and alternator ripple within 5 seconds.',
+    features: [
+      'Integrated thermal printer issues professional battery & alternator health receipts for customers',
+      'Tests both 12V passenger vehicles and 24V heavy commercial trucks/buses cleanly on vehicle',
+      'Detects weak battery cells, failing starter draw, and bad alternator voltage regulators fast',
+      'Reverse polarity and over-voltage safe up to 30V DC with backlit multi-line LCD screen'
+    ],
+    includedItems: [
+      'HaoSail DY3015C Tester Unit with Built-In Thermal Printer',
+      'Heavy-Duty Insulated Kelvin Copper Clamps Cable',
+      '2 x Thermal Paper Rolls + Soft Carry Case'
+    ]
+  },
+
+  // 86. Loaded 144-Piece 5-Drawer Mechanic Tool Trolley HaoSail TT-144 (45,000)
+  {
+    id: 'hs-tt-144-45k',
+    sku: 'HS-TT144-SET',
+    name: '144-Piece 5-Drawer Loaded Mechanic Tool Trolley HaoSail TT-144',
+    subtitle: 'Rolling Workshop Cabinet Pre-Loaded with EVA Foam Trays of Sockets, Spanners & Pliers',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'workshop-storage',
+    subCategoryLabel: 'Tool Storage & Cabinets',
+    price: 45000,
+    originalPrice: 54000,
+    rating: 4.8,
+    reviewsCount: 34,
+    inStock: true,
+    stockCount: 15,
+    freightTier: 'freight-ltl',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: toolboxCartImg,
+    specs: {
+      motor: '144-Piece Chrome-Vanadium (Cr-V) Mechanic Tool Assortment',
+      voltage: 'Manual Service Tooling',
+      amperage: 'N/A',
+      capacity: '5 Ball-Bearing Slide Drawers (4 Loaded EVA Foam Tool Trays)',
+      footprint: '690 mm W x 460 mm D x 820 mm H',
+      weightLbs: 118,
+      warrantyYears: 3,
+      rpm: 'Central Cylinder Key Lock + Anti-Tilt Single Drawer Latch',
+      arborOrSpindle: '1/4", 3/8" & 1/2" Cr-V Socket Sets, Wrenches, Pliers & Drivers',
+    },
+    description: 'Ready-to-work 5-drawer rolling mechanic cabinet pre-stocked with 144 heat-treated Chrome Vanadium tools nested in high-density color-coded EVA foam organizers.',
+    features: [
+      'Includes 1/4", 3/8", and 1/2" ratchets, deep/shallow metric sockets (4–32 mm), and extension bars',
+      'Full combination spanners (6–24 mm), circlip pliers, insulated screwdrivers, and T-handle hex keys',
+      'EVA laser-cut trays reveal missing tools at a glance at the end of every shift',
+      'Ball-bearing drawer glides, side steering handle, and 2 lockable heavy caster wheels'
+    ],
+    includedItems: [
+      '5-Drawer HaoSail Blue Rolling Steel Cabinet',
+      '144 Pieces in 4 Laser-Cut EVA Foam Trays',
+      '2 Central Locking Keys'
+    ]
+  },
+
+  // 87. Master 353-Piece Loaded 7-Drawer Tool Trolley HaoSail TT-353 (220,000)
+  {
+    id: 'hs-tt-353-220k',
+    sku: 'HS-TT353-PRO',
+    name: '353-Piece 7-Drawer Master Loaded Tool Trolley HaoSail TT-353',
+    subtitle: 'Complete Fleet & Dealership Technician Workstation with 353 Pro Cr-V Tools & Side Locker',
+    category: 'auto-maintenance',
+    categoryLabel: 'Auto Maintenance & Garage',
+    subCategory: 'workshop-storage',
+    subCategoryLabel: 'Tool Storage & Cabinets',
+    price: 220000,
+    originalPrice: 248000,
+    rating: 5.0,
+    reviewsCount: 16,
+    inStock: true,
+    stockCount: 6,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isPopular: true,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: toolboxCartImg,
+    specs: {
+      motor: '353-Piece Master Cr-V & S2 Alloy Technician Kit',
+      voltage: 'Manual & Impact-Rated Chrome-Moly Tooling',
+      amperage: 'N/A',
+      capacity: '7 Ball-Bearing Drawers + Lockable Side Cabinet (500 kg Load)',
+      footprint: '840 mm W x 480 mm D x 960 mm H',
+      weightLbs: 210,
+      warrantyYears: 5,
+      rpm: 'Dual-Action Quick-Release Ratchets + Torque & Impact Sockets',
+      arborOrSpindle: '1/4", 3/8" & 1/2" Chrome + Impact Sockets, Torx, E-Torx & Files',
+    },
+    description: 'Dealership-grade 7-drawer technician station loaded with 353 industrial Chrome Vanadium and impact Chrome-Moly tools covering virtually every fastener on Japanese, European, and American vehicles.',
+    features: [
+      'Exhaustive 353-piece tool load across 6 full EVA foam trays plus deep lower power-tool drawer',
+      'Includes impact sockets, E-Torx sockets, flare-nut brake wrenches, ratcheting spanners & torque punches',
+      'Stainless steel recessed worktop with side paper-towel/can holder and lockable door compartment',
+      'Heavy-duty 5-inch TPR locking swivel casters glide smoothly across epoxy bays'
+    ],
+    includedItems: [
+      'HaoSail 7-Drawer Reinforced Heavy Tool Trolley',
+      '353 Pieces Pro Mechanic Tools in 6 Full EVA Foam Trays',
+      'Lockable Side Utility Compartment + Keys'
+    ]
+  },
+
+  // ============================================================================
+  // 2026 PRICELIST ADDITIONS — WORKSHOP, AIR & CLEANING (+12 items)
+  // ============================================================================
+
+  // 88. 1/2-Inch Pneumatic Twin-Hammer Impact Wrench Kit HaoSail IW-12 (30,000)
+  {
+    id: 'hs-iw-half-30k',
+    sku: 'HS-IW12-KIT',
+    name: '1/2-Inch Air Impact Wrench & Case Kit HaoSail IW-12 Twin-Hammer',
+    subtitle: 'High-Torque 850 Nm Passenger & 4x4 Wheel Nut Impact Gun with 10 Cr-Mo Sockets',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'hand-power-tools',
+    subCategoryLabel: 'Rotary Hammers & Air Tools',
+    price: 30000,
+    originalPrice: 36000,
+    rating: 4.8,
+    reviewsCount: 37,
+    inStock: true,
+    stockCount: 22,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: pdfImpactWrenchImg,
+    specs: {
+      motor: 'Twin-Hammer Pneumatic Impact Mechanism',
+      voltage: 'Compressed Air (6.3 Bar / 90 PSI)',
+      amperage: 'N/A',
+      capacity: '850 Nm Max Loosening Torque · 1/2" Square Drive',
+      footprint: '190 mm Gun Length (Blow-Molded Carry Case)',
+      weightLbs: 9,
+      warrantyYears: 2,
+      rpm: '7,500 RPM Free Speed · 4-Position Torque Regulator',
+      arborOrSpindle: '1/2" Hog-Ring Retainer Anvil (10 Sockets: 9–27 mm)',
+    },
+    description: 'Compact high-torque 1/2-inch pneumatic twin-hammer impact wrench kit designed for passenger tyre bays, brake calipers, and suspension repairs.',
+    features: [
+      'Balanced twin-hammer clutch delivers rapid 850 Nm breakaway torque on seized wheel nuts',
+      '3-forward torque presets and full-power reverse toggle switch',
+      'Handle downward exhaust vents air safely away from technician face and dust',
+      'Supplied in heavy blow-molded carry trunk with 10 impact sockets, extension & mini oiler'
+    ],
+    includedItems: [
+      'HaoSail IW-12 1/2" Air Impact Wrench',
+      '10 x Cr-Mo Impact Sockets (9, 10, 11, 13, 14, 17, 19, 22, 24, 27 mm)',
+      '125mm Impact Extension Bar, Mini Inline Oiler & Oil Pot'
+    ]
+  },
+
+  // 89. Heavy-Duty 1-Inch Truck Air Impact Wrench Kit HaoSail IW-25T (85,000)
+  {
+    id: 'hs-iw-1in-85k',
+    sku: 'HS-IW25T-TRK',
+    name: '1-Inch Heavy Truck Air Impact Wrench Kit HaoSail IW-25T (3,200 Nm)',
+    subtitle: 'Long-Anvil Pinless Hammer Commercial Lorry Wheel Nut Impact Gun with Deep Sockets',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'hand-power-tools',
+    subCategoryLabel: 'Rotary Hammers & Air Tools',
+    price: 85000,
+    originalPrice: 98000,
+    rating: 4.9,
+    reviewsCount: 25,
+    inStock: true,
+    stockCount: 10,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: pdfImpactWrenchImg,
+    specs: {
+      motor: 'Heavy Pinless Hammer Commercial Air Drive',
+      voltage: 'Compressed Air (8–10 Bar / 115–145 PSI)',
+      amperage: 'N/A',
+      capacity: '3,200 Nm Max Breakaway Torque · 1" Square Long Anvil (8")',
+      footprint: '520 mm Overall Length (Carry Case)',
+      weightLbs: 38,
+      warrantyYears: 2,
+      rpm: '3,900 RPM High-Inertia Truck Torque · 1/2" NPT Air Inlet',
+      arborOrSpindle: '1" Square 8-Inch Extended Anvil (For Deep Dual Truck Wheels)',
+    },
+    description: 'Massive 3,200 Nm 1-inch extended-anvil pneumatic impact gun engineered specifically for loosening rusted Scania, Isuzu, Mercedes Actros, and Fuso commercial truck wheel studs.',
+    features: [
+      '8-inch extended anvil reaches straight into deep dual rear commercial rims without extra extensions',
+      'Delivers crushing 3,200 Nm impact torque to crack seized 32 mm and 33 mm lug nuts',
+      'Rugged auxiliary D-handle stabilizes two-handed positioning cleanly',
+      'Housed in heavy carrying case with oversized heavy truck sockets (32 mm, 33 mm, 38 mm, 41 mm)'
+    ],
+    includedItems: [
+      'HaoSail IW-25T 1-Inch Heavy Truck Air Impact Gun',
+      'Cr-Mo Deep Truck Wheel Sockets (32, 33, 38, 41 mm)',
+      '1/2" Quick Air Nipple, Hex Wrench & Blow-Molded Case'
+    ]
+  },
+
+  // 90. Electric Belt-Drive Air Compressor 100L HaoSail AC-100E (80,000)
+  {
+    id: 'hs-ac-100e-80k',
+    sku: 'HS-AC100E-ELE',
+    name: 'Belt-Drive Air Compressor Machine HaoSail AC-100E (100L Electric)',
+    subtitle: '3.0 HP Cast-Iron Twin-Cylinder 100-Litre Electric Compressor on 230V Single-Phase',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'air-compressors',
+    subCategoryLabel: 'Silent & Belt Air Compressors',
+    price: 80000,
+    originalPrice: 92000,
+    rating: 4.8,
+    reviewsCount: 33,
+    inStock: true,
+    stockCount: 14,
+    freightTier: 'freight-ltl',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'corded-230v',
+    image: airCompressorImg,
+    specs: {
+      motor: '3.0 HP (2.2 kW) Pure Copper Induction Motor',
+      voltage: '230V / 1-Phase / 50Hz',
+      amperage: '13.0 Amps',
+      capacity: '100-Litre Tank · 360 L/min (12.7 CFM) · 8–10 Bar Max',
+      footprint: '1,050 mm L x 440 mm W x 840 mm H',
+      weightLbs: 175,
+      warrantyYears: 2,
+      rpm: '1,050 RPM Slow-Speed Belt Driven Twin Cast Cylinders',
+      arborOrSpindle: 'Dual Quick-Coupler Outlets + Auto Pressure Switch',
+    },
+    description: 'Dependable 100-litre belt-driven workshop air compressor powering spray guns, pneumatic tyre changers, upholstery staplers, and 1/2" air impact wrenches on standard 230V supply.',
+    features: [
+      'Twin cast-iron finned cylinders run cool and last significantly longer than direct-drive pumps',
+      'Compact 100L footprint fits easily into paint shops, joineries, and fast-fit tyre kiosks',
+      'Thermal motor overload reset and safety pop-off valve prevent tank overpressure',
+      'Rear solid rubber wheels and front swivel castor simplify shop positioning'
+    ],
+    includedItems: [
+      'HaoSail AC-100E 100L Electric Compressor',
+      'Air Pressure Regulator with Dual Gauges & Couplers',
+      'Wheel Kit & Initial Crankcase Oil'
+    ]
+  },
+
+  // 91. Petrol Engine Mobile Air Compressor 100L HaoSail AC-100P (70,000)
+  {
+    id: 'hs-ac-100p-70k',
+    sku: 'HS-AC100P-PET',
+    name: 'Petrol Engine Mobile Air Compressor Machine HaoSail AC-100P (100L)',
+    subtitle: '6.5 HP 4-Stroke OHV Engine Field Compressor for Roadside Truck Tyre Service (100L)',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'air-compressors',
+    subCategoryLabel: 'Silent & Belt Air Compressors',
+    price: 70000,
+    originalPrice: 82000,
+    rating: 4.8,
+    reviewsCount: 28,
+    inStock: true,
+    stockCount: 16,
+    freightTier: 'freight-ltl',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: airCompressorImg,
+    specs: {
+      motor: '6.5 HP 4-Stroke Commercial OHV Petrol Engine',
+      voltage: 'Petrol Engine / Recoil Start (Off-Grid Ready)',
+      amperage: 'N/A',
+      capacity: '100-Litre Tank · 380 L/min Air Delivery · 10 Bar Max',
+      footprint: '1,080 mm L x 450 mm W x 860 mm H',
+      weightLbs: 185,
+      warrantyYears: 2,
+      rpm: 'Auto-Idle Pneumatic Engine Throttle Unloader Valve',
+      arborOrSpindle: 'Dual Cast-Iron Belt-Driven Pump Head',
+    },
+    description: 'Off-grid 100-litre petrol air compressor built specifically for roadside puncture vans, quarry fleet maintenance pickups, and remote construction sites without grid electricity.',
+    features: [
+      'Auto-idle pneumatic unloader drops engine speed once tank reaches cut-out pressure, saving fuel',
+      'Runs high-CFM 1-inch truck impact wrenches and inflates giant lorry tyres directly on the highway',
+      'Heavy tubular pull handle and semi-pneumatic transport tyres fit neatly in pickup beds',
+      '100L pressure reservoir maintains steady airflow between compressor load cycles'
+    ],
+    includedItems: [
+      'HaoSail AC-100P 100L Petrol Compressor',
+      'Engine Unloader Valve, Dual Couplers & Wheel Kit'
+    ]
+  },
+
+  // 92. Industrial Belt-Drive Air Compressor 300L HaoSail AC-300 (150,000)
+  {
+    id: 'hs-ac-300e-150k',
+    sku: 'HS-AC300-IND',
+    name: 'Industrial Belt-Drive Air Compressor Machine HaoSail AC-300 (300L)',
+    subtitle: '7.5 HP Three-Cylinder Two-Stage 300-Litre Workshop Compressor (400V / 3-Phase)',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'air-compressors',
+    subCategoryLabel: 'Silent & Belt Air Compressors',
+    price: 150000,
+    originalPrice: 172000,
+    rating: 4.9,
+    reviewsCount: 22,
+    inStock: true,
+    stockCount: 8,
+    freightTier: 'heavy-freight',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: '3-phase-400v',
+    image: airCompressorImg,
+    specs: {
+      motor: '7.5 HP (5.5 kW) Heavy 3-Phase Induction Motor',
+      voltage: '400V / 3-Phase / 50Hz',
+      amperage: '11.5 Amps',
+      capacity: '300-Litre Tank · 900 L/min (31.8 CFM) · 12.5 Bar Max',
+      footprint: '1,620 mm L x 560 mm W x 1,140 mm H',
+      weightLbs: 420,
+      warrantyYears: 3,
+      rpm: '950 RPM Heavy Two-Stage W-3 Cylinder Cast Pump',
+      arborOrSpindle: 'Dual Outlet Gate Valves + Magnetic Star-Delta Starter',
+    },
+    description: 'High-reserve 300-litre 3-phase workshop air compressor built to drive multi-bay tyre machines, pneumatic edge banders, sanders, and spray booths simultaneously.',
+    features: [
+      'Triple-cylinder W-configuration two-stage pump delivers massive 31.8 CFM continuous airflow',
+      'Magnetic DOL/overload starter box protects motor windings against single-phasing surges',
+      'Copper finned aftercooler manifolds drop compressed air temperature before entering the tank',
+      'Massive 300L receiver minimizes motor start-stop cycles during peak workshop shifts'
+    ],
+    includedItems: [
+      'HaoSail AC-300 300L Compressor Assembly',
+      'Pre-Wired Magnetic Starter Control Box & Brass Drain Cock'
+    ]
+  },
+
+  // 93. Heavy Commercial Belt-Drive Air Compressor 500L HaoSail AC-500 (200,000)
+  {
+    id: 'hs-ac-500e-200k',
+    sku: 'HS-AC500-HVY',
+    name: 'Heavy Commercial Air Compressor Machine HaoSail AC-500 (500L / 10 HP)',
+    subtitle: '10 HP Two-Stage Industrial 500-Litre Central Plant Compressor for Factories & Spray Bays',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'air-compressors',
+    subCategoryLabel: 'Silent & Belt Air Compressors',
+    price: 200000,
+    originalPrice: 230000,
+    rating: 5.0,
+    reviewsCount: 14,
+    inStock: true,
+    stockCount: 5,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isPopular: true,
+    isNewArrival: true,
+    powerSource: '3-phase-400v',
+    image: airCompressorImg,
+    specs: {
+      motor: '10.0 HP (7.5 kW) Continuous-Duty 3-Phase Motor',
+      voltage: '400V / 3-Phase / 50Hz',
+      amperage: '15.2 Amps',
+      capacity: '500-Litre ASME Tank · 1,250 L/min (44 CFM) · 12.5 Bar',
+      footprint: '1,980 mm L x 640 mm W x 1,280 mm H',
+      weightLbs: 610,
+      warrantyYears: 3,
+      rpm: '880 RPM Low-Speed Industrial V-Four / W-Head Cast Pump',
+      arborOrSpindle: '1-Inch Main Ring-Main Outlet Gate Valve + Pressure Relief',
+    },
+    description: 'Central plant 500-litre compressed air receiver and 10 HP pump built for automated cabinet factories, multi-lift service centers, and heavy sandblasting lines.',
+    features: [
+      'Generates 44 CFM high-pressure air suitable for pneumatic CNC routers, sandblasters & multiple paint guns',
+      '500-litre thick-walled receiver tank stores huge reserve volume for ring-main factory piping',
+      'Sight oil level window, intercooler safety valves, and heavy steel wire belt enclosure',
+      'Supplied with star-delta industrial switchgear panel for smooth low-inrush starting'
+    ],
+    includedItems: [
+      'HaoSail AC-500 500L Industrial Compressor Unit',
+      'Industrial Star-Delta Contactor Control Panel & Vibration Feet'
+    ]
+  },
+
+  // 94. Hydraulic Workshop H-Frame Press 30-Ton Heavy HaoSail SP-30 (90,000)
+  {
+    id: 'hs-sp-30t-90k',
+    sku: 'HS-SP30-HYD',
+    name: 'Hydraulic Workshop H-Frame Press Machine HaoSail SP-30 (30-Ton)',
+    subtitle: 'Heavy Winch-Adjusted Floor Press with Dual-Speed Hand Pump, Winch Table & Gauge',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'hydraulic-presses',
+    subCategoryLabel: 'Hydraulic Shop Presses',
+    price: 90000,
+    originalPrice: 105000,
+    rating: 4.9,
+    reviewsCount: 26,
+    inStock: true,
+    stockCount: 8,
+    freightTier: 'heavy-freight',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: pdfHydraulicPress30tImg,
+    specs: {
+      motor: 'Dual-Speed Manual / Air-Assisted 30-Ton Hydraulic Ram',
+      voltage: 'Manual & Optional Air-Hydraulic (8 Bar)',
+      amperage: 'N/A',
+      capacity: '30 Tonne (66,000 lbs) Pressing Force · 160 mm Ram Stroke',
+      footprint: '820 mm W x 700 mm D x 1,820 mm H',
+      weightLbs: 385,
+      warrantyYears: 3,
+      rpm: 'Hand-Winch Geared Workbed Elevation',
+      arborOrSpindle: 'Sliding Horizontal Ram Carriage + Glycerin Tonnage Gauge',
+    },
+    description: 'Industrial 30-tonne hydraulic floor press engineered for heavy truck kingpins, tractor axle bearings, leaf spring bushings, and thick plate bending.',
+    features: [
+      'Built-in hand winch and steel cable let one mechanic raise or lower the heavy workbed effortlessly',
+      'Dual-speed pump rapidly advances ram to workpiece before shifting to high-force pressing gear',
+      'Horizontally sliding hydraulic cylinder carriage centers off-center shafts accurately',
+      'Heavy-channel welded H-frame base with wide stabilizing feet and two massive steel V-blocks'
+    ],
+    includedItems: [
+      'HaoSail SP-30 30-Ton Heavy Welded Frame with Winch Bed',
+      'Sliding 30T Cylinder with Liquid-Filled Tonnage Gauge',
+      'Pair of Heavy Machined V-Blocks & Operating Lever'
+    ]
+  },
+
+  // 95. Commercial High-Pressure Car Wash Machine 1,400 PSI HaoSail CW-1400 (75,000)
+  {
+    id: 'hs-cw-1400-75k',
+    sku: 'HS-CW1400-PRO',
+    name: 'Commercial High-Pressure Car Wash Machine HaoSail CW-1400 (1,400 PSI)',
+    subtitle: '2.2 kW 230V Single-Phase Brass Triplex Wash Station for Dedicated Auto Detailing Bays',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'pressure-washers',
+    subCategoryLabel: 'High-Pressure Washers',
+    price: 75000,
+    originalPrice: 88000,
+    rating: 4.8,
+    reviewsCount: 31,
+    inStock: true,
+    stockCount: 14,
+    freightTier: 'freight-ltl',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'corded-230v',
+    image: electricPressureWasherImg,
+    specs: {
+      motor: '2.2 kW (3.0 HP) 1,450 RPM Low-Speed Copper Induction Motor',
+      voltage: '230V / 1-Phase / 50Hz',
+      amperage: '10.5 Amps',
+      capacity: '1,400 PSI (100 Bar) Working Pressure · 12 L/min Continuous Flow',
+      footprint: '640 mm L x 420 mm W x 580 mm H',
+      weightLbs: 98,
+      warrantyYears: 2,
+      rpm: '1,450 RPM Brass-Manifold Ceramic Plunger Triplex Pump',
+      arborOrSpindle: 'Adjustable Unloader Pressure Valve + Glycerin Gauge',
+    },
+    description: 'Safe, continuous-duty 1,400 PSI commercial electric car wash machine calibrated for busy car wash bays—strong enough to blast mud from chassis arches without peeling car paint.',
+    features: [
+      'Low-RPM 1,450 RPM induction motor eliminates brush wear and runs quiet all day',
+      'Forged brass triplex pump with solid ceramic plungers resists sandy Nairobi/upcountry water',
+      'Self-priming inlet draws directly from overhead or ground water storage drums',
+      'Supplied with 10m steel-braided high-pressure hose, trigger lance, and 4 quick-nozzles'
+    ],
+    includedItems: [
+      'HaoSail CW-1400 Electric Triplex Car Washer on Trolley',
+      '10m High-Pressure Steel Wire Hose & Industrial Spray Gun',
+      'Suction Inlet Hose with Brass Foot Strainer & 4 Nozzles'
+    ]
+  },
+
+  // 96. Heavy Commercial Car Wash Machine 1,450 PSI HaoSail CW-1450 (85,000)
+  {
+    id: 'hs-cw-1450-85k',
+    sku: 'HS-CW1450-HVY',
+    name: 'Heavy Commercial Car Wash Machine HaoSail CW-1450 (1,450 PSI / Stainless)',
+    subtitle: '3.0 kW Stainless-Cowl Triplex Detailing & Underbody Cleaner with Total-Stop System',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'pressure-washers',
+    subCategoryLabel: 'High-Pressure Washers',
+    price: 85000,
+    originalPrice: 98000,
+    rating: 4.9,
+    reviewsCount: 25,
+    inStock: true,
+    stockCount: 11,
+    freightTier: 'freight-ltl',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'corded-230v',
+    image: electricPressureWasherImg,
+    specs: {
+      motor: '3.0 kW (4.0 HP) 4-Pole Low-Speed Induction Motor',
+      voltage: '230V / 1-Phase / 50Hz',
+      amperage: '13.5 Amps',
+      capacity: '1,450 PSI (100–110 Bar) · 14 L/min High-Volume Flow',
+      footprint: '700 mm L x 440 mm W x 620 mm H',
+      weightLbs: 116,
+      warrantyYears: 3,
+      rpm: '1,450 RPM Auto-Stop Industrial Triplex Ceramic Pump',
+      arborOrSpindle: '304 Stainless Splash Hood + Thermal Relief Valve',
+    },
+    description: 'High-flow 14 L/min stainless-cowled commercial car wash unit engineered for dual-bay executive detailing centers and taxi/matatu wash stations.',
+    features: [
+      'Auto Total-Stop System (TSS) shuts down the motor instantly when the trigger gun is released',
+      '304 stainless steel splash shroud shields motor & electrics from wash bay spray',
+      'High 14 L/min rinse flow washes foam and red murram off 4x4 tires twice as fast',
+      'Heavy-duty Italian-pattern unloader valve with built-in detergent injector'
+    ],
+    includedItems: [
+      'HaoSail CW-1450 Heavy Car Wash Unit with Stainless Shroud',
+      '10m Braided Hose, Extended Steel Lance & Snow-Foam Bottle',
+      'Inlet Water Suction Line with Mesh Pre-Filter'
+    ]
+  },
+
+  // 97. Single-Motor Stainless Wet & Dry Vacuum Cleaner HaoSail WD-60S (40,000)
+  {
+    id: 'hs-vac-40k-sgl',
+    sku: 'HS-WD60S-VAC',
+    name: 'Single-Motor Wet & Dry Vacuum Cleaner HaoSail WD-60S (60L Stainless)',
+    subtitle: '2,000W Commercial Stainless Car-Wash & Workshop Vacuum with Tipping Cradle',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'cleaning-vacuums',
+    subCategoryLabel: 'Industrial Vacuums & Wash',
+    price: 40000,
+    originalPrice: 48000,
+    rating: 4.8,
+    reviewsCount: 41,
+    inStock: true,
+    stockCount: 22,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'corded-230v',
+    image: pdfVacSingleMotorImg,
+    specs: {
+      motor: 'Single 2,000W High-Suction Bypass Copper Turbine',
+      voltage: '230V / 1-Phase / 50Hz',
+      amperage: '9.0 Amps',
+      capacity: '60-Litre 304 Stainless Drum · 210 mbar Suction',
+      footprint: '520 mm x 500 mm x 920 mm H',
+      weightLbs: 44,
+      warrantyYears: 2,
+      rpm: 'High-Velocity Bypass Cooling Motor',
+      dustPortSize: '40 mm Flexible Vacuum Hose + Metal Extension Tubes',
+    },
+    description: 'Economical single-motor 60-litre stainless steel wet & dry vacuum cleaner tailored for car washes, office cleaning crews, and compact woodshops.',
+    features: [
+      'Rugged dent-resistant stainless steel barrel mounted on a 4-wheel easy-roll trolley',
+      'Single-motor bypass turbine pulls upholstery moisture, sand, and gravel cleanly',
+      'Washable cloth dust filter bag avoids expensive paper replacement costs',
+      'Complete with carpet brush, wet squeegee nozzle, round duster & crevice wand'
+    ],
+    includedItems: [
+      'HaoSail WD-60S Single-Motor 60L Vacuum Cleaner',
+      '2.5m Hose, Dual Chrome Extension Wands & 4 Floor/Auto Nozzles',
+      'Washable Cloth Filter Assembly'
+    ]
+  },
+
+  // 98. Pneumatic Foam Generator 70L (Heavy Polymer Tank) HaoSail FM-500P (45,000)
+  {
+    id: 'hs-fm-pls-45k',
+    sku: 'HS-FM500P-PLS',
+    name: 'Pneumatic Car Wash Foam Generator HaoSail FM-500P (70L Polymer)',
+    subtitle: 'Corrosion-Proof Thick-Wall Polymer Pressure Foam Tank with Brass Air Regulator',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'cleaning-vacuums',
+    subCategoryLabel: 'Industrial Vacuums & Wash',
+    price: 45000,
+    originalPrice: 54000,
+    rating: 4.8,
+    reviewsCount: 19,
+    inStock: true,
+    stockCount: 15,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: foamMachineImg,
+    specs: {
+      motor: 'Pneumatic Foam Mixer & Regulator Manifold',
+      voltage: 'Compressed Air (2–4 Bar Operating)',
+      amperage: 'N/A',
+      capacity: '70-Litre Seamless High-Density Polymer Vessel',
+      footprint: '420 mm Dia x 880 mm H',
+      weightLbs: 38,
+      warrantyYears: 2,
+      rpm: 'Micro-Bubble Foam Valve with Pressure Safety Relief',
+      dustPortSize: '10-Metre Flexible Chemical Delivery Hose + Fan Lance',
+    },
+    description: 'Acid- and alkaline-resistant seamless polymer 70L car wash snow-foam machine. Eliminates tank seam corrosion when running strong wheel degreasers or coastal borehole water.',
+    features: [
+      'Heavy-wall roto-molded polyethylene vessel never rusts with harsh traffic film removers',
+      'Calibrated brass air/liquid mixing dial tunes thick shaving-cream snow foam cleanly',
+      'Built-in pressure gauge and automatic pop-off safety valve cap at 4 Bar',
+      'Wide screw filler mouth with integrated funnel rim prevents detergent spills'
+    ],
+    includedItems: [
+      'HaoSail FM-500P 70L Polymer Foam Vessel on Wheeled Chassis',
+      '10m Foam Hose, Gun & Stainless Spray Wand'
+    ]
+  },
+
+  // 99. Pneumatic Foam Generator 70L (Painted Steel Tank) HaoSail FM-500M (40,000)
+  {
+    id: 'hs-fm-mtl-40k',
+    sku: 'HS-FM500M-MTL',
+    name: 'Pneumatic Car Wash Foam Generator HaoSail FM-500M (70L Painted Steel)',
+    subtitle: 'Heavy Powder-Coated Carbon Steel Air Foam Tank with 10m Hose & Gauge',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'cleaning-vacuums',
+    subCategoryLabel: 'Industrial Vacuums & Wash',
+    price: 40000,
+    originalPrice: 48000,
+    rating: 4.7,
+    reviewsCount: 28,
+    inStock: true,
+    stockCount: 18,
+    freightTier: 'standard-ground',
+    isFreeFreight: false,
+    isNewArrival: true,
+    powerSource: 'all',
+    image: foamMachineImg,
+    specs: {
+      motor: 'Pneumatic Pressurized Foam Agitation Tank',
+      voltage: 'Compressed Air (2–4 Bar)',
+      amperage: 'N/A',
+      capacity: '70-Litre Epoxied Carbon Steel Drum',
+      footprint: '410 mm Dia x 880 mm H',
+      weightLbs: 48,
+      warrantyYears: 2,
+      rpm: 'Dual Mixing Valves + External Sight Level Tube',
+      dustPortSize: '10m PU Foam Hose + Wide-Fan Detergent Lance',
+    },
+    description: 'Value-engineered 70L powder-coated steel pneumatic snow-foam machine for commercial car washes seeking fast ROI with thick shampoo foam coverage.',
+    features: [
+      'Heavy-gauge welded mild steel pressure vessel finished in signature protective coating',
+      'Clear external sight-glass tube shows remaining detergent/water mix at a glance',
+      'Dual needle valves adjust foam wetness from thick dry snow foam to wet rinse soap',
+      'Bottom brass drain valve allows fast tank flushing between shampoo refills'
+    ],
+    includedItems: [
+      'HaoSail FM-500M 70L Painted Steel Foam Tank',
+      '10m Reinforced Hose & Foam Applicator Wand'
+    ]
+  },
+
+  // ============================================================================
+  // 2026 PRICELIST ADDITIONS — WOODWORKING MACHINERY (+4 items)
+  // ============================================================================
+
+  // 100. Large 16-Inch Multi-Functional Woodworking Machine HaoSail ML-400 (260,000)
+  {
+    id: 'hs-cw-16in-260k',
+    sku: 'HS-ML400-16IN',
+    name: 'Large 16-Inch Multi-Function Woodworking Machine HaoSail ML-400',
+    subtitle: '400mm Heavy Cast-Iron Jointer, Thicknesser, Circular Saw, Shaper & Slot Mortiser',
+    category: 'woodworking',
+    categoryLabel: 'Woodworking Machinery',
+    subCategory: 'cnc-shaping',
+    subCategoryLabel: 'CNC, Combo & Shapers',
+    price: 260000,
+    originalPrice: 295000,
+    rating: 4.9,
+    reviewsCount: 18,
+    inStock: true,
+    stockCount: 5,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isPopular: true,
+    isNewArrival: true,
+    powerSource: '3-phase-400v',
+    image: pdfMultifunctionWood16inImg,
+    specs: {
+      motor: '4.0 kW (5.5 HP) Heavy Industrial Copper Motor',
+      voltage: '400V / 3-Phase / 50Hz',
+      amperage: '9.5 Amps',
+      capacity: '400 mm (16") Planing & Thicknessing · 300 mm Saw · 120 mm Depth',
+      footprint: '1,680 mm L x 1,380 mm W x 980 mm H',
+      weightLbs: 780,
+      dustPortSize: '100 mm Dual Shavings & Saw Extraction Port',
+      warrantyYears: 3,
+      rpm: '3,800 RPM 3-Knife HSS Cutterblock + Saw Spindle',
+      arborOrSpindle: '400 mm Wide Cutterhead + Tenoning & Slot Mortising Chuck',
+    },
+    description: 'Extra-wide 16-inch multi-functional universal woodworker stepping up from compact 12" combos. Built for high-output door makers, solid-timber furniture shops, and cypress/mvule slab sizing.',
+    features: [
+      'Full 400 mm (16-inch) wide surfacing and thicknessing capacity handles wide door stiles & boards',
+      'Massive precision-planed cast-iron tables dampen heavy hardwood cutting vibration',
+      'Combines jointer, auto-feed thicknesser, 12" rip/crosscut saw, moulding shaper & slot mortiser',
+      'Side X-Y lever mortising chuck drills clean door lock & bed tenon pockets quickly'
+    ],
+    includedItems: [
+      'HaoSail ML-400 16-Inch Universal Woodworking Machine',
+      'Side Cast-Iron Mortising Table & Chuck',
+      '300 mm TCT Saw Blade & 3 Pre-Set 400mm HSS Planer Knives',
+      'Rip Fence, Bevel Fence & Tenoning Slide'
+    ]
+  },
+
+  // 101. Heavy Cast-Iron Woodworking Surface Planer (Jointer) HaoSail WP-400 (280,000)
+  {
+    id: 'hs-wp-280k',
+    sku: 'HS-WP400-PLN',
+    name: 'Heavy Cast-Iron Surface Wood Planer (Jointer) HaoSail WP-400 (16")',
+    subtitle: 'Dedicated 400mm Extended-Bed Precision Straightening Jointer with 5.5 HP Motor',
+    category: 'woodworking',
+    categoryLabel: 'Woodworking Machinery',
+    subCategory: 'planers-thicknessers',
+    subCategoryLabel: 'Planers & Wide-Belt Sanders',
+    price: 280000,
+    originalPrice: 315000,
+    rating: 4.9,
+    reviewsCount: 15,
+    inStock: true,
+    stockCount: 4,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isNewArrival: true,
+    powerSource: '3-phase-400v',
+    image: pdfWoodPlanerStandaloneImg,
+    specs: {
+      motor: '4.0 kW (5.5 HP) Continuous Duty Induction Motor',
+      voltage: '400V / 3-Phase / 50Hz',
+      amperage: '9.2 Amps',
+      capacity: '400 mm (16") Planing Width · 2,200 mm Total Cast-Iron Bed',
+      footprint: '2,200 mm L x 780 mm W x 920 mm H',
+      weightLbs: 920,
+      dustPortSize: '120 mm Under-Head Shavings Exhaust Chute',
+      warrantyYears: 5,
+      rpm: '4,800 RPM Balanced 4-Knife Steel Cutterblock',
+      arborOrSpindle: 'Precision Ground Parallelograms with Knife-Setting Gauge',
+    },
+    description: 'Dedicated long-bed cast-iron surface jointer/planer designed for flattening bowed, cupped, and twisted long solid timber planks before thicknessing and glue-up.',
+    features: [
+      '2.2-metre ultra-long precision ground cast-iron bed trues crooked 8-foot door stiles effortlessly',
+      'Heavy-duty cast-iron centre-mounted tilting fence locks rigidly at 90° and 45°',
+      '4-knife cutterhead runs smooth on dual V-belts for ripple-free glue-ready edges',
+      'Quick-lever infeed bed depth adjustment with integrated rabbetting ledge'
+    ],
+    includedItems: [
+      'HaoSail WP-400 16-Inch Heavy Cast-Iron Planer',
+      '4 Pre-Installed HSS Knives & Spring-Loaded Cutterhead Guard',
+      'Cast-Iron Tilting Fence & Push Blocks'
+    ]
+  },
+
+  // 102. Automatic Edge Banding Machine HaoSail MF362 (1,200,000)
+  {
+    id: 'hs-eb-mf362-1200k',
+    sku: 'HS-MF362-EGB',
+    name: 'Automatic Edge Banding Machine HaoSail MF362 High-Speed (6-Function)',
+    subtitle: 'Compact Production Linear Edge Bander: Gluing, End Cut, Rough/Fine Trim, Scrape & Buff',
+    category: 'woodworking',
+    categoryLabel: 'Woodworking Machinery',
+    subCategory: 'sheet-panel',
+    subCategoryLabel: 'Panel Saws & Edge Banders',
+    price: 1200000,
+    originalPrice: 1350000,
+    rating: 4.9,
+    reviewsCount: 16,
+    inStock: true,
+    stockCount: 3,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isPopular: true,
+    isNewArrival: true,
+    powerSource: '3-phase-400v',
+    image: pdfEdgeBanderMfImg,
+    specs: {
+      motor: '7.5 kW Total Connected Power (+ 6–8 Bar Compressed Air)',
+      voltage: '400V / 3-Phase / 50Hz',
+      amperage: '18.0 Amps',
+      capacity: 'Panel Thickness: 10–55 mm · Tape: 0.4–3.0 mm · Feed: 15 m/min',
+      footprint: '3,650 mm L x 980 mm W x 1,480 mm H',
+      weightLbs: 2250,
+      dustPortSize: 'Dual 100 mm Overhead Extraction Ports',
+      warrantyYears: 5,
+      rpm: '12,000 RPM High-Frequency Trimming Spindles',
+      arborOrSpindle: 'Teflon Glue Pot + Pneumatic Dual Saw End-Cutters + Buffers',
+    },
+    description: 'High-efficiency MF362 automatic linear edge bander bridging medium cabinetry shops into high-volume automated melamine and MDF edge finishing at a sharper capital price.',
+    features: [
+      'Full 6-station conveyor sequence: gluing, pressing, double-rail end cutting, fine radius trimming, scraping & cloth buffing',
+      'Digital PID temperature controller holds EVA hot-melt pot cleanly at 180°C–200°C',
+      'High-frequency 200Hz motors spin trimmers at 12,000 RPM for mirror-clean 2mm PVC corners',
+      'Extendable side board-support rail stabilizes full 8x4 wardrobe panels cleanly'
+    ],
+    includedItems: [
+      'HaoSail MF362 Automatic Edge Bander Main Body',
+      'Coil Feed Carousel & Extendable Panel Roller Outrigger',
+      'Spare Carbide Trimming Inserts & EVA Hot-Melt Starter Bag'
+    ]
+  },
+
+  // 103. Automatic Edge Banding Machine HaoSail XZF450 (1,200,000)
+  {
+    id: 'hs-eb-xzf450-1200k',
+    sku: 'HS-XZF450-EGB',
+    name: 'Automatic Edge Banding Machine HaoSail XZF450 PLC Edition',
+    subtitle: 'Heavy Industrial PLC Touchscreen Edge Bander with Flush-Trimming, Scraping & Buffing',
+    category: 'woodworking',
+    categoryLabel: 'Woodworking Machinery',
+    subCategory: 'sheet-panel',
+    subCategoryLabel: 'Panel Saws & Edge Banders',
+    price: 1200000,
+    originalPrice: 1350000,
+    rating: 4.9,
+    reviewsCount: 14,
+    inStock: true,
+    stockCount: 2,
+    freightTier: 'heavy-freight',
+    isFreeFreight: true,
+    isNewArrival: true,
+    powerSource: '3-phase-400v',
+    image: pdfEdgeBanderMfImg,
+    specs: {
+      motor: '8.2 kW Heavy Connected Power (PLC Servo Control)',
+      voltage: '400V / 3-Phase / 50Hz',
+      amperage: '19.5 Amps',
+      capacity: 'Panel Thickness: 10–60 mm · Tape: 0.4–3.0 mm · Feed: 12–18 m/min',
+      footprint: '3,850 mm L x 1,020 mm W x 1,520 mm H',
+      weightLbs: 2420,
+      dustPortSize: 'Centralized 100 mm Twin Dust Collector Manifold',
+      warrantyYears: 5,
+      rpm: '12,000 RPM High-Frequency End-Cut & Radius Trim Spindles',
+      arborOrSpindle: 'PLC Smart Control Panel + 4-Roller Pressure Beam',
+    },
+    description: 'Commercial PLC-controlled XZF450 automatic edge banding line engineered for modular office furniture manufacturers, kitchen contractors, and interior fit-out workshops.',
+    features: [
+      'Full-color PLC touchscreen independently toggles glue pot standby, end-trimming, scraping & buffing',
+      '4-roller heavy pneumatic pressure zone drives thick 2mm ABS/PVC edge bands flush against chipboard',
+      'Heavy-chain track conveyor pads prevent scratching high-gloss acrylic & matte doors',
+      'Automated encoder spacing guarantees crisp front & trailing snip alignment'
+    ],
+    includedItems: [
+      'HaoSail XZF450 PLC Automatic Edge Bander',
+      'Full Coiled Tape Tray, Outrigger Support & Tooling Kit'
     ]
   }
 ];

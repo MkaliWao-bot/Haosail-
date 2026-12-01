@@ -42,7 +42,7 @@ import dieselGenOpenImg from '../assets/images/prod_diesel_gen_open_179553130988
 import dieselGenSilentImg from '../assets/images/diesel_gen_silent_canopy_1793867008550.jpg';
 
 export const ADDITIONAL_NEW_MACHINES: Product[] = [
-  // 1. Dust Collector 80,000
+  // 1. Dust Collector 50,000
   {
     id: 'hs-dc-80k',
     sku: 'HS-DC2000-BLU',
@@ -52,8 +52,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'dust-extraction',
     subCategoryLabel: 'Dust Extraction',
-    price: 80000,
-    originalPrice: 95000,
+    price: 50000,
+    originalPrice: 60000,
     rating: 4.8,
     reviewsCount: 38,
     inStock: true,
@@ -90,7 +90,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 2. Tyre Changer 210,000
+  // 2. Tyre Changer Single Arm 220,000
   {
     id: 'hs-tc-210k',
     sku: 'HS-TC950-BLU',
@@ -100,8 +100,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'tyre-wheel',
     subCategoryLabel: 'Tyre & Wheel Service',
-    price: 210000,
-    originalPrice: 235000,
+    price: 220000,
+    originalPrice: 245000,
     rating: 4.9,
     reviewsCount: 52,
     inStock: true,
@@ -138,7 +138,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 3. CNC Router 1,650,000
+  // 3. CNC Router 1,500,000
   {
     id: 'hs-cnc-1650k',
     sku: 'HS-CNC1325-PRO',
@@ -148,8 +148,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'cnc-shaping',
     subCategoryLabel: 'CNC Routers & Shapers',
-    price: 1650000,
-    originalPrice: 1800000,
+    price: 1500000,
+    originalPrice: 1680000,
     rating: 5.0,
     reviewsCount: 24,
     inStock: true,
@@ -187,7 +187,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 4. Woodworking Miller / Spindle Shaper 270,000
+  // 4. Woodworking Miller / Spindle Shaper 280,000
   {
     id: 'hs-wm-270k',
     sku: 'HS-WS30-MIL',
@@ -197,8 +197,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'cnc-shaping',
     subCategoryLabel: 'CNC Routers & Shapers',
-    price: 270000,
-    originalPrice: 295000,
+    price: 280000,
+    originalPrice: 315000,
     rating: 4.8,
     reviewsCount: 31,
     inStock: true,
@@ -234,18 +234,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 5. Edge Banding Machine 1,700,000
+  // 5. Edge Banding Machine MF342 / DW902 1,500,000
   {
     id: 'hs-eb-1700k',
     sku: 'HS-EB500-AUTO',
-    name: 'Automatic Edge Banding Machine HaoSail DW902',
+    name: 'Automatic Edge Banding Machine HaoSail MF342 / DW902',
     subtitle: 'High-Speed Linear Edge Bander with Gluing, End Cutting, Fine Trimming & Buffing',
     category: 'woodworking',
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'sheet-panel',
     subCategoryLabel: 'Panel Saws & Edge Banders',
-    price: 1700000,
-    originalPrice: 1850000,
+    price: 1500000,
+    originalPrice: 1680000,
     rating: 4.9,
     reviewsCount: 19,
     inStock: true,
@@ -327,7 +327,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 7. Panel Saw 575,000
+  // 7. Panel Saw 580,000
   {
     id: 'hs-ps-575k',
     sku: 'HS-PS3200-SLD',
@@ -337,8 +337,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'sheet-panel',
     subCategoryLabel: 'Panel Saws & Edge Banders',
-    price: 575000,
-    originalPrice: 620000,
+    price: 580000,
+    originalPrice: 630000,
     rating: 4.9,
     reviewsCount: 29,
     inStock: true,
@@ -376,7 +376,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 9. Blade Sharpener (Heavy Duty) 98,000
+  // 9. Blade Sharpener (Heavy Duty) 70,000
   {
     id: 'hs-bs-98k',
     sku: 'HS-BS600-SHP',
@@ -386,8 +386,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'tool-maintenance',
     subCategoryLabel: 'Blade Sharpening & Tooling',
-    price: 98000,
-    originalPrice: 115000,
+    price: 70000,
+    originalPrice: 82000,
     rating: 4.7,
     reviewsCount: 36,
     inStock: true,
@@ -423,7 +423,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 10. Wood Thicknesser 329,999
+  // 10. Wood Thicknesser 450,000
   {
     id: 'hs-wt-330k',
     sku: 'HS-TH500-PLN',
@@ -433,8 +433,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'planers-thicknessers',
     subCategoryLabel: 'Planers & Thicknessers',
-    price: 329999,
-    originalPrice: 360000,
+    price: 450000,
+    originalPrice: 495000,
     rating: 4.9,
     reviewsCount: 41,
     inStock: true,
@@ -472,18 +472,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 11. Spray Booth 1,650,000
+  // 11. Spray Booth Diesel 1,700,000
   {
     id: 'hs-sb-1650k',
     sku: 'HS-SB7000-IND',
-    name: 'Down-Draft Spray Booth Machine HaoSail SB-7000 Industrial',
-    subtitle: 'Complete 7m Finishing Booth with Heating Burner & Multi-Stage Filtration',
+    name: 'Down-Draft Diesel Spray Booth Machine HaoSail SB-7000 Industrial',
+    subtitle: 'Complete 7m Finishing Booth with Diesel Heating Burner & Multi-Stage Filtration',
     category: 'auto-maintenance',
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'paint-spray-booth',
     subCategoryLabel: 'Spray Booth & Finishing',
-    price: 1650000,
-    originalPrice: 1800000,
+    price: 1700000,
+    originalPrice: 1850000,
     rating: 4.9,
     reviewsCount: 15,
     inStock: true,
@@ -519,7 +519,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 12. Circular Saw (Workshop Table Saw / Heavy Duty) 250,000
+  // 12. Circular Saw (Workshop Table Saw / Heavy Duty) 270,000
   {
     id: 'hs-cs-250k',
     sku: 'HS-CS3000-PRO',
@@ -529,8 +529,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'saws',
     subCategoryLabel: 'Woodworking Saws',
-    price: 250000,
-    originalPrice: 280000,
+    price: 270000,
+    originalPrice: 300000,
     rating: 4.8,
     reviewsCount: 54,
     inStock: true,
@@ -568,7 +568,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 13. Woodworking Bandsaw 250,000
+  // 13. Woodworking Bandsaw 280,000
   {
     id: 'hs-bs-250k',
     sku: 'HS-BS400-WOD',
@@ -578,8 +578,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'saws',
     subCategoryLabel: 'Bandsaws & Resaws',
-    price: 250000,
-    originalPrice: 275000,
+    price: 280000,
+    originalPrice: 315000,
     rating: 4.8,
     reviewsCount: 39,
     inStock: true,
@@ -616,7 +616,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 14. Four Post Lift 570,000
+  // 14. Four Post Lift 550,000
   {
     id: 'hs-4p-570k',
     sku: 'HS-4PL5000-AUT',
@@ -626,8 +626,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'vehicle-lifts',
     subCategoryLabel: 'Vehicle Lifts (4-Post)',
-    price: 570000,
-    originalPrice: 620000,
+    price: 550000,
+    originalPrice: 600000,
     rating: 5.0,
     reviewsCount: 22,
     inStock: true,
@@ -663,7 +663,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 14. Hydraulic Workshop Press Bench 40,000
+  // 14. Hydraulic Workshop Press Bench 35,000
   {
     id: 'hs-sp-40k',
     sku: 'HS-SP20-HYD',
@@ -673,8 +673,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Workshop & Tools',
     subCategory: 'hydraulic-presses',
     subCategoryLabel: 'Hydraulic Shop Presses',
-    price: 40000,
-    originalPrice: 48000,
+    price: 35000,
+    originalPrice: 42000,
     rating: 4.8,
     reviewsCount: 62,
     inStock: true,
@@ -709,18 +709,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 15. Pneumatic Grease Pump 40,000
+  // 15. Pneumatic Grease Pump 50kg 50,000
   {
     id: 'hs-pgp-40k',
     sku: 'HS-PGP50-PMP',
-    name: 'Pneumatic Grease Pump Machine HaoSail PGP-50 High-Pressure Kit',
-    subtitle: '50:1 Air-Operated High-Pressure Grease Lubricator Dispenser for Drums',
+    name: 'Pneumatic Grease Pump Machine HaoSail PGP-50 (50kg) High-Pressure Kit',
+    subtitle: '50:1 Air-Operated 50kg High-Pressure Grease Lubricator Dispenser for Drums',
     category: 'auto-maintenance',
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'lubrication',
     subCategoryLabel: 'Lubrication & Greasing',
-    price: 40000,
-    originalPrice: 48000,
+    price: 50000,
+    originalPrice: 58000,
     rating: 4.8,
     reviewsCount: 38,
     inStock: true,
@@ -804,7 +804,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 18. Woodworking Mortiser 250,000
+  // 18. Woodworking Mortiser 220,000
   {
     id: 'hs-wm-250k',
     sku: 'HS-MS750-CHIS',
@@ -814,8 +814,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'mortising-drilling',
     subCategoryLabel: 'Drilling & Mortising',
-    price: 250000,
-    originalPrice: 280000,
+    price: 220000,
+    originalPrice: 250000,
     rating: 4.8,
     reviewsCount: 26,
     inStock: true,
@@ -947,18 +947,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 21. Wet and Dry Vacuum Cleaner 40,000
+  // 21. Wet and Dry Vacuum Cleaner Dual Motor 45,000
   {
     id: 'hs-vac-40k',
     sku: 'HS-WD80-VAC',
-    name: 'Wet & Dry Vacuum Cleaner Machine HaoSail WD-80 Industrial',
+    name: 'Wet & Dry Vacuum Cleaner Machine HaoSail WD-80 Dual-Motor Industrial',
     subtitle: '80-Litre Stainless Steel Tank with Dual 1,500W High-Suction Motors',
     category: 'workshop-tools',
     categoryLabel: 'Workshop & Tools',
     subCategory: 'cleaning-vacuums',
     subCategoryLabel: 'Industrial Vacuums',
-    price: 40000,
-    originalPrice: 48000,
+    price: 45000,
+    originalPrice: 52000,
     rating: 4.9,
     reviewsCount: 75,
     inStock: true,
@@ -993,7 +993,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 22. 3D Wheel Alignment 1,200,000
+  // 22. 3D Wheel Alignment 1,050,000
   {
     id: 'hs-3da-1200k',
     sku: 'HS-3DA900-CAM',
@@ -1003,8 +1003,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'wheel-alignment',
     subCategoryLabel: '3D Wheel Alignment',
-    price: 1200000,
-    originalPrice: 1350000,
+    price: 1050000,
+    originalPrice: 1200000,
     rating: 5.0,
     reviewsCount: 20,
     inStock: true,
@@ -1040,18 +1040,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 23. Wheel Balancer 210,000
+  // 23. Wheel Balancer 220,000
   {
     id: 'hs-wb-210k',
     sku: 'HS-WB800-LED',
-    name: 'Wheel Balancer Machine HaoSail WB-800 Dynamic',
+    name: 'Wheel Balancer Machine HaoSail HWB-60C / WB-800 Dynamic',
     subtitle: 'Microprocessor Digital Wheel Balancer with Laser Weight Pointer & Hood',
     category: 'auto-maintenance',
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'tyre-wheel',
     subCategoryLabel: 'Tyre & Wheel Service',
-    price: 210000,
-    originalPrice: 235000,
+    price: 220000,
+    originalPrice: 245000,
     rating: 4.8,
     reviewsCount: 47,
     inStock: true,
@@ -1086,7 +1086,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 24. Two Post Lift 380,000
+  // 24. Two Post Lift 350,000
   {
     id: 'hs-2p-380k',
     sku: 'HS-2PL4000-CLR',
@@ -1096,8 +1096,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'vehicle-lifts',
     subCategoryLabel: 'Vehicle Lifts (2-Post)',
-    price: 380000,
-    originalPrice: 420000,
+    price: 350000,
+    originalPrice: 390000,
     rating: 5.0,
     reviewsCount: 56,
     inStock: true,
@@ -1364,18 +1364,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 31. Foam Machine / Foam Generator 60,000
+  // 31. Foam Machine / Foam Generator (Stainless) 45,000
   {
     id: 'hs-fm-60k',
     sku: 'HS-FM500-AIR',
-    name: 'Pneumatic Foam Generator Machine HaoSail FM-500',
+    name: 'Pneumatic Foam Generator Machine HaoSail FM-500 Stainless',
     subtitle: '70-Litre Stainless Steel Foam Dispenser with Pressure Regulator',
     category: 'workshop-tools',
     categoryLabel: 'Workshop & Tools',
     subCategory: 'cleaning-vacuums',
     subCategoryLabel: 'Cleaning & Foam Generators',
-    price: 60000,
-    originalPrice: 70000,
+    price: 45000,
+    originalPrice: 54000,
     rating: 4.8,
     reviewsCount: 33,
     inStock: true,
@@ -1456,18 +1456,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 33. Oil Drainer 40,000
+  // 33. Oil Drainer (Normal Head 70L) 40,000
   {
     id: 'hs-od-40k',
     sku: 'HS-OD80-AIR',
-    name: 'Waste Oil Drainer & Extractor Machine HaoSail OD-80 Pneumatic',
-    subtitle: '80-Litre Tank with Telescopic Catch Basin & Venturi Suction Probes',
+    name: 'Waste Oil Drainer & Extractor Machine HaoSail OD-80 (70L Normal Head)',
+    subtitle: '70-Litre Tank with Normal Head Telescopic Catch Basin & Venturi Suction Probes',
     category: 'auto-maintenance',
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'lubrication',
     subCategoryLabel: 'Waste Oil Drainage',
     price: 40000,
-    originalPrice: 48000,
+    originalPrice: 46000,
     rating: 4.9,
     reviewsCount: 58,
     inStock: true,
@@ -1502,7 +1502,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 34. Air Gauge / Digital Inflator Station 80,000
+  // 34. Air Gauge / Digital Inflator Station 90,000
   {
     id: 'hs-ag-80k',
     sku: 'HS-AG150-DIG',
@@ -1512,8 +1512,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'tyre-wheel',
     subCategoryLabel: 'Tyre & Wheel Service',
-    price: 80000,
-    originalPrice: 92000,
+    price: 90000,
+    originalPrice: 105000,
     rating: 4.9,
     reviewsCount: 31,
     inStock: true,
@@ -1548,18 +1548,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 35. Industrial Air Compressor
+  // 35. Industrial Air Compressor 200L Electric 120,000
   {
     id: 'hs-ac-180k',
     sku: 'HS-AC3000-BLU',
-    name: 'Industrial Air Compressor Machine HaoSail AC-3000 Belt-Drive',
-    subtitle: '5.5 HP High-Output Cast Iron 200L Air Compressor in HaoSail Blue',
+    name: 'Industrial Air Compressor Machine HaoSail AC-3000 Belt-Drive (200L)',
+    subtitle: '5.5 HP High-Output Cast Iron 200L Electric Air Compressor in HaoSail Blue',
     category: 'workshop-tools',
     categoryLabel: 'Workshop & Tools',
     subCategory: 'air-compressors',
     subCategoryLabel: 'Air Compressors & Air Tools',
-    price: 180000,
-    originalPrice: 205000,
+    price: 120000,
+    originalPrice: 140000,
     rating: 4.9,
     reviewsCount: 41,
     inStock: true,
@@ -1690,7 +1690,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 38. Gasoline High Pressure Washer
+  // 38. Gasoline High Pressure Washer 80,000
   {
     id: 'hs-gpw-120k',
     sku: 'HS-PW2500-GAS',
@@ -1700,8 +1700,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Workshop & Tools',
     subCategory: 'pressure-washers',
     subCategoryLabel: 'High-Pressure Washers',
-    price: 120000,
-    originalPrice: 135000,
+    price: 80000,
+    originalPrice: 92000,
     rating: 4.8,
     reviewsCount: 37,
     inStock: true,
@@ -1736,18 +1736,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 39. Commercial Electric High Pressure Washer
+  // 39. Commercial Electric High Pressure Washer 3,200 PSI 150,000
   {
     id: 'hs-epw-175k',
     sku: 'HS-PW3000-ELE',
     name: 'Electric High Pressure Washer Machine HaoSail PW-3000 Commercial Triplex',
-    subtitle: '5.5 HP Induction Motor with Stainless Steel Enclosure (3,000 PSI / 200 Bar)',
+    subtitle: '5.5 HP Induction Motor with Stainless Steel Enclosure (3,200 PSI / 220 Bar)',
     category: 'workshop-tools',
     categoryLabel: 'Workshop & Tools',
     subCategory: 'pressure-washers',
     subCategoryLabel: 'High-Pressure Washers',
-    price: 175000,
-    originalPrice: 195000,
+    price: 150000,
+    originalPrice: 170000,
     rating: 4.9,
     reviewsCount: 32,
     inStock: true,
@@ -1760,7 +1760,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
       motor: '5.5 HP (4.0 kW) 4-Pole Low-RPM Heavy Induction Motor',
       voltage: '400V / 3-Phase / 50Hz (or 230V 1-Ph)',
       amperage: '8.5 Amps',
-      capacity: '3,000 PSI (200 Bar), 15 L/min (4.0 GPM)',
+      capacity: '3,200 PSI (220 Bar), 15 L/min (4.0 GPM)',
       footprint: '34" L x 20" W x 28" H',
       weightLbs: 145,
       warrantyYears: 3,
@@ -1782,7 +1782,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 40. Tyre Tube & Plate Vulcanizer
+  // 40. Tyre Tube & Plate Vulcanizer (Small) 50,000
   {
     id: 'hs-vlc-45k',
     sku: 'HS-VZ500-TYR',
@@ -1792,8 +1792,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'tyre-wheel',
     subCategoryLabel: 'Tyre & Wheel Service',
-    price: 45000,
-    originalPrice: 52000,
+    price: 50000,
+    originalPrice: 58000,
     rating: 4.8,
     reviewsCount: 29,
     inStock: true,

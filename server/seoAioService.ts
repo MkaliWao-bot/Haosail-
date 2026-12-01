@@ -294,8 +294,8 @@ export async function buildLlmsTxt(baseUrl: string): Promise<string> {
     `- **Storefront URL:** ${baseUrl}/`,
     '- **Nairobi Yard:** Industrial Area (Plot 48 Enterprise Rd corridor), Nairobi, Kenya',
     '- **Mombasa Depot:** Changamwe Industrial Hub, Mombasa, Kenya',
-    '- **Currency & Tax:** KES (Kenyan Shillings). All official orders support 16% VAT KRA eTIMS proforma invoices and Commercial Bank / SACCO Asset-Finance Packs.',
-    '- **Financing (Lipa Pole Pole):** Available on machines >= KSh 80,000 with 20%–50% deposit via M-Pesa Paybill `408282` and 3–12 month or weekly balances.',
+    '- **Currency & Tax:** KES (Kenyan Shillings). Listed prices are 16% VAT inclusive and support official KRA eTIMS proforma invoices and Commercial Bank / SACCO Asset-Finance Packs.',
+    '- **Financing (Lipa Pole Pole):** Available on machines from KSh 400,000 (`>= KSh 400,000`) with a mandatory 70% deposit via M-Pesa Paybill `408282` and 30% balance across 6–24 month or weekly cycles.',
     '- **Free Nairobi Freight:** Direct-to-site Nairobi delivery is free for qualifying machinery orders >= KSh 200,000.',
     '- **Voltage Standards:** Calibrated for Kenya 230V Single-Phase 50Hz and 400V Three-Phase 50Hz industrial supplies.',
     `- **Active Catalog Size:** ${machines.length} commercial machines and ${accessories.length} consumables/spare kits.`,
@@ -333,7 +333,7 @@ export async function buildLlmsFullTxt(baseUrl: string): Promise<string> {
   const machineLines = machines
     .map((m) => {
       const eligibility = [
-        m.priceKes >= 80000 ? 'Lipa Pole Pole Eligible' : 'Full Pay',
+        m.priceKes >= 400000 ? 'Lipa Pole Pole Eligible (70% Deposit)' : 'Full Pay',
         m.priceKes >= 200000 ? 'Free Nairobi Freight Eligible' : 'Standard Freight',
       ].join(' | ');
       const extraSpecs = [
@@ -344,7 +344,7 @@ export async function buildLlmsFullTxt(baseUrl: string): Promise<string> {
       ]
         .filter(Boolean)
         .join(' | ');
-      return `### ${m.name}\n- SKU: ${m.sku}\n- Price: KSh ${m.priceKes.toLocaleString('en-KE')} (KES)\n- Availability: ${m.inStock ? `In Stock (${m.stockCount} units)` : 'Out of Stock'}\n- Procurement Terms: ${eligibility}${extraSpecs ? `\n- Technical Specs: ${extraSpecs}` : ''}${m.description ? `\n- Notes: ${m.description}` : ''}\n- Direct URL: ${baseUrl}/?machine=${encodeURIComponent(m.id)}`;
+      return `### ${m.name}\n- SKU: ${m.sku}\n- Price: KSh ${m.priceKes.toLocaleString('en-KE')} (KES, Incl. 16% VAT)\n- Availability: ${m.inStock ? `In Stock (${m.stockCount} units)` : 'Out of Stock'}\n- Procurement Terms: ${eligibility}${extraSpecs ? `\n- Technical Specs: ${extraSpecs}` : ''}${m.description ? `\n- Notes: ${m.description}` : ''}\n- Direct URL: ${baseUrl}/?machine=${encodeURIComponent(m.id)}`;
     })
     .join('\n\n');
 
@@ -373,7 +373,7 @@ export async function buildLlmsFullTxt(baseUrl: string): Promise<string> {
     `Last Synced: ${new Date().toISOString()}`,
     `Total Machines: ${machines.length}`,
     '',
-    '## Active Machinery Catalog (Live KES Prices)',
+    '## Active Machinery Catalog (Live KES Prices · Incl. 16% VAT)',
     '',
     machineLines,
     '',

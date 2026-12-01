@@ -65,7 +65,7 @@ export const ShowroomProofSection: React.FC<ShowroomProofSectionProps> = ({
               Verified Tax &amp; Lipa Pole Pole Papers
             </h3>
             <p className="text-xs text-[#5A606B] dark:text-slate-400 leading-relaxed">
-              Every machine above KSh 80,000 supports 20%–50% deposit via M-Pesa Paybill {STORE_CONFIG.paybill} alongside official KRA E-TIMS proformas for SACCO and commercial bank financing.
+              All listed prices are 16% VAT inclusive. Machines from KSh 400,000 support a 70% Lipa Pole Pole deposit via M-Pesa Paybill {STORE_CONFIG.paybill} alongside official KRA E-TIMS proformas for SACCO and commercial bank financing.
             </p>
           </div>
 

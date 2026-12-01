@@ -63,8 +63,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   );
 
   const freightCost = subtotal > 200000 ? 0 : hasHeavyMachine ? 25000 : 8500;
-  const estimatedTax = Math.round(subtotal * 0.16);
-  const total = subtotal + freightCost + estimatedTax;
+  const total = subtotal + freightCost;
+  const includedVat = total - Math.round(total / 1.16);
   const totalUnits = cartItems.reduce((acc, i) => acc + i.quantity, 0);
 
   // Match up to 2 compatible consumables not already in cart
@@ -307,7 +307,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             {/* Calculations Breakdown */}
             <div className="space-y-1.5 text-xs text-[#5A606B] dark:text-slate-300">
               <div className="flex justify-between">
-                <span>Machinery Subtotal</span>
+                <span>Machinery Subtotal (Incl. VAT)</span>
                 <span className="font-mono text-[#111315] dark:text-white font-semibold tabular-nums">
                   {formatKSh(subtotal)}
                 </span>
@@ -319,22 +319,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>Estimated VAT (16% KRA)</span>
+                <span>Included VAT (16% KRA)</span>
                 <span className="font-mono font-semibold text-[#111315] dark:text-white tabular-nums">
-                  {formatKSh(estimatedTax)}
+                  {formatKSh(includedVat)}
                 </span>
               </div>
               <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-2.5 flex items-baseline justify-between text-[#111315] dark:text-white">
-                <span className="font-display text-sm font-bold">Total Due (KES)</span>
+                <span className="font-display text-sm font-bold">Total Due (KES · Incl. VAT)</span>
                 <span className="font-mono text-base font-bold text-[#004B97] dark:text-sky-400 tabular-nums">
                   {formatKSh(total)}
                 </span>
               </div>
 
-              {subtotal > 80000 && (
+              {subtotal >= 400000 && (
                 <div className="flex items-center justify-between pt-1 text-[11px] font-mono text-[#004B97] dark:text-sky-400 tabular-nums">
-                  <span>Lipa Pole Pole Option (20% down)</span>
-                  <span className="font-semibold">From {formatKSh(Math.round(total * 0.2))}</span>
+                  <span>Lipa Pole Pole Option (70% down)</span>
+                  <span className="font-semibold">Deposit {formatKSh(Math.round(total * 0.7))}</span>
                 </div>
               )}
             </div>

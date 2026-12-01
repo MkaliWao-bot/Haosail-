@@ -92,7 +92,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
       return false;
     }
 
-    if (filterState.lipaPolePoleOnly && item.price <= 80000) {
+    if (filterState.lipaPolePoleOnly && item.price < 400000) {
       return false;
     }
 
@@ -289,7 +289,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
             }`}
           >
             <span>Lipa Pole Pole</span>
-            <span className="font-mono text-[10px] opacity-80">&gt;80k</span>
+            <span className="font-mono text-[10px] opacity-80">≥400k</span>
           </button>
 
           <select

@@ -48,7 +48,7 @@ type SettlementMode = 'full' | 'lipa-pole-pole';
 type PaymentMethod = 'mpesa' | 'bank-wire' | 'lpo-credit' | 'depot-pay';
 type DepositMethod = 'mpesa' | 'bank-wire';
 
-const DEPOSIT_PERCENTAGES = [20, 30, 40, 50];
+const DEPOSIT_PERCENTAGES = [70];
 const MONTHLY_TENURES = [6, 12, 18, 24];
 const WEEKLY_TENURES = [12, 24, 36, 52];
 
@@ -130,10 +130,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   );
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('mpesa');
 
-  // Lipa Pole Pole checkout configuration (eligible strictly for orders > KES 80,000)
-  const [depositPercent, setDepositPercent] = useState<number>(
-    initialPreset?.depositPercent || 30
-  );
+  // Lipa Pole Pole checkout configuration (eligible strictly for orders >= KES 400,000, 70% deposit)
+  const [depositPercent, setDepositPercent] = useState<number>(70);
   const [installmentCadence, setInstallmentCadence] = useState<'monthly' | 'weekly'>(
     initialPreset?.installmentCadence || 'monthly'
   );
@@ -151,7 +149,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   useEffect(() => {
     if (!initialPreset) return;
     setSettlementMode(initialPreset.settlementMode);
-    if (initialPreset.depositPercent) setDepositPercent(initialPreset.depositPercent);
+    setDepositPercent(70);
     if (initialPreset.installmentCadence) setInstallmentCadence(initialPreset.installmentCadence);
     if (initialPreset.loanTenureMonths) setLoanTenureMonths(initialPreset.loanTenureMonths);
     if (initialPreset.loanTenureWeeks) setLoanTenureWeeks(initialPreset.loanTenureWeeks);
@@ -212,11 +210,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       : 0;
 
   const taxableAmount = Math.max(0, subtotal - voucherDiscount + deliveryCost + servicesCost);
-  const vatAmount = Math.round(taxableAmount * 0.16);
-  const grandTotal = taxableAmount + vatAmount;
+  const grandTotal = taxableAmount;
+  const vatAmount = grandTotal - Math.round(grandTotal / 1.16);
 
-  // Lipa Pole Pole qualification strictly > KES 80,000 equipment subtotal
-  const isLipaPolePoleEligible = subtotal > 80000;
+  // Lipa Pole Pole qualification strictly >= KES 400,000 equipment subtotal
+  const isLipaPolePoleEligible = subtotal >= 400000;
   const isLipaPolePoleActive = isLipaPolePoleEligible && settlementMode === 'lipa-pole-pole';
 
   const depositDueToday = Math.round((grandTotal * depositPercent) / 100);
@@ -620,7 +618,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 </h2>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between text-[#5A606B] dark:text-slate-400">
-                    <span>Machinery Subtotal</span>
+                    <span>Machinery Subtotal (Incl. 16% VAT)</span>
                     <span className="font-mono font-medium text-[#111315] dark:text-white tabular-nums">
                       {formatKSh(subtotal)}
                     </span>
@@ -632,7 +630,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </span>
                   </div>
                   <div className="flex justify-between text-[#5A606B] dark:text-slate-400">
-                    <span>16% VAT (KRA E-TIMS)</span>
+                    <span>Included VAT (16% KRA E-TIMS)</span>
                     <span className="font-mono font-medium text-[#111315] dark:text-white tabular-nums">
                       {formatKSh(vatAmount)}
                     </span>
@@ -640,7 +638,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
                   <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-3 flex justify-between items-baseline">
                     <span className="font-display text-sm font-bold text-[#111315] dark:text-white">
-                      Contract Total (KES)
+                      Contract Total (KES · Incl. VAT)
                     </span>
                     <span className="font-mono text-base font-bold text-[#111315] dark:text-white tabular-nums">
                       {formatKSh(confirmedGrandTotal ?? grandTotal)}
@@ -754,10 +752,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E4E8] dark:divide-[#262A33] border-b border-[#E2E4E8] dark:border-[#262A33]">
               {[
-                { id: 'hs-dc-80k', cat: 'Dust Extraction', name: 'HaoSail DC-2000 Collector', price: 'KSh 80,000' },
-                { id: 'hs-tc-210k', cat: 'Tyre Service', name: 'HaoSail TC-950 Tyre Changer', price: 'KSh 210,000' },
-                { id: 'hs-sp-40k', cat: 'Workshop Press', name: 'HaoSail SP-20 20T Press', price: 'KSh 40,000' },
-                { id: 'hs-ps-575k', cat: 'Panel Saw', name: 'HaoSail PS-3200 Sliding Saw', price: 'KSh 575,000' },
+                { id: 'hs-dc-80k', cat: 'Dust Extraction', name: 'HaoSail DC-2000 Collector', price: 'KSh 50,000' },
+                { id: 'hs-tc-210k', cat: 'Tyre Service', name: 'HaoSail TC-950 Tyre Changer', price: 'KSh 220,000' },
+                { id: 'hs-sp-40k', cat: 'Workshop Press', name: 'HaoSail SP-20 20T Press', price: 'KSh 35,000' },
+                { id: 'hs-ps-575k', cat: 'Panel Saw', name: 'HaoSail PS-3200 Sliding Saw', price: 'KSh 580,000' },
               ].map((quick) => (
                 <div
                   key={quick.id}
@@ -1048,7 +1046,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 </div>
               </section>
 
-              {/* Section 03: Settlement & Lipa Pole Pole (> KES 80,000) */}
+              {/* Section 03: Settlement & Lipa Pole Pole (>= KES 400,000) */}
               <section className="py-7">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
                   <div>
@@ -1062,13 +1060,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </div>
                     <p className="text-xs text-[#5A606B] dark:text-slate-400 mt-0.5">
                       {isLipaPolePoleEligible
-                        ? 'Pay 100% now or split via Lipa Pole Pole deposit (qualifies above KSh 80,000).'
+                        ? 'Pay 100% now or split via Lipa Pole Pole 70% deposit (qualifies from KSh 400,000).'
                         : 'Select M-Pesa STK Push, RTGS Bank Wire, Corporate LPO, or Depot Collection.'}
                     </p>
                   </div>
                 </div>
 
-                {/* Settlement Mode Switcher (Unlocked strictly for orders > KES 80,000) */}
+                {/* Settlement Mode Switcher (Unlocked strictly for orders >= KES 400,000) */}
                 {isLipaPolePoleEligible && (
                   <div className="mb-5 grid grid-cols-2 border border-[#E2E4E8] dark:border-[#262A33] divide-x divide-[#E2E4E8] dark:divide-[#262A33] rounded-sm overflow-hidden text-xs">
                     <button
@@ -1151,21 +1149,17 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <span className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1.5">
-                          Down Payment Ratio
+                          Down Payment Ratio (Mandatory 70%)
                         </span>
-                        <div className="grid grid-cols-4 border border-[#E2E4E8] dark:border-[#262A33] divide-x divide-[#E2E4E8] dark:divide-[#262A33] rounded-sm overflow-hidden">
+                        <div className="flex border border-[#004B97] rounded-sm overflow-hidden">
                           {DEPOSIT_PERCENTAGES.map((pct) => (
                             <button
                               key={pct}
                               type="button"
                               onClick={() => setDepositPercent(pct)}
-                              className={`py-2 font-mono text-[11px] font-semibold cursor-pointer ${
-                                depositPercent === pct
-                                  ? 'bg-[#004B97] text-white'
-                                  : 'bg-white dark:bg-[#15181E] text-[#111315] dark:text-slate-300 hover:bg-[#F6F6F4] dark:hover:bg-[#1C2029]'
-                              }`}
+                              className="flex-1 py-2 px-3 font-mono text-[11px] font-semibold bg-[#004B97] text-white cursor-pointer"
                             >
-                              {pct}%
+                              {pct}% Deposit (30% Balance Financed)
                             </button>
                           ))}
                         </div>
@@ -1656,7 +1650,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 {/* Hairline Financial Ledger */}
                 <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-4 mt-4 space-y-2 text-xs text-[#5A606B] dark:text-slate-400">
                   <div className="flex justify-between">
-                    <span>Machinery Subtotal</span>
+                    <span>Machinery Subtotal (Incl. 16% VAT)</span>
                     <span className="font-mono font-semibold text-[#111315] dark:text-white tabular-nums">
                       {formatKSh(subtotal)}
                     </span>
@@ -1684,7 +1678,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span>16% VAT (KRA E-TIMS)</span>
+                    <span>Included VAT (16% KRA E-TIMS)</span>
                     <span className="font-mono font-semibold text-[#111315] dark:text-white tabular-nums">
                       {formatKSh(vatAmount)}
                     </span>
@@ -1693,7 +1687,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   {isLipaPolePoleActive ? (
                     <>
                       <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-3 flex justify-between items-baseline text-[#111315] dark:text-white">
-                        <span className="font-medium">Total Contract Value</span>
+                        <span className="font-medium">Total Contract Value (Incl. VAT)</span>
                         <span className="font-mono text-sm font-semibold tabular-nums">
                           {formatKSh(grandTotal)}
                         </span>
@@ -1720,7 +1714,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </>
                   ) : (
                     <div className="border-t border-[#E2E4E8] dark:border-[#262A33] pt-3 flex justify-between items-baseline text-[#111315] dark:text-white">
-                      <span className="font-display text-sm font-bold">Total Payable (KES)</span>
+                      <span className="font-display text-sm font-bold">Total Payable (KES · Incl. VAT)</span>
                       <span className="text-[#004B97] dark:text-sky-400 font-mono font-bold text-xl tracking-tight tabular-nums">
                         {formatKSh(grandTotal)}
                       </span>

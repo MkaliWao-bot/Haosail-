@@ -27,7 +27,8 @@ export const WorkshopBundlesSection: React.FC<WorkshopBundlesSectionProps> = ({
     const regularTotal = machines.reduce((sum, m) => sum + m.price, 0);
     const packageSavings = Math.round(regularTotal * (bundle.discountPercent / 100));
     const bundleTotal = regularTotal - packageSavings;
-    const lipaDeposit = Math.round(bundleTotal * 0.2);
+    const lipaDeposit = Math.round(bundleTotal * 0.7);
+    const isLipaEligible = bundleTotal >= 400000;
 
     return {
       ...bundle,
@@ -36,6 +37,7 @@ export const WorkshopBundlesSection: React.FC<WorkshopBundlesSectionProps> = ({
       packageSavings,
       bundleTotal,
       lipaDeposit,
+      isLipaEligible,
     };
   }).filter((b) => b.machines.length > 0);
 
@@ -62,7 +64,7 @@ export const WorkshopBundlesSection: React.FC<WorkshopBundlesSectionProps> = ({
           </div>
 
           <div className="font-mono text-xs text-[#5A606B] dark:text-slate-400 tabular-nums shrink-0">
-            5% Package Rebate · 20% Deposit Eligible
+            5% Package Rebate · 70% Deposit (≥ KSh 400,000)
           </div>
         </div>
 
@@ -172,7 +174,7 @@ export const WorkshopBundlesSection: React.FC<WorkshopBundlesSectionProps> = ({
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
                       <span className="block font-mono text-[10px] text-[#5A606B] dark:text-slate-400">
-                        Turnkey Kit Total (Excl. VAT)
+                        Turnkey Kit Total (Incl. 16% VAT)
                       </span>
                       <div className="flex items-baseline gap-2 mt-0.5">
                         <span className="font-mono text-xl font-bold text-[#111315] dark:text-white tabular-nums">
@@ -187,9 +189,11 @@ export const WorkshopBundlesSection: React.FC<WorkshopBundlesSectionProps> = ({
                       <span className="block font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                         Save {formatKSh(bundle.packageSavings)}
                       </span>
-                      <span className="block font-mono text-[10px] text-[#004B97] dark:text-sky-400 tabular-nums">
-                        20% down: {formatKSh(bundle.lipaDeposit)}
-                      </span>
+                      {bundle.isLipaEligible && (
+                        <span className="block font-mono text-[10px] text-[#004B97] dark:text-sky-400 tabular-nums">
+                          70% down: {formatKSh(bundle.lipaDeposit)}
+                        </span>
+                      )}
                     </div>
                   </div>
 
