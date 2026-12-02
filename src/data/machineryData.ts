@@ -19,15 +19,15 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     id: 'all', 
     label: 'All Equipment', 
     shortLabel: 'All Equipment',
-    description: 'Complete HaoSail industrial catalog (103 models)',
-    count: 103,
+    description: 'Complete HaoSail industrial catalog (87 models)',
+    count: 87,
   },
   { 
     id: 'woodworking', 
     label: 'Woodworking Machinery', 
     shortLabel: 'Woodworking',
     description: 'Panel saws, CNC routers, wide-belt sanders, hinge borers, 5-in-1 joinery & extractors',
-    count: 19,
+    count: 18,
     subCategories: [
       { id: 'all-wood', label: 'All Woodworking' },
       { id: 'saws', label: 'Saws & Sawmills' },
@@ -44,7 +44,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     label: 'Auto Maintenance & Garage', 
     shortLabel: 'Auto Maintenance',
     description: '2-post, 4-post, scissor lifts & pit racks, A/C stations, OBD2, jacks, cranes & body benches',
-    count: 40,
+    count: 31,
     subCategories: [
       { id: 'all-auto', label: 'All Auto Maintenance' },
       { id: 'vehicle-lifts', label: 'Vehicle Lifts (2P / 4P / Scissor)' },
@@ -91,7 +91,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     label: 'Workshop, Warehouse & Power Tools', 
     shortLabel: 'Workshop & Forklifts',
     description: 'Forklifts, pallet stackers, rigging hoists, compressors, presses, washers & generators',
-    count: 28,
+    count: 22,
     subCategories: [
       { id: 'all-workshop', label: 'All Workshop & Forklifts' },
       { id: 'material-handling', label: 'Forklifts, Stackers & Rigging' },

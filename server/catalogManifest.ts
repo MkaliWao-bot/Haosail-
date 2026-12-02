@@ -453,29 +453,11 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "name": "On-Ground Inspection Pit Rack Alignment Platform HaoSail PR-400",
     "price": 400000
   },
-  "hs-pit-ing-450k": {
-    "id": "hs-pit-ing-450k",
-    "sku": "HS-PR450-ING",
-    "name": "In-Ground Flush Inspection Pit Rack Alignment System HaoSail PR-450",
-    "price": 450000
-  },
-  "hs-spr-man-40k": {
-    "id": "hs-spr-man-40k",
-    "sku": "HS-SC1000-MAN",
-    "name": "Manual Floor Coil & MacPherson Strut Spring Compressor HaoSail SC-1000",
-    "price": 40000
-  },
   "hs-spr-hyd-45k": {
     "id": "hs-spr-hyd-45k",
     "sku": "HS-HSC1500-HYD",
     "name": "Hydraulic Foot-Operated Coil Spring Compressor HaoSail HSC-1500 (1.5-Ton)",
     "price": 45000
-  },
-  "hs-sst-3t-4k": {
-    "id": "hs-sst-3t-4k",
-    "sku": "HS-JS3T-PAIR",
-    "name": "3-Tonne Heavy-Duty Safety Axle Jack Stands (Pair) HaoSail JS-3T",
-    "price": 4000
   },
   "hs-sst-6t-8k": {
     "id": "hs-sst-6t-8k",
@@ -483,41 +465,11 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "name": "6-Tonne Commercial Truck Safety Axle Stands (Pair) HaoSail JS-6T",
     "price": 8000
   },
-  "hs-fj-5t-90k": {
-    "id": "hs-fj-5t-90k",
-    "sku": "HS-FJ5000-HD",
-    "name": "Long-Reach 5-Tonne Commercial Trolley Floor Jack HaoSail FJ-5000",
-    "price": 90000
-  },
   "hs-fj-10t-120k": {
     "id": "hs-fj-10t-120k",
     "sku": "HS-FJ10T-TRK",
     "name": "Heavy Bus & Truck 10-Tonne Commercial Trolley Floor Jack HaoSail FJ-10T",
     "price": 120000
-  },
-  "hs-od-lux-45k": {
-    "id": "hs-od-lux-45k",
-    "sku": "HS-OD70L-LUX",
-    "name": "70L Luxury-Head Pneumatic Waste Oil Drainer HaoSail OD-70L (Glass Cup)",
-    "price": 45000
-  },
-  "hs-pgp-13k-30k": {
-    "id": "hs-pgp-13k-30k",
-    "sku": "HS-PGP13-PMP",
-    "name": "Portable 13kg Pneumatic Greasing Machine HaoSail PGP-13",
-    "price": 30000
-  },
-  "hs-pgp-8l-10k": {
-    "id": "hs-pgp-8l-10k",
-    "sku": "HS-GM08L-MAN",
-    "name": "Portable 8-Litre Manual Foot-Operated Grease Pump HaoSail GM-08L",
-    "price": 10000
-  },
-  "hs-sb-ir-1500k": {
-    "id": "hs-sb-ir-1500k",
-    "sku": "HS-SB6800-IR",
-    "name": "Electric Infrared Auto Spray Booth Machine HaoSail SB-6800IR",
-    "price": 1500000
   },
   "hs-bt-40k": {
     "id": "hs-bt-40k",
@@ -525,23 +477,11 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "name": "Digital 12V/24V Battery Tester & Thermal Printer Analyzer HaoSail DY3015C",
     "price": 40000
   },
-  "hs-tt-144-45k": {
-    "id": "hs-tt-144-45k",
-    "sku": "HS-TT144-SET",
-    "name": "144-Piece 5-Drawer Loaded Mechanic Tool Trolley HaoSail TT-144",
-    "price": 45000
-  },
   "hs-tt-353-220k": {
     "id": "hs-tt-353-220k",
     "sku": "HS-TT353-PRO",
     "name": "353-Piece 7-Drawer Master Loaded Tool Trolley HaoSail TT-353",
     "price": 220000
-  },
-  "hs-iw-half-30k": {
-    "id": "hs-iw-half-30k",
-    "sku": "HS-IW12-KIT",
-    "name": "1/2-Inch Air Impact Wrench & Case Kit HaoSail IW-12 Twin-Hammer",
-    "price": 30000
   },
   "hs-iw-1in-85k": {
     "id": "hs-iw-1in-85k",
@@ -549,23 +489,11 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "name": "1-Inch Heavy Truck Air Impact Wrench Kit HaoSail IW-25T (3,200 Nm)",
     "price": 85000
   },
-  "hs-ac-100e-80k": {
-    "id": "hs-ac-100e-80k",
-    "sku": "HS-AC100E-ELE",
-    "name": "Belt-Drive Air Compressor Machine HaoSail AC-100E (100L Electric)",
-    "price": 80000
-  },
   "hs-ac-100p-70k": {
     "id": "hs-ac-100p-70k",
     "sku": "HS-AC100P-PET",
     "name": "Petrol Engine Mobile Air Compressor Machine HaoSail AC-100P (100L)",
     "price": 70000
-  },
-  "hs-ac-300e-150k": {
-    "id": "hs-ac-300e-150k",
-    "sku": "HS-AC300-IND",
-    "name": "Industrial Belt-Drive Air Compressor Machine HaoSail AC-300 (300L)",
-    "price": 150000
   },
   "hs-ac-500e-200k": {
     "id": "hs-ac-500e-200k",
@@ -579,12 +507,6 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "name": "Hydraulic Workshop H-Frame Press Machine HaoSail SP-30 (30-Ton)",
     "price": 90000
   },
-  "hs-cw-1400-75k": {
-    "id": "hs-cw-1400-75k",
-    "sku": "HS-CW1400-PRO",
-    "name": "Commercial High-Pressure Car Wash Machine HaoSail CW-1400 (1,400 PSI)",
-    "price": 75000
-  },
   "hs-cw-1450-85k": {
     "id": "hs-cw-1450-85k",
     "sku": "HS-CW1450-HVY",
@@ -595,18 +517,6 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "id": "hs-vac-40k-sgl",
     "sku": "HS-WD60S-VAC",
     "name": "Single-Motor Wet & Dry Vacuum Cleaner HaoSail WD-60S (60L Stainless)",
-    "price": 40000
-  },
-  "hs-fm-pls-45k": {
-    "id": "hs-fm-pls-45k",
-    "sku": "HS-FM500P-PLS",
-    "name": "Pneumatic Car Wash Foam Generator HaoSail FM-500P (70L Polymer)",
-    "price": 45000
-  },
-  "hs-fm-mtl-40k": {
-    "id": "hs-fm-mtl-40k",
-    "sku": "HS-FM500M-MTL",
-    "name": "Pneumatic Car Wash Foam Generator HaoSail FM-500M (70L Painted Steel)",
     "price": 40000
   },
   "hs-cw-16in-260k": {
@@ -625,12 +535,6 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "id": "hs-eb-mf362-1200k",
     "sku": "HS-MF362-EGB",
     "name": "Automatic Edge Banding Machine HaoSail MF362 High-Speed (6-Function)",
-    "price": 1200000
-  },
-  "hs-eb-xzf450-1200k": {
-    "id": "hs-eb-xzf450-1200k",
-    "sku": "HS-XZF450-EGB",
-    "name": "Automatic Edge Banding Machine HaoSail XZF450 PLC Edition",
     "price": 1200000
   },
   "acc-wood-1": {
