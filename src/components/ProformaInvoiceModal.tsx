@@ -12,11 +12,11 @@ import {
   Minus,
   Trash2,
   Search,
-  MessageCircle,
 } from 'lucide-react';
 import { Product, CartItem } from '../types/machinery';
 import { formatKSh } from '../utils/currency';
 import { HaoSailLogo } from './HaoSailLogo';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import { KENYAN_COUNTY_HUBS } from '../data/accessoryData';
 import { STORE_CONFIG } from '../config/storeConfig';
 import { useAuth } from '../context/AuthContext';
@@ -855,7 +855,7 @@ export const ProformaInvoiceModal: React.FC<ProformaInvoiceModalProps> = ({
                   rel="noopener noreferrer"
                   className="btn-press flex-1 sm:flex-initial flex items-center justify-center gap-1.5 rounded-md border border-emerald-600/35 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/30 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" />
+                  <WhatsAppIcon className="h-4 w-4" />
                   <span>WhatsApp Quote</span>
                 </a>
               )}

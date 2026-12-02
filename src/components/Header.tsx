@@ -1,7 +1,8 @@
 import React from 'react';
-import { Search, ShoppingCart, User, FileText, MessageCircle } from 'lucide-react';
+import { Search, ShoppingCart, User, FileText } from 'lucide-react';
 import { Product } from '../types/machinery';
 import { HaoSailLogo } from './HaoSailLogo';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { STORE_CONFIG } from '../config/storeConfig';
@@ -123,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label={`Chat on WhatsApp (${STORE_CONFIG.salesPhoneDisplay})`}
             className="btn-press inline-flex items-center justify-center gap-1.5 rounded-md border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors"
           >
-            <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+            <WhatsAppIcon className="h-4 w-4" />
             <span className="hidden xl:inline">WhatsApp</span>
           </a>
 

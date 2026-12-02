@@ -1,0 +1,16 @@
+import React from 'react';
+
+interface WhatsAppIconProps {
+  className?: string;
+}
+
+export const WhatsAppIcon: React.FC<WhatsAppIconProps> = ({
+  className = 'h-4 w-4',
+}) => (
+  <img
+    src="/assets/aistudio/pngegg_9ebef9c8.png"
+    alt=""
+    aria-hidden="true"
+    className={`object-contain shrink-0 pointer-events-none select-none ${className}`}
+  />
+);

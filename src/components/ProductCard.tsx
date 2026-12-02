@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Check, FileText, Wrench, MessageCircle } from 'lucide-react';
+import { ShoppingBag, Check, FileText, Wrench } from 'lucide-react';
 import { Product } from '../types/machinery';
 import { formatKSh } from '../utils/currency';
 import { buildProductWhatsAppUrl } from '../utils/whatsapp';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ProductCardProps {
   product: Product;
@@ -228,7 +229,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           aria-label={`Ask about ${product.name} on WhatsApp`}
           className="btn-press inline-flex items-center justify-center bg-white dark:bg-[#15181E] px-3 py-2.5 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors shrink-0"
         >
-          <MessageCircle className="h-4 w-4" />
+          <WhatsAppIcon className="h-4 w-4" />
         </a>
       </div>
     </article>

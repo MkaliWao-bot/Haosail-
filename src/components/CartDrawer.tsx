@@ -8,7 +8,6 @@ import {
   ShoppingCart,
   Plus,
   Minus,
-  MessageCircle,
   Wrench,
   FileText,
 } from 'lucide-react';
@@ -17,6 +16,7 @@ import { formatKSh } from '../utils/currency';
 import { ACCESSORIES_BY_CATEGORY, AccessoryItem } from '../data/accessoryData';
 import { accessoryToProduct } from '../utils/accessoryToProduct';
 import { buildCartWhatsAppUrl } from '../utils/whatsapp';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -373,7 +373,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     !onOpenProforma ? 'sm:col-span-2' : ''
                   }`}
                 >
-                  <MessageCircle className="h-3.5 w-3.5" />
+                  <WhatsAppIcon className="h-4 w-4" />
                   <span>WhatsApp Quote</span>
                 </a>
               </div>

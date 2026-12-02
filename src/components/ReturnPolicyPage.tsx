@@ -5,13 +5,13 @@ import {
   Clock,
   FileText,
   MapPin,
-  MessageCircle,
   PackageCheck,
   RefreshCw,
   ShieldCheck,
   Truck,
 } from 'lucide-react';
 import { STORE_CONFIG } from '../config/storeConfig';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ReturnPolicyPageProps {
   onReturnToCatalog: () => void;
@@ -284,7 +284,7 @@ export const ReturnPolicyPage: React.FC<ReturnPolicyPageProps> = ({
                 rel="noopener noreferrer"
                 className="btn-press w-full inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors"
               >
-                <MessageCircle className="h-4 w-4" />
+                <WhatsAppIcon className="h-4 w-4" />
                 <span>Start Return via WhatsApp</span>
               </a>
             </div>

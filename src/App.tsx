@@ -29,6 +29,7 @@ import { LegalComplianceModal, LegalTab } from './components/LegalComplianceModa
 import { BuyerFaqSection } from './components/BuyerFaqSection';
 import { Footer } from './components/Footer';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
+import { WhatsAppIcon } from './components/WhatsAppIcon';
 import { buildGeneralWhatsAppUrl } from './utils/whatsapp';
 import { initTactileButtonPing } from './utils/tactileClick';
 import { syncRuntimeSeoAndSchema } from './utils/seoManager';
@@ -37,7 +38,6 @@ import {
   GitCompare,
   ShoppingBag,
   FileText,
-  MessageCircle,
   X,
   ArrowRight,
 } from 'lucide-react';
@@ -770,7 +770,7 @@ export default function App() {
           rel="noopener noreferrer"
           className="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 py-1 px-1.5 transition-colors"
         >
-          <MessageCircle className="h-4 w-4" />
+          <WhatsAppIcon className="h-4 w-4" />
           <span>WhatsApp</span>
         </a>
 

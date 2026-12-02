@@ -755,7 +755,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 17. Planer and Thicknesser (Combined Machine) 420,000
+  // 17. Planer and Thicknesser (Combined Machine) 480,000
   {
     id: 'hs-pt-420k',
     sku: 'HS-FS310-CMB',
@@ -765,8 +765,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Woodworking Machinery',
     subCategory: 'planers-thicknessers',
     subCategoryLabel: 'Planers & Thicknessers',
-    price: 420000,
-    originalPrice: 460000,
+    price: 480000,
+    originalPrice: 530000,
     rating: 4.9,
     reviewsCount: 33,
     inStock: true,
@@ -993,7 +993,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 22. 3D Wheel Alignment 1,050,000
+  // 22. 3D Wheel Alignment 1,100,000
   {
     id: 'hs-3da-1200k',
     sku: 'HS-3DA900-CAM',
@@ -1003,8 +1003,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'wheel-alignment',
     subCategoryLabel: '3D Wheel Alignment',
-    price: 1050000,
-    originalPrice: 1200000,
+    price: 1100000,
+    originalPrice: 1220000,
     rating: 5.0,
     reviewsCount: 20,
     inStock: true,
@@ -1409,18 +1409,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 32. Concrete Mixer 450,000
+  // 32. Concrete Mixer 500L 200,000
   {
     id: 'hs-cm-450k',
-    sku: 'HS-CM400-HYD',
-    name: 'Hydraulic Hopper Concrete Mixer Machine HaoSail CM-400 400L',
+    sku: 'HS-CM500-HYD',
+    name: 'Hydraulic Hopper Concrete Mixer Machine HaoSail CM-500 500L',
     subtitle: 'Heavy Site Concrete Mixer with Hydraulic Loader Skip & Diesel/Electric Power',
     category: 'construction-concrete',
     categoryLabel: 'Construction & Concrete',
     subCategory: 'concrete-pouring',
     subCategoryLabel: 'Concrete Mixers',
-    price: 450000,
-    originalPrice: 495000,
+    price: 200000,
+    originalPrice: 230000,
     rating: 4.9,
     reviewsCount: 27,
     inStock: true,
@@ -1434,7 +1434,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
       motor: '7.5 HP (5.5 kW) Heavy Induction Motor (or 10HP Diesel)',
       voltage: '400V / 3-Phase / 50Hz',
       amperage: '12.0 Amps',
-      capacity: '400 Litre (14 cu.ft) Drum Batch Capacity, 15-20 m³/hr Output',
+      capacity: '500 Litre (17.5 cu.ft) Drum Batch Capacity, 18-22 m³/hr Output',
       footprint: '78" L x 54" W x 84" H',
       weightLbs: 1850,
       warrantyYears: 3,
@@ -1449,7 +1449,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
       'Handwheel controlled drum tilting mechanism with multi-position lock'
     ],
     includedItems: [
-      'CM-400 Heavy Concrete Mixer Unit with Hydraulic Skip',
+      'CM-500 500L Heavy Concrete Mixer Unit with Hydraulic Skip',
       'Pneumatic Towing Wheels and Tow Hitch Bar',
       'Water Tank Metering System',
       'Electrical Control Box with Forward/Reverse Drum Switch'
@@ -1653,8 +1653,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Auto Maintenance & Garage',
     subCategory: 'collision-repair',
     subCategoryLabel: 'Collision Repair & Frame Pulling',
-    price: 1450000,
-    originalPrice: 1600000,
+    price: 1150000,
+    originalPrice: 1280000,
     rating: 5.0,
     reviewsCount: 18,
     inStock: true,
@@ -1885,8 +1885,8 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     categoryLabel: 'Workshop & Tools',
     subCategory: 'generators-power',
     subCategoryLabel: 'Commercial Generators',
-    price: 145000,
-    originalPrice: 165000,
+    price: 180000,
+    originalPrice: 205000,
     rating: 4.9,
     reviewsCount: 38,
     inStock: true,
@@ -1922,18 +1922,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 43. Soundproof Diesel Generator
+  // 43. Soundproof Diesel Generator 50 kVA
   {
     id: 'hs-sdg-680k',
-    sku: 'HS-SG20-CAN',
-    name: 'Soundproof Diesel Generator Machine HaoSail SG-20 Silent Canopy',
-    subtitle: '20 kVA Water-Cooled Silent Diesel Generator with Smart Digital Controller',
+    sku: 'HS-SG50-CAN',
+    name: 'Soundproof Diesel Generator Machine HaoSail SG-50 Silent Canopy (50 kVA)',
+    subtitle: '50 kVA Water-Cooled Silent Diesel Generator with Smart Digital Controller',
     category: 'workshop-tools',
     categoryLabel: 'Workshop & Tools',
     subCategory: 'generators-power',
     subCategoryLabel: 'Commercial Generators',
-    price: 680000,
-    originalPrice: 750000,
+    price: 1700000,
+    originalPrice: 1880000,
     rating: 5.0,
     reviewsCount: 16,
     inStock: true,
@@ -1946,15 +1946,15 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     specs: {
       motor: '4-Cylinder Water-Cooled Heavy Industrial Diesel Engine (1,500 RPM)',
       voltage: '400V / 3-Phase / 50Hz (230V Single Phase available)',
-      amperage: '29.0 Amps per phase',
-      capacity: '16 kW / 20 kVA Prime Power, 65L Base Fuel Tank (<68 dBA @ 7m)',
-      footprint: '72" L x 36" W x 48" H',
-      weightLbs: 1650,
+      amperage: '72.0 Amps per phase',
+      capacity: '40 kW / 50 kVA Prime Power, 110L Base Fuel Tank (<68 dBA @ 7m)',
+      footprint: '88" L x 40" W x 52" H',
+      weightLbs: 2420,
       warrantyYears: 5,
       rpm: '1,500 RPM Ultra-Quiet 4-Cylinder Water-Cooled Engine',
       arborOrSpindle: 'Brushless Synchronous Alternator with SmartGen Digital Controller',
     },
-    description: 'Ultra-silent soundproof canopy diesel generator set engineered for commercial factories, hotels, health centers, and commercial woodworking workshops. Features weatherproof acoustic canopy, low-speed 1,500 RPM water-cooled engine, SmartGen digital control panel, and ATS automatic transfer switch compatibility.',
+    description: 'Ultra-silent soundproof canopy 50 kVA diesel generator set engineered for commercial factories, hotels, health centers, and commercial woodworking workshops. Features weatherproof acoustic canopy, low-speed 1,500 RPM water-cooled engine, SmartGen digital control panel, and ATS automatic transfer switch compatibility.',
     features: [
       'Acoustically insulated heavy-gauge steel soundproof canopy dampens noise down to whisper-quiet 68 dBA',
       'SmartGen digital microprocessor controller monitors voltage, frequency, oil pressure, coolant temperature, and hours',
@@ -1962,7 +1962,7 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
       'Lockable access doors, emergency exterior stop button, and forklift pockets for easy site rigging'
     ],
     includedItems: [
-      'SG-20 Soundproof Diesel Generator Set in HaoSail Blue',
+      'SG-50 (50 kVA) Soundproof Diesel Generator Set in HaoSail Blue',
       'Digital Control Panel with Automatic Mains Failure (AMF) Function',
       'Maintenance-Free Heavy Lead-Acid Starting Battery',
       'Industrial Exhaust Silencer and Flexible Stainless Steel Bellows'

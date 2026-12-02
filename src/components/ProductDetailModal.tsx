@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   FileText,
   FileSpreadsheet,
-  MessageCircle,
   ArrowRight,
   ShoppingBag,
   Wrench,
@@ -19,6 +18,7 @@ import { formatKSh } from '../utils/currency';
 import { KENYAN_COUNTY_HUBS } from '../data/accessoryData';
 import { STORE_CONFIG } from '../config/storeConfig';
 import { buildProductVideoInspectionUrl, buildProductWhatsAppUrl } from '../utils/whatsapp';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -330,7 +330,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline transition-colors whitespace-nowrap"
                   >
-                    <MessageCircle className="h-3.5 w-3.5" />
+                    <WhatsAppIcon className="h-4 w-4" />
                     <span>WhatsApp Quote</span>
                   </a>
 

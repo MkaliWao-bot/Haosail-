@@ -109,7 +109,7 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "id": "hs-pt-420k",
     "sku": "HS-FS310-CMB",
     "name": "Surface Planer & Thicknesser Machine HaoSail FS-310 Combined",
-    "price": 420000
+    "price": 480000
   },
   "hs-wm-250k": {
     "id": "hs-wm-250k",
@@ -139,7 +139,7 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "id": "hs-3da-1200k",
     "sku": "HS-3DA900-CAM",
     "name": "3D Wheel Alignment Machine HaoSail 3D-900 High-Precision",
-    "price": 1050000
+    "price": 1100000
   },
   "hs-wb-210k": {
     "id": "hs-wb-210k",
@@ -191,9 +191,9 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
   },
   "hs-cm-450k": {
     "id": "hs-cm-450k",
-    "sku": "HS-CM400-HYD",
-    "name": "Hydraulic Hopper Concrete Mixer Machine HaoSail CM-400 400L",
-    "price": 450000
+    "sku": "HS-CM500-HYD",
+    "name": "Hydraulic Hopper Concrete Mixer Machine HaoSail CM-500 500L",
+    "price": 200000
   },
   "hs-od-40k": {
     "id": "hs-od-40k",
@@ -223,7 +223,7 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "id": "hs-gc-1450k",
     "sku": "HS-GC500-FRM",
     "name": "Auto Body Frame Machine HaoSail GC-500 Heavy Girder Corrector",
-    "price": 1450000
+    "price": 1150000
   },
   "hs-gpw-120k": {
     "id": "hs-gpw-120k",
@@ -253,13 +253,13 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "id": "hs-dg-145k",
     "sku": "HS-DG10000-DSL",
     "name": "Open Frame Diesel Generator Machine HaoSail DG-10000 KT10000LE3",
-    "price": 145000
+    "price": 180000
   },
   "hs-sdg-680k": {
     "id": "hs-sdg-680k",
-    "sku": "HS-SG20-CAN",
-    "name": "Soundproof Diesel Generator Machine HaoSail SG-20 Silent Canopy",
-    "price": 680000
+    "sku": "HS-SG50-CAN",
+    "name": "Soundproof Diesel Generator Machine HaoSail SG-50 Silent Canopy (50 kVA)",
+    "price": 1700000
   },
   "hs-sl-435k": {
     "id": "hs-sl-435k",
@@ -277,7 +277,7 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
     "id": "hs-obd-68k",
     "sku": "HS-OBD90-PRO",
     "name": "Pro Bi-Directional Automotive Diagnostic Scanner HaoSail HS-OBD90",
-    "price": 68000
+    "price": 170000
   },
   "hs-dp-85k": {
     "id": "hs-dp-85k",

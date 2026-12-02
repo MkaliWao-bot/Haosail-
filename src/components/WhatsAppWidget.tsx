@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   CreditCard,
-  MessageCircle,
   PackageSearch,
   Video,
   Wrench,
@@ -10,6 +9,7 @@ import {
 } from 'lucide-react';
 import { STORE_CONFIG } from '../config/storeConfig';
 import { buildGeneralWhatsAppUrl } from '../utils/whatsapp';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 export const WhatsAppWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -125,21 +125,16 @@ export const WhatsAppWidget: React.FC = () => {
         </div>
       )}
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
-          aria-expanded={isOpen}
-          aria-label={`Chat on WhatsApp (${STORE_CONFIG.salesPhoneDisplay})`}
-          className="btn-press inline-flex items-center gap-2.5 rounded-lg border border-emerald-600/30 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-semibold shadow-xl cursor-pointer transition-colors"
-        >
-          <MessageCircle className="h-4 w-4 shrink-0" />
-          <span>WhatsApp Sales</span>
-          <span className="font-mono text-[11px] text-emerald-100 hidden lg:inline tabular-nums">
-            {STORE_CONFIG.salesPhoneDisplay}
-          </span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        aria-label="Chat on WhatsApp"
+        title="Chat with HaoSail on WhatsApp"
+        className="btn-press inline-flex h-14 w-14 items-center justify-center rounded-full bg-transparent cursor-pointer transition-transform duration-150 hover:scale-105 focus:outline-none"
+      >
+        <WhatsAppIcon className="h-14 w-14 drop-shadow-lg" />
+      </button>
     </div>
   );
 };

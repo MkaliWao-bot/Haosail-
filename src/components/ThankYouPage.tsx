@@ -3,13 +3,13 @@ import {
   ArrowLeft,
   CheckCircle2,
   FileText,
-  MessageCircle,
   Printer,
   ShieldCheck,
   Truck,
 } from 'lucide-react';
 import { STORE_CONFIG } from '../config/storeConfig';
 import { formatKSh } from '../utils/currency';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 export interface ConfirmedOrderSnapshot {
   orderReference: string;
@@ -395,7 +395,7 @@ export const ThankYouPage: React.FC<ThankYouPageProps> = ({
               rel="noopener noreferrer"
               className="btn-press w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-950/30 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 transition-colors whitespace-nowrap"
             >
-              <MessageCircle className="h-4 w-4" />
+              <WhatsAppIcon className="h-4 w-4" />
               <span>Confirm Dispatch on WhatsApp</span>
             </a>
           </div>
