@@ -77,3 +77,21 @@ export function buildProductVideoInspectionUrl(
 
   return `https://wa.me/${HAOSAIL_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
+
+export function buildGeneralWhatsAppUrl(
+  topic: 'general' | 'video-test' | 'lipa-pole-pole' | 'spares' = 'general'
+): string {
+  const messages: Record<typeof topic, string> = {
+    general:
+      'Hello HaoSail Sales Desk, I am browsing your machinery catalog online and would like pricing, stock availability, and delivery details.',
+    'video-test':
+      'Hello HaoSail Yard Team, I would like to book a live WhatsApp Video Yard Inspection for a machine before ordering.',
+    'lipa-pole-pole':
+      'Hello HaoSail Financing Desk, I would like details on Lipa Pole Pole (70% deposit on items from KSh 400,000) and a KRA eTIMS Proforma Invoice.',
+    spares:
+      'Hello HaoSail Technical Desk, I need spare parts, warranty service, or phase/voltage sizing guidance for my workshop.',
+  };
+
+  return `https://wa.me/${HAOSAIL_WHATSAPP_NUMBER}?text=${encodeURIComponent(messages[topic])}`;
+}
+

@@ -4,9 +4,9 @@
 export const STORE_CONFIG = {
   brandName: 'HaoSail Industrial Kenya',
   domain: import.meta.env.VITE_HAOSAIL_DOMAIN || 'haosail.ke',
-  whatsappNumber: import.meta.env.VITE_HAOSAIL_WHATSAPP || '254700000000',
-  salesPhoneDisplay: import.meta.env.VITE_HAOSAIL_PHONE || '+254 700 000 000',
-  salesPhoneHref: `tel:+${import.meta.env.VITE_HAOSAIL_WHATSAPP || '254700000000'}`,
+  whatsappNumber: import.meta.env.VITE_HAOSAIL_WHATSAPP || '254732002244',
+  salesPhoneDisplay: import.meta.env.VITE_HAOSAIL_PHONE || '+254 732 002 244',
+  salesPhoneHref: `tel:+${import.meta.env.VITE_HAOSAIL_WHATSAPP || '254732002244'}`,
   salesEmail: import.meta.env.VITE_HAOSAIL_EMAIL || 'sales@haosail.ke',
   yardAddress:
     import.meta.env.VITE_HAOSAIL_ADDRESS ||
