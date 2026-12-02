@@ -2,12 +2,17 @@ import React, { useState } from 'react';
 import { X, CheckCircle2, Truck, ShieldCheck, Printer, Building2, CreditCard, FileText } from 'lucide-react';
 import { CartItem } from '../types/machinery';
 import { formatKSh } from '../utils/currency';
+import {
+  ConfirmedOrderSnapshot,
+  saveConfirmedOrderSnapshot,
+} from './ThankYouPage';
 
 interface CheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
   cartItems: CartItem[];
   onOrderCompleted: () => void;
+  onOrderPlaced?: (snapshot: ConfirmedOrderSnapshot) => void;
 }
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
@@ -15,6 +20,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   onClose,
   cartItems,
   onOrderCompleted,
+  onOrderPlaced,
 }) => {
   const [step, setStep] = useState<'shipping' | 'payment' | 'confirmation'>('shipping');
   const [facilityType, setFacilityType] = useState<'commercial-dock' | 'residential-liftgate'>('residential-liftgate');
@@ -50,9 +56,48 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     e.preventDefault();
     const randomNum = Math.floor(10000 + Math.random() * 90000);
     const newOrderId = `HS-${randomNum}-KE`;
+    const totalUnits = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+    const totalWeightKg = Math.round(totalWeightLbs * 0.453592);
+    const snapshot: ConfirmedOrderSnapshot = {
+      orderReference: newOrderId,
+      customerName: formData.contactName,
+      companyName: formData.companyName,
+      customerEmail: formData.email,
+      customerPhone: formData.phone,
+      countyName: formData.city || 'Nairobi',
+      mainTown: formData.city || 'Nairobi',
+      deliveryMode: facilityType === 'commercial-dock' ? 'depot-pickup' : 'direct-site',
+      settlementLabel:
+        formData.paymentMethod === 'invoice'
+          ? 'Corporate LPO / Invoice'
+          : 'Commercial Settlement',
+      isLipaPolePole: false,
+      subtotal,
+      deliveryCost: 0,
+      vatAmount: estimatedTax,
+      grandTotal: total,
+      totalUnits,
+      totalWeightKg,
+      poNumber: formData.poNumber,
+      paymentMethod: formData.paymentMethod,
+      items: cartItems.map(({ product, quantity }) => ({
+        id: product.id,
+        sku: product.sku,
+        name: product.name,
+        image: product.image,
+        price: product.price,
+        quantity,
+      })),
+      placedAtIso: new Date().toISOString(),
+    };
+    saveConfirmedOrderSnapshot(snapshot);
     setOrderId(newOrderId);
-    setStep('confirmation');
     onOrderCompleted();
+    if (onOrderPlaced) {
+      onOrderPlaced(snapshot);
+    } else {
+      setStep('confirmation');
+    }
   };
 
   return (

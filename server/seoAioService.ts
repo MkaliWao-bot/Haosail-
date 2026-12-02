@@ -420,7 +420,7 @@ export async function injectSeoHeadIntoHtml(
   if (matchedMachine) {
     const priceLabel = `KSh ${matchedMachine.priceKes.toLocaleString('en-KE')}`;
     const machineTitle = `${matchedMachine.name} (${priceLabel}) — HaoSail Kenya`;
-    const machineDesc = `${matchedMachine.name} · SKU ${matchedMachine.sku} · ${priceLabel}. Verified workshop machinery in Kenya with KRA eTIMS invoicing & county freight.`.slice(
+    const machineDesc = `${matchedMachine.name} · SKU ${matchedMachine.sku} · ${priceLabel} (16% VAT incl.). KRA eTIMS proforma & Kenya county dispatch.`.slice(
       0,
       160
     );
@@ -484,7 +484,7 @@ export async function injectSeoHeadIntoHtml(
       '@type': 'ItemList',
       name: 'HaoSail Industrial Machinery Catalog Kenya',
       numberOfItems: machines.length,
-      itemListElement: machines.slice(0, 20).map((m, idx) => ({
+      itemListElement: machines.map((m, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
         url: `${baseUrl}/?machine=${encodeURIComponent(m.id)}`,

@@ -66,7 +66,7 @@ function resolveAbsoluteUrl(maybeRelative: string): string {
 export function syncRuntimeSeoAndSchema(params: {
   selectedProduct: Product | null;
   activeCategory: Category;
-  currentView: 'catalog' | 'checkout';
+  currentView: 'catalog' | 'checkout' | 'thank-you';
   liveProducts: Product[];
 }) {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
@@ -82,7 +82,11 @@ export function syncRuntimeSeoAndSchema(params: {
   let ogType = 'website';
   let ogImage = resolveAbsoluteUrl(DEFAULT_IMAGE_PATH);
 
-  if (currentView === 'checkout') {
+  if (currentView === 'thank-you') {
+    pageTitle = `Order Confirmed — Thank You | ${STORE_CONFIG.brandName}`;
+    pageDescription =
+      'Thank you for ordering from HaoSail Industrial Kenya. Your KRA eTIMS proforma, dispatch hub allocation, and freight tracking are confirmed.';
+  } else if (currentView === 'checkout') {
     pageTitle = `Commercial Checkout — ${STORE_CONFIG.brandName}`;
     pageDescription =
       'Complete Kenya industrial machinery procurement with KRA eTIMS invoicing, M-Pesa Paybill deposit, and 47-county freight scheduling.';

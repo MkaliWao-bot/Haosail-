@@ -28,6 +28,10 @@ import { useAuth } from '../context/AuthContext';
 import { useCatalogOverrides } from '../context/CatalogOverridesContext';
 import { STORE_CONFIG } from '../config/storeConfig';
 import { LegalTab } from './LegalComplianceModal';
+import {
+  ConfirmedOrderSnapshot,
+  saveConfirmedOrderSnapshot,
+} from './ThankYouPage';
 
 interface CheckoutPageProps {
   cartItems: CartItem[];
@@ -41,6 +45,7 @@ interface CheckoutPageProps {
   onRemoveItem: (productId: string) => void;
   onAddToCart: (product: Product, quantity?: number) => void;
   onClearCart: () => void;
+  onOrderPlaced?: (snapshot: ConfirmedOrderSnapshot) => void;
 }
 
 type DeliveryMode = 'direct-site' | 'depot-pickup';
@@ -64,6 +69,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   onRemoveItem,
   onAddToCart,
   onClearCart,
+  onOrderPlaced,
 }) => {
   const { user, accountProfile, privateInfo, saveOrderToAccount } = useAuth();
   const { applyOverrideToProduct, applyOverridesToProducts } = useCatalogOverrides();
@@ -380,14 +386,90 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       setConfirmedGrandTotal(verifiedTotal);
       setEmailReceiptStatus(data.notification || null);
 
+      const buildSnapshot = (
+        refId: string,
+        etimsRef?: string,
+        totalOverride?: number,
+        mpesaCode?: string,
+        emailInfo?: { delivered: boolean; reason?: string } | null
+      ): ConfirmedOrderSnapshot => {
+        const finalTotal = totalOverride ?? grandTotal;
+        const finalVat = finalTotal - Math.round(finalTotal / 1.16);
+        const settlementDesc = isLipaPolePoleActive
+          ? `Lipa Pole Pole (${depositPercent}% Deposit via ${
+              depositPaymentMethod === 'mpesa' ? 'M-Pesa STK Push' : 'RTGS Wire'
+            })`
+          : paymentMethod === 'mpesa'
+          ? 'Lipa na M-Pesa STK Push'
+          : paymentMethod === 'bank-wire'
+          ? 'RTGS / Bank Wire Transfer'
+          : paymentMethod === 'lpo-credit'
+          ? 'Corporate LPO / 30-Day Credit'
+          : 'Pay on Depot Collection';
+
+        return {
+          orderReference: refId,
+          etimsControlNumber: etimsRef,
+          mpesaReceiptCode: mpesaCode,
+          customerName: formData.fullName,
+          companyName: formData.companyName,
+          customerEmail: formData.email,
+          customerPhone: formData.phone,
+          countyName: currentCounty.county,
+          mainTown: currentCounty.mainTown,
+          deliveryMode,
+          settlementLabel: settlementDesc,
+          isLipaPolePole: isLipaPolePoleActive,
+          depositPercent,
+          depositDueToday,
+          financedBalance,
+          installmentSummary: isLipaPolePoleActive
+            ? installmentCadence === 'monthly'
+              ? `${loanTenureMonths} × ${formatKSh(monthlyInstallment)}/mo`
+              : `${loanTenureWeeks} × ${formatKSh(weeklyInstallment)}/wk`
+            : undefined,
+          subtotal,
+          deliveryCost,
+          vatAmount: finalVat,
+          grandTotal: finalTotal,
+          totalUnits,
+          totalWeightKg,
+          emailReceiptDelivered: emailInfo?.delivered,
+          emailReceiptReason: emailInfo?.reason,
+          poNumber: formData.poNumber,
+          paymentMethod,
+          items: cartItems.map(({ product, quantity }) => ({
+            id: product.id,
+            sku: product.sku,
+            name: product.name,
+            image: product.image,
+            price: product.price,
+            quantity,
+          })),
+          placedAtIso: new Date().toISOString(),
+        };
+      };
+
       if (requiresMpesaStk) {
         setShowMpesaModal(true);
         setMpesaStatus('prompting');
         setMpesaCountdown(25);
         setSimulatedPin('1234');
       } else {
-        setIsOrderPlaced(true);
+        const snapshot = buildSnapshot(
+          verifiedOrderRef,
+          verifiedEtimsRef,
+          verifiedTotal,
+          undefined,
+          data.notification || null
+        );
+        saveConfirmedOrderSnapshot(snapshot);
         void persistOrderIfSignedIn(verifiedOrderRef, verifiedEtimsRef, verifiedTotal);
+        if (onOrderPlaced) {
+          onOrderPlaced(snapshot);
+        } else {
+          setIsOrderPlaced(true);
+        }
       }
     } catch {
       setOrderSubmitError('Network error while verifying order. Check your connection and retry.');
@@ -407,12 +489,64 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
       setTimeout(() => {
         setShowMpesaModal(false);
-        setIsOrderPlaced(true);
-        void persistOrderIfSignedIn(
-          pendingOrderIdRef.current || orderReference,
+        const refId = pendingOrderIdRef.current || orderReference;
+        const finalTotal = confirmedGrandTotal ?? grandTotal;
+        const finalVat = finalTotal - Math.round(finalTotal / 1.16);
+        const settlementDesc = isLipaPolePoleActive
+          ? `Lipa Pole Pole (${depositPercent}% Deposit via ${
+              depositPaymentMethod === 'mpesa' ? 'M-Pesa STK Push' : 'RTGS Wire'
+            })`
+          : 'Lipa na M-Pesa STK Push';
+
+        const snapshot: ConfirmedOrderSnapshot = {
+          orderReference: refId,
           etimsControlNumber,
-          confirmedGrandTotal ?? undefined
-        );
+          mpesaReceiptCode: generatedMpesaRef,
+          customerName: formData.fullName,
+          companyName: formData.companyName,
+          customerEmail: formData.email,
+          customerPhone: formData.phone,
+          countyName: currentCounty.county,
+          mainTown: currentCounty.mainTown,
+          deliveryMode,
+          settlementLabel: settlementDesc,
+          isLipaPolePole: isLipaPolePoleActive,
+          depositPercent,
+          depositDueToday,
+          financedBalance,
+          installmentSummary: isLipaPolePoleActive
+            ? installmentCadence === 'monthly'
+              ? `${loanTenureMonths} × ${formatKSh(monthlyInstallment)}/mo`
+              : `${loanTenureWeeks} × ${formatKSh(weeklyInstallment)}/wk`
+            : undefined,
+          subtotal,
+          deliveryCost,
+          vatAmount: finalVat,
+          grandTotal: finalTotal,
+          totalUnits,
+          totalWeightKg,
+          emailReceiptDelivered: emailReceiptStatus?.delivered,
+          emailReceiptReason: emailReceiptStatus?.reason,
+          poNumber: formData.poNumber,
+          paymentMethod,
+          items: cartItems.map(({ product, quantity }) => ({
+            id: product.id,
+            sku: product.sku,
+            name: product.name,
+            image: product.image,
+            price: product.price,
+            quantity,
+          })),
+          placedAtIso: new Date().toISOString(),
+        };
+
+        saveConfirmedOrderSnapshot(snapshot);
+        void persistOrderIfSignedIn(refId, etimsControlNumber, finalTotal);
+        if (onOrderPlaced) {
+          onOrderPlaced(snapshot);
+        } else {
+          setIsOrderPlaced(true);
+        }
       }, 1100);
     }, 1000);
   };

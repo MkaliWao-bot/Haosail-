@@ -17,7 +17,7 @@ interface HeaderProps {
   onNavigateCategory: (cat: string) => void;
   onReturnHome?: () => void;
   onGoToCheckout?: () => void;
-  currentView?: 'catalog' | 'checkout';
+  currentView?: 'catalog' | 'checkout' | 'thank-you';
   activeCategory?: string;
 }
 

@@ -13,6 +13,12 @@ import { SpecComparisonModal } from './components/SpecComparisonModal';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { CheckoutPage } from './components/CheckoutPage';
+import {
+  ThankYouPage,
+  ConfirmedOrderSnapshot,
+  loadConfirmedOrderSnapshot,
+  saveConfirmedOrderSnapshot,
+} from './components/ThankYouPage';
 import { GeminiAdvisorModal } from './components/GeminiAdvisorModal';
 import { ProformaInvoiceModal } from './components/ProformaInvoiceModal';
 import { QuoteDocumentType } from './utils/quotationPdf';
@@ -24,6 +30,13 @@ import { Footer } from './components/Footer';
 import { initTactileButtonPing } from './utils/tactileClick';
 import { syncRuntimeSeoAndSchema } from './utils/seoManager';
 import { LayoutGrid, GitCompare, ShoppingBag, FileText, X, ArrowRight } from 'lucide-react';
+
+function resolveViewFromPath(pathname: string): 'catalog' | 'checkout' | 'thank-you' {
+  const clean = pathname.replace(/\/+$/, '').toLowerCase();
+  if (clean === '/thank-you' || clean === '/order-confirmed') return 'thank-you';
+  if (clean === '/checkout') return 'checkout';
+  return 'catalog';
+}
 
 const INITIAL_FILTER_STATE: FilterState = {
   searchQuery: '',
@@ -42,7 +55,17 @@ const INITIAL_FILTER_STATE: FilterState = {
 
 export default function App() {
   const [filterState, setFilterState] = useState<FilterState>(INITIAL_FILTER_STATE);
-  const [currentView, setCurrentView] = useState<'catalog' | 'checkout'>('catalog');
+  const [currentView, setCurrentView] = useState<'catalog' | 'checkout' | 'thank-you'>(() =>
+    typeof window !== 'undefined' ? resolveViewFromPath(window.location.pathname) : 'catalog'
+  );
+  const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrderSnapshot | null>(() =>
+    typeof window !== 'undefined' ? loadConfirmedOrderSnapshot() : null
+  );
+  const [urlOrderRef, setUrlOrderRef] = useState<string | null>(() =>
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('order')
+      : null
+  );
 
   // Cart state persisted in localStorage, defaulting to empty
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
@@ -163,7 +186,7 @@ export default function App() {
   }, [didCheckUrlMachine, liveProducts]);
 
   useEffect(() => {
-    if (!didCheckUrlMachine) return;
+    if (!didCheckUrlMachine || currentView !== 'catalog') return;
     const url = new URL(window.location.href);
     if (selectedProduct) {
       url.searchParams.set('machine', selectedProduct.id);
@@ -171,7 +194,20 @@ export default function App() {
       url.searchParams.delete('machine');
     }
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-  }, [selectedProduct, didCheckUrlMachine]);
+  }, [selectedProduct, didCheckUrlMachine, currentView]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const nextView = resolveViewFromPath(window.location.pathname);
+      setCurrentView(nextView);
+      setUrlOrderRef(new URLSearchParams(window.location.search).get('order'));
+      if (nextView === 'thank-you') {
+        setConfirmedOrder(loadConfirmedOrderSnapshot());
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Dynamic SEO meta tags & Schema.org JSON-LD synchronization
   useEffect(() => {
@@ -247,7 +283,32 @@ export default function App() {
     setFilterState(INITIAL_FILTER_STATE);
   };
 
+  const navigateToCatalogUrl = () => {
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
+    }
+  };
+
+  const navigateToThankYou = (snapshot: ConfirmedOrderSnapshot) => {
+    saveConfirmedOrderSnapshot(snapshot);
+    setConfirmedOrder(snapshot);
+    setUrlOrderRef(snapshot.orderReference);
+    setCartItems([]);
+    setCheckoutPreset(null);
+    setSelectedProduct(null);
+    setIsCartOpen(false);
+    setIsCheckoutOpen(false);
+    setCurrentView('thank-you');
+    window.history.pushState(
+      {},
+      '',
+      `/thank-you?order=${encodeURIComponent(snapshot.orderReference)}`
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleReturnHome = () => {
+    navigateToCatalogUrl();
     setCurrentView('catalog');
     setFilterState(INITIAL_FILTER_STATE);
     setSelectedProduct(null);
@@ -263,6 +324,7 @@ export default function App() {
   };
 
   const handleCategoryNav = (cat: string) => {
+    navigateToCatalogUrl();
     setCurrentView('catalog');
     setFilterState((prev) => ({ ...prev, category: cat as Category, subCategory: 'all' }));
     setTimeout(() => {
@@ -408,15 +470,22 @@ export default function App() {
         />
       </div>
 
-      {/* Main Content: Catalog vs Dedicated Checkout Page */}
+      {/* Main Content: Catalog vs Dedicated Checkout vs Thank You Page */}
       <main className={`flex-1 pb-14 md:pb-0 ${isPrintDocumentOpen ? 'print:hidden' : ''}`}>
-        {currentView === 'checkout' ? (
+        {currentView === 'thank-you' ? (
+          <ThankYouPage
+            order={confirmedOrder}
+            urlOrderRef={urlOrderRef}
+            onReturnToCatalog={handleReturnHome}
+            onOpenProforma={() => handleOpenProforma()}
+          />
+        ) : currentView === 'checkout' ? (
           <CheckoutPage
             cartItems={syncedCartItems}
             initialPreset={checkoutPreset}
             initialVoucherCode={appliedVoucherCode}
             onVoucherChange={(code) => setAppliedVoucherCode(code)}
-            onBackToCatalog={() => setCurrentView('catalog')}
+            onBackToCatalog={handleReturnHome}
             onOpenAuth={() => setIsAuthOpen(true)}
             onOpenLegal={(tab) => setLegalModalTab(tab)}
             onUpdateQuantity={handleUpdateCartQuantity}
@@ -426,6 +495,7 @@ export default function App() {
               setCartItems([]);
               setCheckoutPreset(null);
             }}
+            onOrderPlaced={navigateToThankYou}
           />
         ) : (
           <>
@@ -582,6 +652,7 @@ export default function App() {
         onClose={() => setIsCheckoutOpen(false)}
         cartItems={syncedCartItems}
         onOrderCompleted={handleOrderCompleted}
+        onOrderPlaced={navigateToThankYou}
       />
 
       {/* Multi-turn Gemini AI Technical Advisor Modal */}

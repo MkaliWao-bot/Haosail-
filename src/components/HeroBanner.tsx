@@ -32,7 +32,7 @@ const SPEC_INDEX_ITEMS: DivisionHeroConfig[] = [
     category: 'woodworking',
     title: 'Woodworking',
     specRange: 'CNC, Panel & Wide-Belt',
-    count: 15,
+    count: 18,
     divisionSummary:
       'Sliding table panel saws, 4×8 ft CNC routers, wide-belt sanders, hinge borers, and 5-in-1 joinery centers.',
   },
@@ -41,7 +41,7 @@ const SPEC_INDEX_ITEMS: DivisionHeroConfig[] = [
     category: 'auto-maintenance',
     title: 'Auto Service',
     specRange: 'Lifts, A/C & Diagnostics',
-    count: 21,
+    count: 31,
     divisionSummary:
       '2-post, 4-post & scissor lifts, automatic A/C stations, OBD2 scanners, 3D aligners, jacks, and body benches.',
   },
@@ -68,7 +68,7 @@ const SPEC_INDEX_ITEMS: DivisionHeroConfig[] = [
     category: 'workshop-tools',
     title: 'Workshop & Lifting',
     specRange: 'Forklifts, Pumps & Power',
-    count: 16,
+    count: 22,
     divisionSummary:
       '3T diesel forklifts, semi-electric stackers, silent & belt compressors, water pumps, generators, and presses.',
   },
@@ -141,7 +141,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   const activeDivision = SPEC_INDEX_ITEMS[activeIndex];
   const isTabTimerPaused = isHoverPaused || prefersReducedMotion;
-  const totalMachineCount = products && products.length > 0 ? products.length : 68;
+  const totalMachineCount = products && products.length > 0 ? products.length : 87;
   const getCategoryCount = (cat: Category, fallbackCount: number) =>
     products && products.length > 0
       ? products.filter((p) => p.category === cat).length

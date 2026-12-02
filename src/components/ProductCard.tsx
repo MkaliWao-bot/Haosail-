@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Check, FileText, Wrench } from 'lucide-react';
+import { ShoppingBag, Check, FileText, Wrench, MessageCircle } from 'lucide-react';
 import { Product } from '../types/machinery';
 import { formatKSh } from '../utils/currency';
+import { buildProductWhatsAppUrl } from '../utils/whatsapp';
 
 interface ProductCardProps {
   product: Product;
@@ -211,12 +212,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             type="button"
             onClick={handleProforma}
             title="Generate Official Quotation (PDF)"
-            className="btn-press inline-flex items-center justify-center gap-1.5 bg-white dark:bg-[#15181E] px-4 py-2.5 text-xs font-medium text-[#111315] dark:text-slate-200 hover:bg-[#F6F6F4] dark:hover:bg-[#1C2029] hover:text-[#004B97] dark:hover:text-sky-400 cursor-pointer whitespace-nowrap shrink-0"
+            className="btn-press inline-flex items-center justify-center gap-1.5 bg-white dark:bg-[#15181E] px-3.5 py-2.5 text-xs font-medium text-[#111315] dark:text-slate-200 hover:bg-[#F6F6F4] dark:hover:bg-[#1C2029] hover:text-[#004B97] dark:hover:text-sky-400 cursor-pointer whitespace-nowrap shrink-0"
           >
             <FileText className="h-3.5 w-3.5 text-[#004B97] dark:text-sky-400" />
             <span>Get Quote</span>
           </button>
         )}
+
+        <a
+          href={buildProductWhatsAppUrl(product)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          title={`WhatsApp Sales Desk about ${product.sku}`}
+          aria-label={`Ask about ${product.name} on WhatsApp`}
+          className="btn-press inline-flex items-center justify-center bg-white dark:bg-[#15181E] px-3 py-2.5 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors shrink-0"
+        >
+          <MessageCircle className="h-4 w-4" />
+        </a>
       </div>
     </article>
   );
