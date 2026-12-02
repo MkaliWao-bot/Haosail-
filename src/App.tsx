@@ -19,6 +19,7 @@ import {
   loadConfirmedOrderSnapshot,
   saveConfirmedOrderSnapshot,
 } from './components/ThankYouPage';
+import { ReturnPolicyPage } from './components/ReturnPolicyPage';
 import { GeminiAdvisorModal } from './components/GeminiAdvisorModal';
 import { ProformaInvoiceModal } from './components/ProformaInvoiceModal';
 import { QuoteDocumentType } from './utils/quotationPdf';
@@ -31,9 +32,14 @@ import { initTactileButtonPing } from './utils/tactileClick';
 import { syncRuntimeSeoAndSchema } from './utils/seoManager';
 import { LayoutGrid, GitCompare, ShoppingBag, FileText, X, ArrowRight } from 'lucide-react';
 
-function resolveViewFromPath(pathname: string): 'catalog' | 'checkout' | 'thank-you' {
+function resolveViewFromPath(
+  pathname: string
+): 'catalog' | 'checkout' | 'thank-you' | 'return-policy' {
   const clean = pathname.replace(/\/+$/, '').toLowerCase();
   if (clean === '/thank-you' || clean === '/order-confirmed') return 'thank-you';
+  if (clean === '/return-policy' || clean === '/returns' || clean === '/refund-policy') {
+    return 'return-policy';
+  }
   if (clean === '/checkout') return 'checkout';
   return 'catalog';
 }
@@ -55,7 +61,9 @@ const INITIAL_FILTER_STATE: FilterState = {
 
 export default function App() {
   const [filterState, setFilterState] = useState<FilterState>(INITIAL_FILTER_STATE);
-  const [currentView, setCurrentView] = useState<'catalog' | 'checkout' | 'thank-you'>(() =>
+  const [currentView, setCurrentView] = useState<
+    'catalog' | 'checkout' | 'thank-you' | 'return-policy'
+  >(() =>
     typeof window !== 'undefined' ? resolveViewFromPath(window.location.pathname) : 'catalog'
   );
   const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrderSnapshot | null>(() =>
@@ -307,6 +315,23 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const navigateToReturnPolicy = () => {
+    setSelectedProduct(null);
+    setIsCartOpen(false);
+    setIsSearchOpen(false);
+    setIsComparisonOpen(false);
+    setIsAdvisorOpen(false);
+    setIsProformaOpen(false);
+    setSpecSheetState(null);
+    setIsAuthOpen(false);
+    setLegalModalTab(null);
+    setCurrentView('return-policy');
+    if (window.location.pathname !== '/return-policy') {
+      window.history.pushState({}, '', '/return-policy');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleReturnHome = () => {
     navigateToCatalogUrl();
     setCurrentView('catalog');
@@ -470,9 +495,14 @@ export default function App() {
         />
       </div>
 
-      {/* Main Content: Catalog vs Dedicated Checkout vs Thank You Page */}
+      {/* Main Content: Catalog vs Checkout vs Thank You vs Return Policy */}
       <main className={`flex-1 pb-14 md:pb-0 ${isPrintDocumentOpen ? 'print:hidden' : ''}`}>
-        {currentView === 'thank-you' ? (
+        {currentView === 'return-policy' ? (
+          <ReturnPolicyPage
+            onReturnToCatalog={handleReturnHome}
+            onOpenWarrantyModal={() => setLegalModalTab('warranty')}
+          />
+        ) : currentView === 'thank-you' ? (
           <ThankYouPage
             order={confirmedOrder}
             urlOrderRef={urlOrderRef}
@@ -757,6 +787,7 @@ export default function App() {
           onOpenAdvisor={() => setIsAdvisorOpen(true)}
           onReturnHome={handleReturnHome}
           onOpenLegal={(tab) => setLegalModalTab(tab)}
+          onOpenReturnPolicy={navigateToReturnPolicy}
         />
       </div>
     </div>

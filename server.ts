@@ -462,7 +462,9 @@ async function startServer() {
       appType: 'spa',
     });
 
-    app.get(['/', '/checkout', '/thank-you', '/order-confirmed'], async (req, res, next) => {
+    app.get(
+      ['/', '/checkout', '/thank-you', '/order-confirmed', '/return-policy', '/returns', '/refund-policy'],
+      async (req, res, next) => {
       try {
         const rawHtml = await fs.readFile(path.resolve(__dirname, 'index.html'), 'utf-8');
         const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);

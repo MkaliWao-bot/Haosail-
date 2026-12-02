@@ -243,6 +243,7 @@ export async function buildSitemapXml(baseUrl: string): Promise<string> {
 
   const urls: Array<{ loc: string; changefreq: string; priority: string }> = [
     { loc: `${baseUrl}/`, changefreq: 'daily', priority: '1.0' },
+    { loc: `${baseUrl}/return-policy`, changefreq: 'monthly', priority: '0.7' },
     { loc: `${baseUrl}/llms.txt`, changefreq: 'weekly', priority: '0.6' },
     { loc: `${baseUrl}/llms-full.txt`, changefreq: 'daily', priority: '0.7' },
     ...machines.map((m) => ({
@@ -505,6 +506,23 @@ export async function injectSeoHeadIntoHtml(
     };
     dynamicHeadTags += `    <script id="haosail-server-catalog-schema" type="application/ld+json">${JSON.stringify(itemListSchema)}</script>\n`;
   }
+
+  const merchantReturnSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: 'KE',
+    returnPolicyCountry: 'KE',
+    merchantReturnLink: `${baseUrl}/return-policy`,
+    returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+    merchantReturnDays: 7,
+    returnMethod: [
+      'https://schema.org/ReturnAtKiosk',
+      'https://schema.org/ReturnByMail',
+    ],
+    returnFees: 'https://schema.org/ReturnShippingFees',
+    refundType: 'https://schema.org/FullRefund',
+  };
+  dynamicHeadTags += `    <script id="haosail-server-return-policy-schema" type="application/ld+json">${JSON.stringify(merchantReturnSchema)}</script>\n`;
 
   // Normalize relative default og:image & twitter:image in index.html to full origin URLs for social scrapers
   html = html

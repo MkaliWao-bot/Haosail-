@@ -13,6 +13,7 @@ interface FooterProps {
   onOpenAdvisor?: () => void;
   onReturnHome?: () => void;
   onOpenLegal?: (tab: LegalTab) => void;
+  onOpenReturnPolicy?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -21,13 +22,14 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenAdvisor,
   onReturnHome,
   onOpenLegal,
+  onOpenReturnPolicy,
 }) => {
   const { theme, setTheme } = useTheme();
   const countFor = (cat: Category, fallback: number) =>
     products && products.length > 0
       ? products.filter((p) => p.category === cat).length
       : fallback;
-  const totalCount = products && products.length > 0 ? products.length : 68;
+  const totalCount = products && products.length > 0 ? products.length : 87;
   const themeOptions: { id: ThemeMode; label: string; icon: React.ReactNode }[] = [
     { id: 'light', label: 'Light', icon: <Sun className="h-3 w-3" /> },
     { id: 'dark', label: 'Dark', icon: <Moon className="h-3 w-3" /> },
@@ -77,7 +79,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigateCategory('woodworking')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Woodworking Machinery ({countFor('woodworking', 15)})
+                  Woodworking Machinery ({countFor('woodworking', 18)})
                 </button>
               </li>
               <li>
@@ -86,7 +88,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigateCategory('auto-maintenance')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Auto Service &amp; Lifts ({countFor('auto-maintenance', 21)})
+                  Auto Service &amp; Lifts ({countFor('auto-maintenance', 31)})
                 </button>
               </li>
               <li>
@@ -113,7 +115,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigateCategory('workshop-tools')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Workshop, Forklifts &amp; Pumps ({countFor('workshop-tools', 16)})
+                  Workshop, Forklifts &amp; Pumps ({countFor('workshop-tools', 22)})
                 </button>
               </li>
               <li>
@@ -162,6 +164,20 @@ export const Footer: React.FC<FooterProps> = ({
                 >
                   Lipa Pole Pole &amp; Commercial LPO Terms
                 </button>
+              </li>
+              <li>
+                <a
+                  href="/return-policy"
+                  onClick={(e) => {
+                    if (onOpenReturnPolicy) {
+                      e.preventDefault();
+                      onOpenReturnPolicy();
+                    }
+                  }}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Return &amp; Refund Policy
+                </a>
               </li>
               <li>
                 <button
@@ -227,6 +243,19 @@ export const Footer: React.FC<FooterProps> = ({
             >
               Terms
             </button>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/return-policy"
+              onClick={(e) => {
+                if (onOpenReturnPolicy) {
+                  e.preventDefault();
+                  onOpenReturnPolicy();
+                }
+              }}
+              className="hover:text-slate-300 transition-colors cursor-pointer"
+            >
+              Return Policy
+            </a>
             <span aria-hidden="true">·</span>
             <button
               type="button"

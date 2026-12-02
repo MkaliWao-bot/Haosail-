@@ -66,7 +66,7 @@ function resolveAbsoluteUrl(maybeRelative: string): string {
 export function syncRuntimeSeoAndSchema(params: {
   selectedProduct: Product | null;
   activeCategory: Category;
-  currentView: 'catalog' | 'checkout' | 'thank-you';
+  currentView: 'catalog' | 'checkout' | 'thank-you' | 'return-policy';
   liveProducts: Product[];
 }) {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
@@ -82,7 +82,11 @@ export function syncRuntimeSeoAndSchema(params: {
   let ogType = 'website';
   let ogImage = resolveAbsoluteUrl(DEFAULT_IMAGE_PATH);
 
-  if (currentView === 'thank-you') {
+  if (currentView === 'return-policy') {
+    pageTitle = `Return & Refund Policy — ${STORE_CONFIG.brandName}`;
+    pageDescription =
+      '7-day return window, 48-hour transit damage reporting, Nairobi Industrial Area yard inspection, and 3-5 day M-Pesa/RTGS refunds with KRA eTIMS credit notes.';
+  } else if (currentView === 'thank-you') {
     pageTitle = `Order Confirmed — Thank You | ${STORE_CONFIG.brandName}`;
     pageDescription =
       'Thank you for ordering from HaoSail Industrial Kenya. Your KRA eTIMS proforma, dispatch hub allocation, and freight tracking are confirmed.';
@@ -207,5 +211,21 @@ export function syncRuntimeSeoAndSchema(params: {
         text: faq.answer,
       },
     })),
+  });
+
+  upsertJsonLdScript('haosail-return-policy-schema', {
+    '@context': 'https://schema.org',
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: 'KE',
+    returnPolicyCountry: 'KE',
+    merchantReturnLink: `${window.location.origin}/return-policy`,
+    returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+    merchantReturnDays: 7,
+    returnMethod: [
+      'https://schema.org/ReturnAtKiosk',
+      'https://schema.org/ReturnByMail',
+    ],
+    returnFees: 'https://schema.org/ReturnShippingFees',
+    refundType: 'https://schema.org/FullRefund',
   });
 }
