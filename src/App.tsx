@@ -652,6 +652,16 @@ export default function App() {
           onOpenSpecSheet={(product, voltage, countyId) =>
             setSpecSheetState({ product, voltage, countyId })
           }
+          capacityVariants={
+            liveSelectedProduct &&
+            (liveSelectedProduct.id === 'hs-pt-29k' ||
+              liveSelectedProduct.id === 'hs-pt-2t-30k')
+              ? liveProducts.filter(
+                  (p) => p.id === 'hs-pt-29k' || p.id === 'hs-pt-2t-30k'
+                )
+              : undefined
+          }
+          onSelectProduct={(variant) => setSelectedProduct(variant)}
         />
       </div>
 

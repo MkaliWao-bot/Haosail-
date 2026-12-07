@@ -19,8 +19,8 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     id: 'all', 
     label: 'All Equipment', 
     shortLabel: 'All Equipment',
-    description: 'Complete HaoSail industrial catalog (87 models)',
-    count: 87,
+    description: 'Complete HaoSail industrial catalog (88 models)',
+    count: 88,
   },
   { 
     id: 'woodworking', 
@@ -91,7 +91,7 @@ export const CATEGORIES_CONFIG: CategoryConfig[] = [
     label: 'Workshop, Warehouse & Power Tools', 
     shortLabel: 'Workshop & Forklifts',
     description: 'Forklifts, pallet stackers, rigging hoists, compressors, presses, washers & generators',
-    count: 22,
+    count: 23,
     subCategories: [
       { id: 'all-workshop', label: 'All Workshop & Forklifts' },
       { id: 'material-handling', label: 'Forklifts, Stackers & Rigging' },

@@ -11,6 +11,6 @@ export const WhatsAppIcon: React.FC<WhatsAppIconProps> = ({
     src="/assets/aistudio/pngegg_9ebef9c8.png"
     alt=""
     aria-hidden="true"
-    className={`object-contain shrink-0 pointer-events-none select-none ${className}`}
+    className={`block max-w-full max-h-full object-contain shrink-0 pointer-events-none select-none ${className}`}
   />
 );

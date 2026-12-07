@@ -29,7 +29,7 @@ export const Footer: React.FC<FooterProps> = ({
     products && products.length > 0
       ? products.filter((p) => p.category === cat).length
       : fallback;
-  const totalCount = products && products.length > 0 ? products.length : 87;
+  const totalCount = products && products.length > 0 ? products.length : 88;
   const themeOptions: { id: ThemeMode; label: string; icon: React.ReactNode }[] = [
     { id: 'light', label: 'Light', icon: <Sun className="h-3 w-3" /> },
     { id: 'dark', label: 'Dark', icon: <Moon className="h-3 w-3" /> },
@@ -115,7 +115,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigateCategory('workshop-tools')}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Workshop, Forklifts &amp; Pumps ({countFor('workshop-tools', 22)})
+                  Workshop, Forklifts &amp; Pumps ({countFor('workshop-tools', 23)})
                 </button>
               </li>
               <li>

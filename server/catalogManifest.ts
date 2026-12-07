@@ -47,9 +47,15 @@ export const SERVER_CATALOG_ITEMS: Record<string, ServerCatalogItem> = {
   },
   "hs-pt-29k": {
     "id": "hs-pt-29k",
-    "sku": "HS-PT2500-HYD",
-    "name": "Hydraulic Pallet Truck Machine HaoSail PT-2500 Heavy-Duty",
-    "price": 29500
+    "sku": "HS-PT3000-HYD",
+    "name": "Hydraulic Pallet Truck Machine HaoSail PT-3000 (3.0 Tonne)",
+    "price": 35000
+  },
+  "hs-pt-2t-30k": {
+    "id": "hs-pt-2t-30k",
+    "sku": "HS-PT2000-HYD",
+    "name": "Hydraulic Pallet Truck Machine HaoSail PT-2000 (2.0 Tonne)",
+    "price": 30000
   },
   "hs-ps-575k": {
     "id": "hs-ps-575k",

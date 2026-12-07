@@ -43,6 +43,8 @@ interface ProductDetailModalProps {
     selectedVoltage?: string,
     selectedCountyId?: string
   ) => void;
+  capacityVariants?: Product[];
+  onSelectProduct?: (product: Product) => void;
 }
 
 const DEPOSIT_OPTIONS = [70];
@@ -63,6 +65,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   onOpenAdvisor,
   onRequestProforma,
   onOpenSpecSheet,
+  capacityVariants,
+  onSelectProduct,
 }) => {
   const isLipaPolePoleEligible = Boolean(product && product.price >= 400000);
 
@@ -438,6 +442,39 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     </button>
                   )}
                 </div>
+
+                {/* Tonnage / Capacity Variant Options (when sibling models exist) */}
+                {capacityVariants && capacityVariants.length > 1 && onSelectProduct && (
+                  <div className="mt-4">
+                    <div className="block text-[11px] font-medium text-[#5A606B] dark:text-slate-400 mb-1.5">
+                      Select Capacity Option
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {capacityVariants.map((variant) => {
+                        const isSelected = variant.id === product.id;
+                        const labelMatch = variant.specs.capacity.match(/[\d.]+\s*Tonne/i);
+                        const optionLabel = labelMatch ? labelMatch[0] : variant.sku;
+                        return (
+                          <button
+                            key={variant.id}
+                            type="button"
+                            onClick={() => onSelectProduct(variant)}
+                            className={`flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'border-[#004B97] dark:border-sky-400 bg-[#004B97]/5 dark:bg-sky-950/35 text-[#004B97] dark:text-sky-300 font-semibold'
+                                : 'border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] text-[#111315] dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
+                            }`}
+                          >
+                            <span>{optionLabel}</span>
+                            <span className="font-mono text-[11px] tabular-nums">
+                              {formatKSh(variant.price)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Configuration Selectors */}
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">

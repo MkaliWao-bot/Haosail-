@@ -61,14 +61,14 @@ const SPEC_INDEX_ITEMS: DivisionHeroConfig[] = [
     specRange: 'Road Saws, Rollers & Mixers',
     count: 8,
     divisionSummary:
-      '18" concrete road cutters, double-drum vibratory rollers, 400L hydraulic mixers, trowels, and rammers.',
+      '18" concrete road cutters, double-drum vibratory rollers, 500L hydraulic mixers, trowels, and rammers.',
   },
   {
     index: '05',
     category: 'workshop-tools',
     title: 'Workshop & Lifting',
     specRange: 'Forklifts, Pumps & Power',
-    count: 22,
+    count: 23,
     divisionSummary:
       '3T diesel forklifts, semi-electric stackers, silent & belt compressors, water pumps, generators, and presses.',
   },
@@ -141,7 +141,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
   const activeDivision = SPEC_INDEX_ITEMS[activeIndex];
   const isTabTimerPaused = isHoverPaused || prefersReducedMotion;
-  const totalMachineCount = products && products.length > 0 ? products.length : 87;
+  const totalMachineCount = products && products.length > 0 ? products.length : 88;
   const getCategoryCount = (cat: Category, fallbackCount: number) =>
     products && products.length > 0
       ? products.filter((p) => p.category === cat).length

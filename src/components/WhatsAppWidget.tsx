@@ -68,13 +68,13 @@ export const WhatsAppWidget: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="hidden md:flex print:hidden fixed bottom-5 left-6 z-40 flex-col items-start gap-2.5"
+      className="flex print:hidden fixed bottom-16 left-3 md:bottom-4 md:left-4 z-40 flex-col items-start gap-2"
     >
       {isOpen && (
         <div
           role="dialog"
           aria-label="HaoSail WhatsApp Quick Chat Menu"
-          className="w-80 overflow-hidden rounded-lg border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] shadow-2xl"
+          className="w-72 sm:w-80 overflow-hidden rounded-lg border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] shadow-2xl"
         >
           <div className="flex items-center justify-between border-b border-[#E2E4E8] dark:border-[#262A33] bg-[#0D0F12] px-4 py-3 text-white">
             <div>
@@ -131,9 +131,9 @@ export const WhatsAppWidget: React.FC = () => {
         aria-expanded={isOpen}
         aria-label="Chat on WhatsApp"
         title="Chat with HaoSail on WhatsApp"
-        className="btn-press inline-flex h-14 w-14 items-center justify-center rounded-full bg-transparent cursor-pointer transition-transform duration-150 hover:scale-105 focus:outline-none"
+        className="btn-press inline-flex h-10 w-10 items-center justify-center rounded-full bg-transparent cursor-pointer transition-transform duration-150 hover:scale-105 focus:outline-none"
       >
-        <WhatsAppIcon className="h-14 w-14 drop-shadow-lg" />
+        <WhatsAppIcon className="h-10 w-10 drop-shadow-md" />
       </button>
     </div>
   );

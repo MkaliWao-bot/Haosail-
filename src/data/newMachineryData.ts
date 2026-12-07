@@ -282,18 +282,18 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     ]
   },
 
-  // 6. Pallet Truck 29,500
+  // 6. Pallet Truck 3.0 Tonne - 35,000
   {
     id: 'hs-pt-29k',
-    sku: 'HS-PT2500-HYD',
-    name: 'Hydraulic Pallet Truck Machine HaoSail PT-2500 Heavy-Duty',
-    subtitle: '2.5 Tonne (2,500 kg) Capacity with Dual Polyurethane Steer Wheels',
+    sku: 'HS-PT3000-HYD',
+    name: 'Hydraulic Pallet Truck Machine HaoSail PT-3000 (3.0 Tonne)',
+    subtitle: '3.0 Tonne (3,000 kg) Heavy-Duty Capacity with Dual Polyurethane Steer Wheels',
     category: 'workshop-tools',
     categoryLabel: 'Workshop & Tools',
     subCategory: 'material-handling',
     subCategoryLabel: 'Material Handling & Pallet Trucks',
-    price: 29500,
-    originalPrice: 35000,
+    price: 35000,
+    originalPrice: 40000,
     rating: 4.9,
     reviewsCount: 110,
     inStock: true,
@@ -303,26 +303,71 @@ export const ADDITIONAL_NEW_MACHINES: Product[] = [
     powerSource: 'all',
     image: palletTruckImg,
     specs: {
-      motor: 'Manual Sealed Hydraulic Pump with Overload Valve',
+      motor: 'Heavy-Duty Cast Sealed Hydraulic Pump with Overload Valve',
       voltage: 'Manual Hand Pump',
       amperage: 'N/A',
-      capacity: '2,500 kg (5,500 lbs) Lifting Capacity',
+      capacity: '3,000 kg (3.0 Tonne / 6,600 lbs) Lifting Capacity',
       footprint: '48" Fork Length x 27" Overall Fork Width',
-      weightLbs: 165,
+      weightLbs: 185,
       warrantyYears: 2,
       rpm: 'Multi-Stroke Rapid Lift Hydraulic Ram',
       arborOrSpindle: 'Hard Chrome Piston & Tandem Polyurethane Bogies',
     },
-    description: 'Indispensable warehouse and millwork shop workhorse. Features a one-piece cast leak-proof hydraulic pump, chrome-plated piston, ergonomic 3-position lever handle (Lift, Neutral, Lower), and non-marking polyurethane load rollers.',
+    description: 'Heavy-duty 3.0-tonne warehouse and millwork shop workhorse. Features a one-piece cast leak-proof hydraulic pump, chrome-plated piston, ergonomic 3-position lever handle (Lift, Neutral, Lower), and non-marking polyurethane load rollers built for heavy industrial loads.',
     features: [
-      'Heavy-gauge robotic welded steel fork frame with reinforcement ribs',
-      'Leak-free hydraulic casting pump with overload bypass safety valve',
+      'Reinforced 3.0-tonne robotic welded steel fork frame with C-channel ribs',
+      'Leak-free cast hydraulic pump with 3-tonne overload bypass safety valve',
       'Low 85mm lowered fork clearance enters standard East African pallets easily',
       'Silent dual tandem polyurethane front rollers climb thresholds smoothly'
     ],
     includedItems: [
-      'PT-2500 Hand Pallet Truck Fully Assembled',
+      'PT-3000 (3.0 Tonne) Hand Pallet Truck Fully Assembled',
       'Polyurethane Steer & Tandem Load Rollers Pre-Mounted',
+      'Operations & Maintenance Manual'
+    ]
+  },
+
+  // 6b. Pallet Truck 2.0 Tonne - 30,000
+  {
+    id: 'hs-pt-2t-30k',
+    sku: 'HS-PT2000-HYD',
+    name: 'Hydraulic Pallet Truck Machine HaoSail PT-2000 (2.0 Tonne)',
+    subtitle: '2.0 Tonne (2,000 kg) Warehouse Capacity with Polyurethane Load Rollers',
+    category: 'workshop-tools',
+    categoryLabel: 'Workshop & Tools',
+    subCategory: 'material-handling',
+    subCategoryLabel: 'Material Handling & Pallet Trucks',
+    price: 30000,
+    originalPrice: 35000,
+    rating: 4.8,
+    reviewsCount: 64,
+    inStock: true,
+    stockCount: 38,
+    freightTier: 'freight-ltl',
+    isFreeFreight: false,
+    powerSource: 'all',
+    image: palletTruckImg,
+    specs: {
+      motor: 'Manual Sealed Hydraulic Pump with Overload Relief Valve',
+      voltage: 'Manual Hand Pump',
+      amperage: 'N/A',
+      capacity: '2,000 kg (2.0 Tonne / 4,400 lbs) Lifting Capacity',
+      footprint: '48" Fork Length x 27" Overall Fork Width',
+      weightLbs: 150,
+      warrantyYears: 2,
+      rpm: 'Multi-Stroke Hydraulic Lift Ram',
+      arborOrSpindle: 'Hard Chrome Piston & Non-Marking Polyurethane Rollers',
+    },
+    description: 'Nimble 2.0-tonne manual pallet jack sized for hardware stores, timber yards, and light-to-medium warehouse bays. Equipped with a sealed leak-proof hydraulic unit, 3-position control trigger, and floor-safe polyurethane rollers.',
+    features: [
+      '2.0-tonne formed steel fork chassis for agile daily warehouse manoeuvring',
+      'Integrated sealed hydraulic cylinder with automatic overload relief valve',
+      '85mm low-profile fork tips with entry rollers for smooth pallet engagement',
+      '190-degree steering arc for tight workshop aisles and truck tailgates'
+    ],
+    includedItems: [
+      'PT-2000 (2.0 Tonne) Hand Pallet Truck Fully Assembled',
+      'Polyurethane Steer & Load Rollers Pre-Mounted',
       'Operations & Maintenance Manual'
     ]
   },
