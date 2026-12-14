@@ -81,7 +81,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div>
           {/* Top Metadata & Quiet Text Compare Action */}
-          <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+          <div className="flex items-center justify-between gap-2 text-xs font-mono">
             <span className="font-semibold text-[#004B97] dark:text-sky-400 truncate">
               {product.sku}
             </span>
@@ -90,7 +90,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               type="button"
               onClick={handleCompare}
               aria-pressed={isCompared}
-              className={`inline-flex items-center gap-1 font-mono text-[11px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1 font-mono text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 isCompared
                   ? 'font-semibold text-[#004B97] dark:text-sky-400'
                   : 'text-[#5A606B] dark:text-slate-400 hover:text-[#111315] dark:hover:text-white'
@@ -98,7 +98,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             >
               {isCompared ? (
                 <>
-                  <Check className="h-3 w-3 stroke-[2.5]" />
+                  <Check className="h-3.5 w-3.5 stroke-[2.5]" />
                   <span>Comparing</span>
                 </>
               ) : (
@@ -113,7 +113,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </h3>
 
           {/* Clean Unboxed Stock & Freight Cue */}
-          <div className="mt-2 flex items-center gap-2 text-[11px] font-mono text-[#5A606B] dark:text-slate-400 tabular-nums">
+          <div className="mt-2 flex items-center gap-2 text-xs font-mono text-[#5A606B] dark:text-slate-400 tabular-nums">
             <span
               className={
                 product.inStock
@@ -134,38 +134,38 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* 3. Divided Tabular Price & Lipa Pole Pole Ledger */}
-      <div className="grid grid-cols-2 divide-x divide-[#E2E4E8] dark:divide-[#262A33] border-t border-[#E2E4E8] dark:border-[#262A33] bg-[#F6F6F4]/60 dark:bg-[#111318]/65">
-        <div className="px-4 py-3">
-          <div className="flex items-center justify-between gap-1 text-[11px] text-[#5A606B] dark:text-slate-400">
-            <span>Cash Price (Incl. VAT)</span>
+      <div className="grid grid-cols-[1.28fr_1fr] divide-x divide-[#E2E4E8] dark:divide-[#262A33] border-t border-[#E2E4E8] dark:border-[#262A33] bg-[#F6F6F4]/60 dark:bg-[#111318]/65">
+        <div className="px-4 py-3 min-w-0">
+          <div className="flex items-center justify-between gap-1 text-xs text-[#5A606B] dark:text-slate-400">
+            <span className="truncate">Cash (Incl. VAT)</span>
             {product.originalPrice &&
               product.originalPrice > product.price &&
               Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) >= 15 && (
-                <span className="font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
-                  Save {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+                <span className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400 tabular-nums shrink-0">
+                  -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
                 </span>
               )}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
-            <span className="font-mono text-[15px] font-bold text-[#111315] dark:text-white tabular-nums tracking-tight">
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="font-mono text-[17px] sm:text-[18px] font-bold leading-tight text-[#111315] dark:text-white tabular-nums tracking-tight">
               {formatKSh(product.price)}
             </span>
             {product.originalPrice &&
               product.originalPrice > product.price &&
               Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) >= 15 && (
-                <span className="font-mono text-[11px] text-[#5A606B] dark:text-slate-500 line-through tabular-nums">
+                <span className="font-mono text-xs text-[#5A606B] dark:text-slate-500 line-through tabular-nums">
                   {formatKSh(product.originalPrice)}
                 </span>
               )}
           </div>
         </div>
 
-        <div className="px-4 py-3">
-          <div className="text-[11px] text-[#5A606B] dark:text-slate-400 truncate">
+        <div className="px-3.5 py-3 min-w-0">
+          <div className="text-xs text-[#5A606B] dark:text-slate-400 truncate">
             {isLipaEligible ? 'Lipa 70% Down' : 'Settlement'}
           </div>
           <div
-            className={`mt-0.5 font-mono text-[14px] font-semibold tabular-nums truncate ${
+            className={`mt-1 font-mono text-sm font-semibold leading-tight tabular-nums truncate ${
               isLipaEligible
                 ? 'text-[#004B97] dark:text-sky-400'
                 : 'text-[#5A606B] dark:text-slate-400'

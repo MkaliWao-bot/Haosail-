@@ -1,8 +1,14 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, Part } from '@google/genai';
+import { readTempCatalog } from './staffCatalogStore';
+import {
+  loadEquipmentImagePart,
+  readEquipmentAiReferences,
+  StoredEquipmentAiReference,
+} from './equipmentAnalyzeService';
 
 export interface AdvisorMessage {
   role: 'user' | 'model';
-  parts: Array<{ text: string }>;
+  parts: Part[];
 }
 
 const ALLOWED_MODELS = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'] as const;
@@ -104,6 +110,106 @@ export class AdvisorApiError extends Error {
   }
 }
 
+async function buildDynamicToolReferenceContext(latestUserQuery: string): Promise<{
+  extraInstruction: string;
+  matchedImagePart: Part | null;
+  matchedToolName: string | null;
+}> {
+  try {
+    const [tempCatalog, aiRefs] = await Promise.all([
+      readTempCatalog(),
+      readEquipmentAiReferences(),
+    ]);
+
+    const refBySku = new Map<string, StoredEquipmentAiReference>();
+    for (const ref of aiRefs) {
+      if (ref.sku) refBySku.set(ref.sku.toUpperCase(), ref);
+    }
+
+    const combinedEntries: Array<{
+      sku: string;
+      name: string;
+      imageUrl: string;
+      summary: string;
+    }> = [];
+
+    for (const p of Object.values(tempCatalog.customProducts)) {
+      const ref = refBySku.get(p.sku.toUpperCase());
+      combinedEntries.push({
+        sku: p.sku,
+        name: p.name,
+        imageUrl: p.image || ref?.imageUrl || '',
+        summary: `${p.name} (${p.sku}, ${p.categoryLabel}): Capacity ${p.capacity}, Motor ${p.motor}, Voltage ${p.voltage}, Price KSh ${p.priceKes.toLocaleString()}${
+          ref?.visualReferenceSummary ? ` | Visual Reference: ${ref.visualReferenceSummary}` : ''
+        }`,
+      });
+    }
+
+    const customSkus = new Set(Object.values(tempCatalog.customProducts).map((p) => p.sku.toUpperCase()));
+    for (const ref of aiRefs) {
+      if (customSkus.has(ref.sku.toUpperCase())) continue;
+      combinedEntries.push({
+        sku: ref.sku,
+        name: ref.machineName,
+        imageUrl: ref.imageUrl,
+        summary: `${ref.machineName} (${ref.sku}, ${ref.category}): Capacity ${ref.capacity}, Motor ${ref.motor}, Voltage ${ref.voltage}${
+          ref.visualReferenceSummary ? ` | Visual Reference: ${ref.visualReferenceSummary}` : ''
+        }`,
+      });
+    }
+
+    if (combinedEntries.length === 0) {
+      return { extraInstruction: '', matchedImagePart: null, matchedToolName: null };
+    }
+
+    const contextList = combinedEntries
+      .slice(0, 40)
+      .map((entry) => `- ${entry.summary}`)
+      .join('\n');
+
+    const extraInstruction =
+      '\n\nRECENTLY UPLOADED & AI-REFERENCED TOOLS (use tool name, specs, and visual reference notes when buyers or staff ask about them):\n' +
+      contextList;
+
+    // Find if the user's latest prompt specifically names or mentions SKU of one of these tools
+    const normalizedQuery = latestUserQuery.toLowerCase();
+    let bestMatch: { name: string; imageUrl: string; score: number } | null = null;
+
+    for (const entry of combinedEntries) {
+      if (!entry.imageUrl) continue;
+      let score = 0;
+      if (entry.sku && normalizedQuery.includes(entry.sku.toLowerCase())) {
+        score += 10;
+      }
+      const tokens = entry.name
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((t) => t.length >= 4 && t !== 'haosail' && t !== 'machine');
+      for (const tok of tokens) {
+        if (normalizedQuery.includes(tok)) {
+          score += 2;
+        }
+      }
+      if (score >= 4 && (!bestMatch || score > bestMatch.score)) {
+        bestMatch = { name: entry.name, imageUrl: entry.imageUrl, score };
+      }
+    }
+
+    let matchedImagePart: Part | null = null;
+    if (bestMatch) {
+      matchedImagePart = await loadEquipmentImagePart(bestMatch.imageUrl);
+    }
+
+    return {
+      extraInstruction,
+      matchedImagePart,
+      matchedToolName: matchedImagePart && bestMatch ? bestMatch.name : null,
+    };
+  } catch {
+    return { extraInstruction: '', matchedImagePart: null, matchedToolName: null };
+  }
+}
+
 export async function generateAdvisorReply(
   contents: AdvisorMessage[],
   requestedModel?: unknown
@@ -124,6 +230,29 @@ export async function generateAdvisorReply(
     },
   });
 
+  const lastUserMsg = [...contents].reverse().find((m) => m.role === 'user');
+  const latestQueryText = lastUserMsg?.parts
+    .map((p) => ('text' in p && typeof p.text === 'string' ? p.text : ''))
+    .join(' ') || '';
+
+  const dynamicCtx = await buildDynamicToolReferenceContext(latestQueryText);
+
+  const enrichedContents: AdvisorMessage[] = contents.map((msg, idx) => {
+    const isLast = idx === contents.length - 1;
+    if (isLast && msg.role === 'user' && dynamicCtx.matchedImagePart) {
+      return {
+        role: 'user',
+        parts: [
+          dynamicCtx.matchedImagePart,
+          {
+            text: `[Attached photo reference for tool: ${dynamicCtx.matchedToolName}]\n` + latestQueryText,
+          },
+        ],
+      };
+    }
+    return msg;
+  });
+
   const primary = resolveAllowedModel(requestedModel);
   const modelsToTry = Array.from(new Set<AllowedModel>([primary, 'gemini-4-hydrogen', 'gemini-3.1-flash-lite']));
 
@@ -133,9 +262,9 @@ export async function generateAdvisorReply(
     try {
       const response = await ai.models.generateContent({
         model: targetModel,
-        contents,
+        contents: enrichedContents,
         config: {
-          systemInstruction: TECHNICAL_DESK_INSTRUCTION,
+          systemInstruction: TECHNICAL_DESK_INSTRUCTION + dynamicCtx.extraInstruction,
         },
       });
 

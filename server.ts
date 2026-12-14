@@ -12,6 +12,11 @@ import {
   validateMessages,
 } from './server/advisorService';
 import {
+  analyzeEquipmentSpecifications,
+  EquipmentAnalyzeError,
+  saveEquipmentAiReference,
+} from './server/equipmentAnalyzeService';
+import {
   OrderVerificationError,
   invalidateOrderCatalogCache,
   processAuthoritativeOrder,
@@ -116,6 +121,81 @@ app.post('/api/uploads/from-drive', uploadJsonParser, async (req, res) => {
     }
     console.error('Google Drive image import error:', err);
     return res.status(500).json({ error: 'Unable to import image from Google Drive.' });
+  }
+});
+
+app.post('/api/equipment/analyze', uploadJsonParser, async (req, res) => {
+  const clientIp = req.ip || 'express-client';
+  if (!checkRateLimit(`analyze:${clientIp}`)) {
+    return res.status(429).json({ error: 'Too many specification analysis requests. Please wait a moment.' });
+  }
+
+  try {
+    await verifyAdminCaller(req.headers.authorization);
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as {
+      imageUrl?: string;
+      inlineImageDataUrl?: string;
+      fileName?: string;
+      machineTitle?: string;
+      categoryHint?: string;
+    };
+    const result = await analyzeEquipmentSpecifications({
+      imageUrl: body.imageUrl,
+      inlineImageDataUrl: body.inlineImageDataUrl,
+      fileName: body.fileName,
+      machineTitle: body.machineTitle,
+      categoryHint: body.categoryHint,
+    });
+    return res.json(result);
+  } catch (err: unknown) {
+    if (err instanceof UploadApiError || err instanceof EquipmentAnalyzeError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Equipment spec analysis error:', err);
+    return res.status(500).json({ error: 'Unable to analyze equipment specifications right now.' });
+  }
+});
+
+app.post('/api/equipment/reference', uploadJsonParser, async (req, res) => {
+  try {
+    await verifyAdminCaller(req.headers.authorization);
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as {
+      sku?: string;
+      machineName?: string;
+      imageUrl?: string;
+      category?: string;
+      capacity?: string;
+      motor?: string;
+      voltage?: string;
+      features?: string[];
+      visualReferenceSummary?: string;
+      analyzedImage?: boolean;
+    };
+    if (!body.machineName || typeof body.machineName !== 'string' || !body.machineName.trim()) {
+      return res.status(400).json({ error: 'machineName is required.' });
+    }
+    await saveEquipmentAiReference({
+      sku: body.sku,
+      machineName: body.machineName,
+      imageUrl: body.imageUrl,
+      category: body.category,
+      capacity: body.capacity,
+      motor: body.motor,
+      voltage: body.voltage,
+      features: Array.isArray(body.features) ? body.features : [],
+      visualReferenceSummary:
+        typeof body.visualReferenceSummary === 'string' && body.visualReferenceSummary.trim()
+          ? body.visualReferenceSummary
+          : `${body.machineName.trim()} (${body.category || 'machinery'}): ${body.capacity || ''}, ${body.motor || ''}`,
+      analyzedImage: Boolean(body.analyzedImage),
+    });
+    return res.json({ ok: true });
+  } catch (err: unknown) {
+    if (err instanceof UploadApiError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    console.error('Save equipment AI reference error:', err);
+    return res.status(500).json({ error: 'Unable to save equipment AI reference.' });
   }
 });
 

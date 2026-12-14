@@ -1,5 +1,5 @@
-import React from 'react';
-import { Search, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ChevronDown, Search, X } from 'lucide-react';
 import { Product, FilterState, Category } from '../types/machinery';
 import { CATEGORIES_CONFIG } from '../data/machineryData';
 import { ProductCard } from './ProductCard';
@@ -148,6 +148,28 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
     Boolean(filterState.dealsOnly) ||
     filterState.sortBy !== 'featured';
 
+  const INITIAL_VISIBLE_COUNT = 12;
+  const LOAD_STEP = 12;
+  const [visibleLimit, setVisibleLimit] = useState<number>(INITIAL_VISIBLE_COUNT);
+
+  useEffect(() => {
+    setVisibleLimit(INITIAL_VISIBLE_COUNT);
+  }, [
+    filterState.category,
+    filterState.subCategory,
+    filterState.searchQuery,
+    filterState.powerSource,
+    filterState.dealsOnly,
+    filterState.lipaPolePoleOnly,
+    filterState.sortBy,
+    filterState.inStockOnly,
+    filterState.freeFreightOnly,
+    filterState.minHorsepower,
+  ]);
+
+  const visibleProducts = sortedProducts.slice(0, visibleLimit);
+  const remainingCount = Math.max(0, sortedProducts.length - visibleProducts.length);
+
   return (
     <section id="catalog" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Section Heading */}
@@ -165,9 +187,13 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
           <span>
             Showing{' '}
             <span className="font-semibold text-[#111315] dark:text-white">
+              {visibleProducts.length}
+            </span>{' '}
+            of{' '}
+            <span className="font-semibold text-[#111315] dark:text-white">
               {sortedProducts.length}
             </span>{' '}
-            of <span>{products.length}</span> machines
+            {hasActiveFilters ? 'matching' : 'total'} machines
           </span>
           {hasActiveFilters && (
             <>
@@ -209,8 +235,8 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
               >
                 <span>{cat.shortLabel}</span>
                 <span
-                  className={`font-mono text-[10px] tabular-nums ${
-                    isSelected ? 'text-sky-200' : 'text-slate-400 dark:text-slate-500'
+                  className={`font-mono text-[11px] tabular-nums ${
+                    isSelected ? 'text-sky-200' : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {liveCount}
@@ -273,7 +299,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
             }`}
           >
             <span>Festive Clearance</span>
-            <span className="font-mono text-[10px] opacity-80">15%+</span>
+            <span className="font-mono text-[11px] opacity-85">15%+</span>
           </button>
 
           <button
@@ -289,7 +315,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
             }`}
           >
             <span>Lipa Pole Pole</span>
-            <span className="font-mono text-[10px] opacity-80">≥400k</span>
+            <span className="font-mono text-[11px] opacity-85">≥400k</span>
           </button>
 
           <select
@@ -313,7 +339,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
       {/* Sub-Category Architectural Drilldown Strip */}
       {currentCategoryConfig.subCategories && currentCategoryConfig.subCategories.length > 0 && (
         <div className="flex items-center gap-1.5 overflow-x-auto py-3 border-b border-[#E2E4E8] dark:border-[#262A33]">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-[#5A606B] dark:text-slate-500 mr-1 shrink-0">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-[#5A606B] dark:text-slate-400 mr-1 shrink-0">
             Sub-Type:
           </span>
           {currentCategoryConfig.subCategories.map((sub) => {
@@ -331,7 +357,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                 onClick={() =>
                   onFilterChange({ subCategory: isAllSub ? 'all' : sub.id })
                 }
-                className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`rounded px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   isActiveSub
                     ? 'bg-[#111315] text-white dark:bg-white dark:text-[#111315]'
                     : 'bg-[#F6F6F4] dark:bg-[#111318] text-[#5A606B] dark:text-slate-300 border border-[#E2E4E8] dark:border-[#262A33] hover:border-[#004B97] dark:hover:border-sky-400 hover:text-[#111315] dark:hover:text-white'
@@ -346,20 +372,76 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
 
       {/* View Output: Product Grid */}
       {sortedProducts.length > 0 ? (
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {sortedProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onOpenDetails={onOpenDetails}
-              onAddToCart={onAddToCart}
-              onBuyNow={onBuyNow}
-              onToggleCompare={onToggleCompare}
-              isCompared={compareList.some((p) => p.id === product.id)}
-              onRequestProforma={onRequestProforma}
-            />
-          ))}
-        </div>
+        <>
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {visibleProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onOpenDetails={onOpenDetails}
+                onAddToCart={onAddToCart}
+                onBuyNow={onBuyNow}
+                onToggleCompare={onToggleCompare}
+                isCompared={compareList.some((p) => p.id === product.id)}
+                onRequestProforma={onRequestProforma}
+              />
+            ))}
+          </div>
+
+          {(remainingCount > 0 || visibleProducts.length > INITIAL_VISIBLE_COUNT) && (
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#E2E4E8] dark:border-[#262A33] pt-6">
+              <div className="text-xs font-mono text-[#5A606B] dark:text-slate-400 tabular-nums">
+                Displaying{' '}
+                <span className="font-semibold text-[#111315] dark:text-white">
+                  {visibleProducts.length}
+                </span>{' '}
+                of{' '}
+                <span className="font-semibold text-[#111315] dark:text-white">
+                  {sortedProducts.length}
+                </span>{' '}
+                machines
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
+                {remainingCount > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleLimit((prev) => prev + LOAD_STEP)}
+                      className="btn-press flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-md bg-[#004B97] hover:bg-[#003B78] px-5 py-2.5 text-xs font-semibold text-white cursor-pointer whitespace-nowrap"
+                    >
+                      <span>
+                        Load {Math.min(LOAD_STEP, remainingCount)} More Machines
+                      </span>
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setVisibleLimit(sortedProducts.length)}
+                      className="btn-press inline-flex items-center justify-center rounded-md border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] hover:border-[#004B97] dark:hover:border-sky-400 px-4 py-2.5 text-xs font-medium text-[#111315] dark:text-slate-200 cursor-pointer whitespace-nowrap"
+                    >
+                      Show All ({sortedProducts.length})
+                    </button>
+                  </>
+                )}
+
+                {remainingCount === 0 && visibleProducts.length > INITIAL_VISIBLE_COUNT && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVisibleLimit(INITIAL_VISIBLE_COUNT);
+                      document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="btn-press inline-flex items-center justify-center rounded-md border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] hover:border-[#004B97] dark:hover:border-sky-400 px-4 py-2 text-xs font-medium text-[#5A606B] dark:text-slate-300 cursor-pointer whitespace-nowrap"
+                  >
+                    Collapse to Top {INITIAL_VISIBLE_COUNT}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </>
       ) : (
         <div className="mt-12 rounded-lg border border-dashed border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#15181E] p-12 text-center">
           <h3 className="font-display text-base font-bold text-[#111315] dark:text-white">

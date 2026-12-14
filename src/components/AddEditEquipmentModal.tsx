@@ -1,10 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { X, AlertCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AlertCircle, CheckCircle2, Loader2, RefreshCw, Sparkles, X } from 'lucide-react';
 import { Category, PowerSource, Product } from '../types/machinery';
 import { CATEGORIES_CONFIG } from '../data/machineryData';
-import { STUDIO_IMAGE_PRESETS } from '../data/studioImageLibrary';
 import { CreateCatalogProductInput } from '../context/CatalogOverridesContext';
-import { ImageSourcePicker } from './ImageSourcePicker';
+import {
+  ImageSourcePicker,
+  PhotoAnalysisStartMeta,
+  UploadedPhotoMeta,
+} from './ImageSourcePicker';
+import {
+  analyzeMachineSpecifications,
+  saveMachineAiReference,
+} from '../utils/googleDriveClient';
 
 interface AddEditEquipmentModalProps {
   isOpen: boolean;
@@ -21,6 +28,19 @@ const DIVISION_OPTIONS = CATEGORIES_CONFIG.filter((c) => c.id !== 'all') as Arra
   label: string;
   subCategories?: Array<{ id: string; label: string }>;
 }>;
+
+type AiStatusState =
+  | { state: 'idle' }
+  | { state: 'analyzing'; message: string; readingLabel: string }
+  | {
+      state: 'done';
+      message: string;
+      visualReferenceSummary: string;
+      filledCount: number;
+      analyzedImage: boolean;
+      analyzedName: boolean;
+    }
+  | { state: 'error'; message: string };
 
 export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
   isOpen,
@@ -40,7 +60,7 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
   const [freightTier, setFreightTier] = useState<Product['freightTier']>('freight-ltl');
   const [isFreeFreight, setIsFreeFreight] = useState(true);
   const [powerSource, setPowerSource] = useState<PowerSource>('3-phase-400v');
-  const [image, setImage] = useState(STUDIO_IMAGE_PRESETS[0]?.src || '');
+  const [image, setImage] = useState('');
   const [motor, setMotor] = useState('4.0 kW Industrial Induction Motor');
   const [voltage, setVoltage] = useState('415V / 3-Phase 50Hz');
   const [amperage, setAmperage] = useState('16A');
@@ -57,10 +77,38 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [aiStatus, setAiStatus] = useState<AiStatusState>({ state: 'idle' });
+  const [aiHighlightedFields, setAiHighlightedFields] = useState<Set<string>>(new Set());
+
+  const touchedFieldsRef = useRef<Set<string>>(new Set());
+  const lastUploadedFileNameRef = useRef<string>('');
+  const lastInlinePreviewRef = useRef<string | undefined>(undefined);
+  const lastVisualRefSummaryRef = useRef<string>('');
+  const lastAnalyzedSignatureRef = useRef<string>('');
+  const hasNewUploadInSessionRef = useRef<boolean>(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const markTouched = (field: string) => {
+    touchedFieldsRef.current.add(field);
+  };
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+      return;
+    }
+
+    touchedFieldsRef.current = new Set();
+    lastUploadedFileNameRef.current = '';
+    lastInlinePreviewRef.current = undefined;
+    lastVisualRefSummaryRef.current = '';
+    lastAnalyzedSignatureRef.current = '';
+    hasNewUploadInSessionRef.current = false;
+    setAiStatus({ state: 'idle' });
+    setAiHighlightedFields(new Set());
     setErrorMsg(null);
+
     if (editingProduct) {
       setSku(editingProduct.sku);
       setName(editingProduct.name);
@@ -102,7 +150,7 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
       setFreightTier('freight-ltl');
       setIsFreeFreight(true);
       setPowerSource('3-phase-400v');
-      setImage(STUDIO_IMAGE_PRESETS[0]?.src || '');
+      setImage('');
       setMotor('4.0 kW Industrial Induction Motor');
       setVoltage('415V / 3-Phase 50Hz');
       setAmperage('16A');
@@ -119,6 +167,237 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
       );
     }
   }, [isOpen, editingProduct]);
+
+  const runBackgroundSpecAnalysis = useCallback(
+    async (opts: {
+      imageUrl?: string;
+      inlineImageDataUrl?: string;
+      fileName?: string;
+      machineTitleOverride?: string;
+      forceOverwriteSpecs?: boolean;
+    }) => {
+      abortControllerRef.current?.abort();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
+      const targetImage = (opts.imageUrl ?? image).trim();
+      const targetInlinePreview = opts.inlineImageDataUrl ?? lastInlinePreviewRef.current;
+      const targetTitle = (opts.machineTitleOverride ?? name).trim();
+      const targetFileName = opts.fileName ?? lastUploadedFileNameRef.current;
+
+      if (!targetImage && !targetInlinePreview && !targetTitle) return;
+
+      lastAnalyzedSignatureRef.current = `${targetImage}::${targetTitle}`;
+
+      const hasAnyVisual = Boolean(targetImage || targetInlinePreview);
+      const readingLabel =
+        hasAnyVisual && targetTitle
+          ? `Reading tool photo + tool name "${targetTitle}"`
+          : hasAnyVisual
+            ? 'Reading uploaded tool photo'
+            : `Reading tool name "${targetTitle}"`;
+
+      setAiStatus({
+        state: 'analyzing',
+        readingLabel,
+        message: `${readingLabel} — fast-identifying specs...`,
+      });
+
+      try {
+        const analysis = await analyzeMachineSpecifications(
+          {
+            imageUrl: targetImage || undefined,
+            inlineImageDataUrl: targetInlinePreview || undefined,
+            fileName: targetFileName || undefined,
+            machineTitle: targetTitle || undefined,
+            categoryHint: category,
+          },
+          controller.signal
+        );
+
+        if (controller.signal.aborted) return;
+
+        const force = Boolean(opts.forceOverwriteSpecs);
+        const touched = touchedFieldsRef.current;
+        const filled = new Set<string>();
+
+        const canFill = (field: string, isCurrentlyEmpty = false) =>
+          force
+            ? !touched.has(field) || field !== 'name'
+            : !touched.has(field) && (!editingProduct || isCurrentlyEmpty);
+
+        if (!touched.has('sku') && (!editingProduct || !sku.trim())) {
+          setSku(analysis.suggestedSku);
+          filled.add('sku');
+        }
+        if (!touched.has('name') && (!editingProduct || !name.trim())) {
+          setName(analysis.detectedModelName);
+          filled.add('name');
+        }
+        if (canFill('subtitle', !subtitle.trim())) {
+          setSubtitle(analysis.subtitle);
+          filled.add('subtitle');
+        }
+        if (!touched.has('category') && !editingProduct) {
+          setCategory(analysis.category);
+          filled.add('category');
+        }
+        if (!touched.has('subCategory') && (!editingProduct || !subCategory)) {
+          setSubCategory(analysis.subCategory);
+          filled.add('subCategory');
+        }
+        if (!touched.has('priceKes') && !editingProduct && analysis.estimatedPriceKes > 0) {
+          setPriceKes(String(analysis.estimatedPriceKes));
+          filled.add('priceKes');
+        }
+        if (force || (!touched.has('powerSource') && !editingProduct)) {
+          setPowerSource(analysis.powerSource);
+          filled.add('powerSource');
+        }
+        if (force || (!touched.has('freightTier') && !editingProduct)) {
+          setFreightTier(analysis.freightTier);
+          filled.add('freightTier');
+        }
+        if (force || canFill('motor', !motor.trim())) {
+          setMotor(analysis.motor);
+          filled.add('motor');
+        }
+        if (force || canFill('voltage', !voltage.trim())) {
+          setVoltage(analysis.voltage);
+          filled.add('voltage');
+        }
+        if (force || canFill('amperage', !amperage.trim())) {
+          setAmperage(analysis.amperage);
+          filled.add('amperage');
+        }
+        if (force || canFill('capacity', !capacity.trim())) {
+          setCapacity(analysis.capacity);
+          filled.add('capacity');
+        }
+        if (force || canFill('footprint', !footprint.trim())) {
+          setFootprint(analysis.footprint);
+          filled.add('footprint');
+        }
+        if (force || (!touched.has('weightLbs') && !editingProduct)) {
+          setWeightLbs(String(analysis.weightLbs));
+          filled.add('weightLbs');
+        }
+        if (force || (!touched.has('warrantyYears') && !editingProduct)) {
+          setWarrantyYears(String(analysis.warrantyYears));
+          filled.add('warrantyYears');
+        }
+        if (force || canFill('description', !description.trim())) {
+          setDescription(analysis.description);
+          filled.add('description');
+        }
+        if (
+          analysis.features.length > 0 &&
+          (force || canFill('featuresText', !featuresText.trim()))
+        ) {
+          setFeaturesText(analysis.features.join('\n'));
+          filled.add('featuresText');
+        }
+        if (
+          analysis.includedItems.length > 0 &&
+          (force || canFill('includedText', !includedText.trim()))
+        ) {
+          setIncludedText(analysis.includedItems.join('\n'));
+          filled.add('includedText');
+        }
+
+        lastVisualRefSummaryRef.current = analysis.visualReferenceSummary || analysis.confidenceNote;
+        setAiHighlightedFields(filled);
+        setAiStatus({
+          state: 'done',
+          message: analysis.confidenceNote,
+          visualReferenceSummary: analysis.visualReferenceSummary,
+          filledCount: filled.size,
+          analyzedImage: analysis.analyzedImage,
+          analyzedName: analysis.analyzedName,
+        });
+      } catch (err: unknown) {
+        if (controller.signal.aborted) return;
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setAiStatus({
+          state: 'error',
+          message:
+            err instanceof Error
+              ? err.message
+              : 'AI specification assistant could not analyze this tool.',
+        });
+      }
+    },
+    [
+      amperage,
+      capacity,
+      category,
+      description,
+      editingProduct,
+      featuresText,
+      footprint,
+      image,
+      includedText,
+      motor,
+      name,
+      sku,
+      subCategory,
+      subtitle,
+      voltage,
+    ]
+  );
+
+  // Automatically re-read both tool photo + user-typed tool name when Tool Name is entered/refined
+  useEffect(() => {
+    if (!isOpen) return;
+    if (!touchedFieldsRef.current.has('name')) return;
+    const cleanName = name.trim();
+    const cleanImage = image.trim();
+    if (cleanName.length < 3 || (!cleanImage && !lastInlinePreviewRef.current)) return;
+    if (editingProduct && !hasNewUploadInSessionRef.current) return;
+
+    const sig = `${cleanImage}::${cleanName}`;
+    if (sig === lastAnalyzedSignatureRef.current) return;
+
+    const timer = setTimeout(() => {
+      void runBackgroundSpecAnalysis({
+        imageUrl: cleanImage || undefined,
+        inlineImageDataUrl: lastInlinePreviewRef.current,
+        machineTitleOverride: cleanName,
+        forceOverwriteSpecs: false,
+      });
+    }, 450);
+
+    return () => clearTimeout(timer);
+  }, [isOpen, name, image, editingProduct, runBackgroundSpecAnalysis]);
+
+  const handlePhotoUploadStart = (meta: PhotoAnalysisStartMeta) => {
+    hasNewUploadInSessionRef.current = true;
+    lastUploadedFileNameRef.current = meta.fileName;
+    if (meta.inlineImageDataUrl) {
+      lastInlinePreviewRef.current = meta.inlineImageDataUrl;
+    }
+    void runBackgroundSpecAnalysis({
+      imageUrl: meta.driveThumbnailUrl,
+      inlineImageDataUrl: meta.inlineImageDataUrl,
+      fileName: meta.fileName,
+      forceOverwriteSpecs: false,
+    });
+  };
+
+  const handlePhotoUploaded = (meta: UploadedPhotoMeta) => {
+    hasNewUploadInSessionRef.current = true;
+    lastUploadedFileNameRef.current = meta.fileName;
+    if (meta.analysisAlreadyStarted) {
+      lastAnalyzedSignatureRef.current = `${meta.url}::${name.trim()}`;
+      return;
+    }
+    lastInlinePreviewRef.current = undefined;
+    void runBackgroundSpecAnalysis({
+      imageUrl: meta.url,
+      fileName: meta.fileName,
+      forceOverwriteSpecs: false,
+    });
+  };
 
   if (!isOpen) return null;
 
@@ -155,7 +434,7 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
       return;
     }
     if (!image.trim()) {
-      setErrorMsg('Choose a studio photo preset or enter a valid image path/URL.');
+      setErrorMsg('Upload a machine photo from your PC or import one from Google Drive.');
       return;
     }
 
@@ -208,6 +487,21 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
       );
 
       if (res.ok) {
+        // Persist latest tool name + image visual reference for Technical Desk lookup
+        void saveMachineAiReference({
+          sku: sku.trim().toUpperCase(),
+          machineName: name.trim(),
+          imageUrl: image.trim(),
+          category: selectedCategoryObj.label,
+          capacity: capacity.trim(),
+          motor: motor.trim(),
+          voltage: voltage.trim(),
+          features,
+          visualReferenceSummary:
+            lastVisualRefSummaryRef.current ||
+            `${name.trim()} (${sku.trim().toUpperCase()}): ${capacity.trim()}, ${motor.trim()}, ${voltage.trim()}.`,
+          analyzedImage: Boolean(image.trim()),
+        });
         onClose();
       } else {
         setErrorMsg(res.error || 'Failed to save catalog item.');
@@ -216,6 +510,11 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
       setIsSubmitting(false);
     }
   };
+
+  const aiFieldRing = (field: string) =>
+    aiHighlightedFields.has(field)
+      ? 'border-sky-500/60 dark:border-sky-400/50 ring-1 ring-sky-500/20'
+      : 'border-[#E2E4E8] dark:border-[#262A33]';
 
   return (
     <div
@@ -259,8 +558,26 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
             </div>
           )}
 
-          {/* Core Identity & Category */}
+          {/* Core Identity & Tool Name (paired right above Photo for immediate Image + Name AI reading) */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+            <div className="sm:col-span-5">
+              <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
+                Tool / Machine Name *
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={140}
+                value={name}
+                onChange={(e) => {
+                  markTouched('name');
+                  setName(e.target.value);
+                }}
+                placeholder="e.g. HaoSail CNC-1325 Industrial Router"
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('name')}`}
+              />
+            </div>
+
             <div className="sm:col-span-3">
               <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
                 Model SKU *
@@ -270,24 +587,12 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 required
                 maxLength={40}
                 value={sku}
-                onChange={(e) => setSku(e.target.value)}
+                onChange={(e) => {
+                  markTouched('sku');
+                  setSku(e.target.value);
+                }}
                 placeholder="HS-CNC-1325"
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 font-mono text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
-              />
-            </div>
-
-            <div className="sm:col-span-5">
-              <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
-                Machine Title *
-              </label>
-              <input
-                type="text"
-                required
-                maxLength={140}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="HaoSail Heavy-Duty 4-Side Planer Moulder"
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-3 py-2 font-mono text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('sku')}`}
               />
             </div>
 
@@ -298,10 +603,12 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
               <select
                 value={category}
                 onChange={(e) => {
+                  markTouched('category');
+                  markTouched('subCategory');
                   setCategory(e.target.value as Exclude<Category, 'all'>);
                   setSubCategory('');
                 }}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none cursor-pointer"
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none cursor-pointer ${aiFieldRing('category')}`}
               >
                 {DIVISION_OPTIONS.map((div) => (
                   <option key={div.id} value={div.id}>
@@ -310,6 +617,104 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 ))}
               </select>
             </div>
+          </div>
+
+          {/* Unified Machine Photo Source Picker (PC Upload + Google Drive) */}
+          <ImageSourcePicker
+            compact
+            value={image}
+            onChange={(nextUrl) => {
+              if (!nextUrl) {
+                lastInlinePreviewRef.current = undefined;
+              }
+              setImage(nextUrl);
+            }}
+            onPhotoUploadStart={handlePhotoUploadStart}
+            onPhotoUploaded={handlePhotoUploaded}
+            isAnalyzingAi={aiStatus.state === 'analyzing'}
+            label="Equipment Photo (PC & Google Drive)"
+          />
+
+          {/* Background AI Specification & Visual Reference Bar */}
+          <div
+            className={`flex flex-col gap-2 rounded-lg border px-3.5 py-2.5 transition-colors ${
+              aiStatus.state === 'analyzing'
+                ? 'border-[#004B97]/40 bg-[#004B97]/8 dark:bg-sky-500/10 text-[#004B97] dark:text-sky-200'
+                : aiStatus.state === 'done'
+                  ? 'border-emerald-500/35 bg-emerald-500/8 text-emerald-800 dark:text-emerald-200'
+                  : aiStatus.state === 'error'
+                    ? 'border-rose-500/40 bg-rose-500/8 text-rose-800 dark:text-rose-200'
+                    : 'border-[#E2E4E8] dark:border-[#262A33] bg-[#F6F6F4]/70 dark:bg-[#111318]/80 text-[#5A606B] dark:text-slate-300'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                {aiStatus.state === 'analyzing' ? (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#004B97] dark:text-sky-400" />
+                ) : aiStatus.state === 'done' ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                ) : aiStatus.state === 'error' ? (
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                ) : (
+                  <Sparkles className="h-4 w-4 shrink-0 text-[#004B97] dark:text-sky-400" />
+                )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-[#111315] dark:text-white text-[11px]">
+                      {aiStatus.state === 'analyzing'
+                        ? aiStatus.readingLabel
+                        : aiStatus.state === 'done'
+                          ? `AI Filled ${aiStatus.filledCount} Specs & Saved Reference`
+                          : aiStatus.state === 'error'
+                            ? 'AI Specification Assistant Notice'
+                            : 'AI Tool Reader Ready (Photo + Name)'}
+                    </span>
+
+                    {aiStatus.state === 'done' && (
+                      <span className="font-mono text-[10px] text-emerald-700 dark:text-emerald-300">
+                        {aiStatus.analyzedImage && aiStatus.analyzedName
+                          ? '[Read: Tool Photo + Tool Name]'
+                          : aiStatus.analyzedImage
+                            ? '[Read: Tool Photo — enter Tool Name above to refine]'
+                            : '[Read: Tool Name]'}
+                      </span>
+                    )}
+                  </div>
+                  <span className="block truncate text-[11px] opacity-90">
+                    {aiStatus.state === 'idle'
+                      ? 'Reads both the uploaded tool photo and tool name to populate Key Features, Working Capacity, and save a reference for Technical Desk AI.'
+                      : aiStatus.message}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={aiStatus.state === 'analyzing' || (!image.trim() && !name.trim())}
+                onClick={() => void runBackgroundSpecAnalysis({ forceOverwriteSpecs: true })}
+                className="btn-press inline-flex items-center gap-1.5 rounded-md border border-[#004B97]/35 bg-white dark:bg-[#171B22] hover:border-[#004B97] px-3 py-1.5 text-[11px] font-semibold text-[#004B97] dark:text-sky-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+              >
+                <RefreshCw
+                  className={`h-3 w-3 ${aiStatus.state === 'analyzing' ? 'animate-spin' : ''}`}
+                />
+                <span>
+                  {aiStatus.state === 'analyzing'
+                    ? 'Reading...'
+                    : aiStatus.state === 'done'
+                      ? 'Re-read Photo & Name'
+                      : 'Read Photo & Name'}
+                </span>
+              </button>
+            </div>
+
+            {aiStatus.state === 'done' && aiStatus.visualReferenceSummary && (
+              <div className="rounded-md border border-emerald-500/20 bg-white/55 dark:bg-[#0D0F12]/45 px-2.5 py-1.5 text-[11px] text-[#111315] dark:text-slate-200">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 mr-1.5">
+                  Saved AI Reference:
+                </span>
+                <span>{aiStatus.visualReferenceSummary}</span>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
@@ -322,9 +727,12 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 required
                 maxLength={200}
                 value={subtitle}
-                onChange={(e) => setSubtitle(e.target.value)}
+                onChange={(e) => {
+                  markTouched('subtitle');
+                  setSubtitle(e.target.value);
+                }}
                 placeholder="4-spindle precision timber profiling with variable feed drive"
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('subtitle')}`}
               />
             </div>
 
@@ -334,8 +742,11 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
               </label>
               <select
                 value={subCategory}
-                onChange={(e) => setSubCategory(e.target.value)}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none cursor-pointer"
+                onChange={(e) => {
+                  markTouched('subCategory');
+                  setSubCategory(e.target.value);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none cursor-pointer ${aiFieldRing('subCategory')}`}
               >
                 <option value="">General Division Equipment</option>
                 {subCatOptions.map((sub) => (
@@ -346,14 +757,6 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
               </select>
             </div>
           </div>
-
-          {/* Product Photo Source Picker (Upload from PC, Google Drive, Studio Presets, Link) */}
-          <ImageSourcePicker
-            compact
-            value={image}
-            onChange={setImage}
-            label="Equipment Photo"
-          />
 
           {/* Pricing, Stock & Logistics */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 border-y border-[#E2E4E8] dark:border-[#262A33] py-4">
@@ -367,8 +770,11 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 min={100}
                 max={50000000}
                 value={priceKes}
-                onChange={(e) => setPriceKes(e.target.value)}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 font-mono tabular-nums text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                onChange={(e) => {
+                  markTouched('priceKes');
+                  setPriceKes(e.target.value);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-3 py-2 font-mono tabular-nums text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('priceKes')}`}
               />
             </div>
 
@@ -408,8 +814,11 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
               </label>
               <select
                 value={freightTier}
-                onChange={(e) => setFreightTier(e.target.value as Product['freightTier'])}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none cursor-pointer"
+                onChange={(e) => {
+                  markTouched('freightTier');
+                  setFreightTier(e.target.value as Product['freightTier']);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-2.5 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none cursor-pointer ${aiFieldRing('freightTier')}`}
               >
                 <option value="standard-ground">Standard Van</option>
                 <option value="freight-ltl">Commercial LTL</option>
@@ -423,8 +832,11 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
               </label>
               <select
                 value={powerSource}
-                onChange={(e) => setPowerSource(e.target.value as PowerSource)}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none cursor-pointer"
+                onChange={(e) => {
+                  markTouched('powerSource');
+                  setPowerSource(e.target.value as PowerSource);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-2.5 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none cursor-pointer ${aiFieldRing('powerSource')}`}
               >
                 <option value="3-phase-400v">400V 3-Phase</option>
                 <option value="corded-230v">230V Single-Phase</option>
@@ -467,8 +879,11 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 type="text"
                 maxLength={100}
                 value={motor}
-                onChange={(e) => setMotor(e.target.value)}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                onChange={(e) => {
+                  markTouched('motor');
+                  setMotor(e.target.value);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('motor')}`}
               />
             </div>
             <div>
@@ -479,8 +894,11 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 type="text"
                 maxLength={80}
                 value={voltage}
-                onChange={(e) => setVoltage(e.target.value)}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                onChange={(e) => {
+                  markTouched('voltage');
+                  setVoltage(e.target.value);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('voltage')}`}
               />
             </div>
             <div>
@@ -491,8 +909,11 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 type="text"
                 maxLength={60}
                 value={amperage}
-                onChange={(e) => setAmperage(e.target.value)}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                onChange={(e) => {
+                  markTouched('amperage');
+                  setAmperage(e.target.value);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('amperage')}`}
               />
             </div>
             <div>
@@ -504,20 +925,31 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 min={1}
                 max={100000}
                 value={weightLbs}
-                onChange={(e) => setWeightLbs(e.target.value)}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono tabular-nums text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                onChange={(e) => {
+                  markTouched('weightLbs');
+                  setWeightLbs(e.target.value);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono tabular-nums text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('weightLbs')}`}
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
-                Working Capacity
+              <label className="flex items-center justify-between font-medium text-[#5A606B] dark:text-slate-300 mb-1">
+                <span>Working Capacity</span>
+                {aiHighlightedFields.has('capacity') && (
+                  <span className="font-mono text-[10px] text-sky-600 dark:text-sky-400">
+                    AI filled
+                  </span>
+                )}
               </label>
               <input
                 type="text"
                 maxLength={120}
                 value={capacity}
-                onChange={(e) => setCapacity(e.target.value)}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                onChange={(e) => {
+                  markTouched('capacity');
+                  setCapacity(e.target.value);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('capacity')}`}
               />
             </div>
             <div>
@@ -528,8 +960,11 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 type="text"
                 maxLength={100}
                 value={footprint}
-                onChange={(e) => setFootprint(e.target.value)}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                onChange={(e) => {
+                  markTouched('footprint');
+                  setFootprint(e.target.value);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('footprint')}`}
               />
             </div>
             <div>
@@ -541,8 +976,11 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 min={1}
                 max={10}
                 value={warrantyYears}
-                onChange={(e) => setWarrantyYears(e.target.value)}
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono tabular-nums text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                onChange={(e) => {
+                  markTouched('warrantyYears');
+                  setWarrantyYears(e.target.value);
+                }}
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-2.5 py-1.5 font-mono tabular-nums text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('warrantyYears')}`}
               />
             </div>
           </div>
@@ -557,33 +995,52 @@ export const AddEditEquipmentModal: React.FC<AddEditEquipmentModalProps> = ({
                 rows={2}
                 maxLength={1500}
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => {
+                  markTouched('description');
+                  setDescription(e.target.value);
+                }}
                 placeholder="Commercial workshop specification overview..."
-                className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('description')}`}
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
-                  Key Features (one per line, max 12)
+                <label className="flex items-center justify-between font-medium text-[#5A606B] dark:text-slate-300 mb-1">
+                  <span>Key Features (one per line, max 12)</span>
+                  {aiHighlightedFields.has('featuresText') && (
+                    <span className="font-mono text-[10px] text-sky-600 dark:text-sky-400">
+                      AI filled
+                    </span>
+                  )}
                 </label>
                 <textarea
-                  rows={3}
+                  rows={4}
                   value={featuresText}
-                  onChange={(e) => setFeaturesText(e.target.value)}
-                  className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                  onChange={(e) => {
+                    markTouched('featuresText');
+                    setFeaturesText(e.target.value);
+                  }}
+                  className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('featuresText')}`}
                 />
               </div>
               <div>
-                <label className="block font-medium text-[#5A606B] dark:text-slate-300 mb-1">
-                  Included in Crate (one per line, max 12)
+                <label className="flex items-center justify-between font-medium text-[#5A606B] dark:text-slate-300 mb-1">
+                  <span>Included in Crate (one per line, max 12)</span>
+                  {aiHighlightedFields.has('includedText') && (
+                    <span className="font-mono text-[10px] text-sky-600 dark:text-sky-400">
+                      AI filled
+                    </span>
+                  )}
                 </label>
                 <textarea
-                  rows={3}
+                  rows={4}
                   value={includedText}
-                  onChange={(e) => setIncludedText(e.target.value)}
-                  className="w-full rounded-sm border border-[#E2E4E8] dark:border-[#262A33] bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none"
+                  onChange={(e) => {
+                    markTouched('includedText');
+                    setIncludedText(e.target.value);
+                  }}
+                  className={`w-full rounded-sm border bg-white dark:bg-[#0D0F12] px-3 py-2 text-[#111315] dark:text-white focus:border-[#004B97] focus:outline-none ${aiFieldRing('includedText')}`}
                 />
               </div>
             </div>

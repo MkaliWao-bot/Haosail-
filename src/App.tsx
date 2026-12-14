@@ -29,8 +29,6 @@ import { LegalComplianceModal, LegalTab } from './components/LegalComplianceModa
 import { BuyerFaqSection } from './components/BuyerFaqSection';
 import { Footer } from './components/Footer';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
-import { WhatsAppIcon } from './components/WhatsAppIcon';
-import { buildGeneralWhatsAppUrl } from './utils/whatsapp';
 import { initTactileButtonPing } from './utils/tactileClick';
 import { syncRuntimeSeoAndSchema } from './utils/seoManager';
 import {
@@ -761,33 +759,23 @@ export default function App() {
       <WhatsAppWidget />
 
       {/* Mobile Compact Action Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden print:hidden bg-white/95 dark:bg-[#15181E]/95 backdrop-blur-md border-t border-[#E2E4E8] dark:border-[#262A33] py-1.5 px-2 flex items-center justify-around">
+      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden print:hidden bg-white/95 dark:bg-[#15181E]/95 backdrop-blur-md border-t border-[#E2E4E8] dark:border-[#262A33] py-1.5 px-3 flex items-center justify-around">
         <button
           type="button"
           onClick={() => {
             if (currentView !== 'catalog') handleReturnHome();
             document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
           }}
-          className="flex flex-col items-center gap-0.5 text-[10px] font-medium text-[#5A606B] dark:text-slate-400 hover:text-[#004B97] dark:hover:text-white py-1 px-1.5 cursor-pointer transition-colors"
+          className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-[#5A606B] dark:text-slate-400 hover:text-[#004B97] dark:hover:text-white py-1 px-2 cursor-pointer transition-colors"
         >
           <LayoutGrid className="h-4 w-4" />
           <span>Catalog</span>
         </button>
 
-        <a
-          href={buildGeneralWhatsAppUrl('general')}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 py-1 px-1.5 transition-colors"
-        >
-          <WhatsAppIcon className="h-4 w-4" />
-          <span>WhatsApp</span>
-        </a>
-
         <button
           type="button"
           onClick={() => setIsComparisonOpen(true)}
-          className="relative flex flex-col items-center gap-0.5 text-[10px] font-medium text-[#5A606B] dark:text-slate-400 hover:text-[#004B97] dark:hover:text-white py-1 px-1.5 cursor-pointer transition-colors"
+          className="relative flex flex-col items-center gap-0.5 text-[11px] font-medium text-[#5A606B] dark:text-slate-400 hover:text-[#004B97] dark:hover:text-white py-1 px-2 cursor-pointer transition-colors"
         >
           <GitCompare className="h-4 w-4" />
           <span>Compare ({compareList.length})</span>
@@ -796,7 +784,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => handleOpenProforma()}
-          className="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-[#004B97] dark:text-sky-400 py-1 px-1.5 cursor-pointer transition-colors"
+          className="flex flex-col items-center gap-0.5 text-[11px] font-semibold text-[#004B97] dark:text-sky-400 py-1 px-2 cursor-pointer transition-colors"
         >
           <FileText className="h-4 w-4" />
           <span>Quote</span>
@@ -805,7 +793,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setIsCartOpen(true)}
-          className="relative flex flex-col items-center gap-0.5 text-[10px] font-medium text-[#5A606B] dark:text-slate-400 hover:text-[#004B97] dark:hover:text-white py-1 px-1.5 cursor-pointer transition-colors"
+          className="relative flex flex-col items-center gap-0.5 text-[11px] font-medium text-[#5A606B] dark:text-slate-400 hover:text-[#004B97] dark:hover:text-white py-1 px-2 cursor-pointer transition-colors"
         >
           <ShoppingBag className="h-4 w-4" />
           <span>Cart ({totalCartCount})</span>

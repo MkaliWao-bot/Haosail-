@@ -223,7 +223,7 @@ async function optimizeImageToDataUrl(file: File): Promise<string> {
 
 export async function uploadLocalMachineImage(
   file: File
-): Promise<{ url: string; bytes: number; mimeType: string }> {
+): Promise<{ url: string; bytes: number; mimeType: string; fileName: string }> {
   const allowedMimes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
   const lowerName = file.name.toLowerCase();
   const hasAllowedExt = /\.(jpe?g|png|webp|gif)$/.test(lowerName);
@@ -271,6 +271,7 @@ export async function uploadLocalMachineImage(
     url: body.url,
     bytes: body.bytes || 0,
     mimeType: body.mimeType || 'image/jpeg',
+    fileName: file.name,
   };
 }
 
@@ -358,4 +359,131 @@ export function normalizeImageLink(rawInput: string): {
   }
 
   return { url: trimmed, convertedDriveLink: false };
+}
+
+export interface EquipmentAiAnalysis {
+  detectedModelName: string;
+  suggestedSku: string;
+  subtitle: string;
+  category: 'woodworking' | 'auto-maintenance' | 'welding-metalworking' | 'construction-concrete' | 'workshop-tools';
+  subCategory: string;
+  powerSource: '3-phase-400v' | 'corded-230v' | 'engine-manual' | 'cordless-18v';
+  freightTier: 'standard-ground' | 'freight-ltl' | 'heavy-freight';
+  motor: string;
+  voltage: string;
+  amperage: string;
+  capacity: string;
+  footprint: string;
+  weightLbs: number;
+  warrantyYears: number;
+  estimatedPriceKes: number;
+  description: string;
+  features: string[];
+  includedItems: string[];
+  confidenceNote: string;
+  visualReferenceSummary: string;
+  analyzedImage: boolean;
+  analyzedName: boolean;
+}
+
+export async function createFastAiPreviewDataUrl(file: File): Promise<string | undefined> {
+  if (typeof document === 'undefined' || !file.type.startsWith('image/')) return undefined;
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxDim = 512;
+        const longestSide = Math.max(img.width, img.height);
+        const scale = longestSide > maxDim ? maxDim / longestSide : 1;
+        const targetW = Math.max(1, Math.round(img.width * scale));
+        const targetH = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(undefined);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        const encoded = canvas.toDataURL('image/jpeg', 0.72);
+        resolve(encoded.startsWith('data:image/') ? encoded : undefined);
+      } catch {
+        resolve(undefined);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(undefined);
+    };
+    img.src = objectUrl;
+  });
+}
+
+export async function analyzeMachineSpecifications(
+  input: {
+    imageUrl?: string;
+    inlineImageDataUrl?: string;
+    fileName?: string;
+    machineTitle?: string;
+    categoryHint?: string;
+  },
+  signal?: AbortSignal
+): Promise<EquipmentAiAnalysis> {
+  const currentUser = auth.currentUser;
+  const tempToken = getTempStaffToken();
+  const bearerToken = currentUser ? await currentUser.getIdToken() : tempToken;
+  if (!bearerToken) {
+    throw new Error('Please sign in as an Admin or Staff member to run AI specification detection.');
+  }
+
+  const res = await fetch('/api/equipment/analyze', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${bearerToken}`,
+    },
+    body: JSON.stringify(input),
+    signal,
+  });
+
+  const body = (await res.json().catch(() => ({}))) as EquipmentAiAnalysis & { error?: string };
+  if (!res.ok) {
+    throw new Error(body.error || 'Unable to analyze equipment specifications right now.');
+  }
+  return body;
+}
+
+export async function saveMachineAiReference(input: {
+  sku: string;
+  machineName: string;
+  imageUrl: string;
+  category: string;
+  capacity: string;
+  motor: string;
+  voltage: string;
+  features: string[];
+  visualReferenceSummary?: string;
+  analyzedImage?: boolean;
+}): Promise<void> {
+  try {
+    const currentUser = auth.currentUser;
+    const tempToken = getTempStaffToken();
+    const bearerToken = currentUser ? await currentUser.getIdToken() : tempToken;
+    if (!bearerToken) return;
+
+    await fetch('/api/equipment/reference', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bearerToken}`,
+      },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    // Non-blocking background sync
+  }
 }
