@@ -2,7 +2,10 @@ import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
 
-const DATA_DIR = path.resolve(process.cwd(), 'server', '.data');
+const DATA_DIR =
+  process.env.VERCEL === '1'
+    ? '/tmp/haosail-data'
+    : path.resolve(process.cwd(), 'server', '.data');
 const PASSCODE_FILE = path.resolve(DATA_DIR, 'staff-passcode.json');
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const EPHEMERAL_SESSION_SECRET = crypto.randomBytes(32);

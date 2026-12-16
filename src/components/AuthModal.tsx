@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { PortalTab, UserAdminPortal } from './UserAdminPortal';
+import firebaseConfig from '../../firebase-applet-config.json';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -216,14 +217,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             {activeError && (
               <div className="flex items-start gap-2.5 rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-800 dark:text-rose-200">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <div className="flex-1">{activeError}</div>
+                <div className="flex-1 space-y-1.5">
+                  <div>{activeError}</div>
+                  {activeError.includes('Authorized Domains') && (
+                    <a
+                      href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block font-semibold underline text-rose-900 dark:text-rose-100 hover:opacity-80"
+                    >
+                      Open Firebase Authorized Domains Settings →
+                    </a>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => {
                     setLocalError(null);
                     clearAuthError();
                   }}
-                  className="text-[11px] font-mono underline cursor-pointer"
+                  className="text-[11px] font-mono underline cursor-pointer shrink-0"
                 >
                   Dismiss
                 </button>

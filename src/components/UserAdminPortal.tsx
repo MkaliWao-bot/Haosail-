@@ -98,8 +98,10 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
   const {
     user,
     isAdmin,
+    isTempStaff,
     isStaffOrAdmin,
     isBootstrappedAdmin,
+    tempStaffSession,
     accountProfile,
     privateInfo,
     userOrders,
@@ -173,14 +175,19 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
   const [profileSaved, setProfileSaved] = useState(false);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      if (tempStaffSession) {
+        setDisplayName(tempStaffSession.staffName || '');
+      }
+      return;
+    }
     setDisplayName(accountProfile?.displayName || user.displayName || '');
     setWorkshopName(accountProfile?.workshopName || '');
     setPhone(privateInfo?.phone || '');
     setKraPin(privateInfo?.kraPin || '');
     setAddress(privateInfo?.address || '');
     setPreferredCountyId(privateInfo?.preferredCountyId || 'nairobi');
-  }, [user, accountProfile, privateInfo]);
+  }, [user, tempStaffSession, accountProfile, privateInfo]);
 
   // Orders & Dispatch Console state
   const [orderViewMode, setOrderViewMode] = useState<'list' | 'board'>('list');
@@ -415,7 +422,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
     return Array.from(map.values()).sort((a, b) => b.totalSpendKes - a.totalSpendKes);
   }, [allOrders]);
 
-  if (!user) return null;
+  if (!user && !isTempStaff) return null;
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -977,7 +984,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
           <div className="space-y-6">
             {/* Identity Summary */}
             <div className="flex items-center gap-3 pb-4 border-b border-[#E2E4E8]/80 dark:border-white/10">
-              {user.photoURL ? (
+              {user?.photoURL ? (
                 <img
                   src={user.photoURL}
                   alt={accountProfile?.displayName || user.displayName || 'Account avatar'}
@@ -988,25 +995,31 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
                 <div className="h-9 w-9 rounded-full bg-[#004B97] text-white flex items-center justify-center font-mono text-xs font-bold shrink-0">
                   {(
                     accountProfile?.displayName ||
-                    user.displayName ||
-                    user.email ||
+                    user?.displayName ||
+                    user?.email ||
+                    tempStaffSession?.staffName ||
                     'H'
                   )[0].toUpperCase()}
                 </div>
               )}
               <div className="min-w-0">
                 <p className="text-xs font-bold text-[#111315] dark:text-white truncate">
-                  {accountProfile?.displayName || user.displayName || 'Workshop Client'}
+                  {accountProfile?.displayName ||
+                    user?.displayName ||
+                    tempStaffSession?.staffName ||
+                    'Workshop Client'}
                 </p>
                 <p className="text-xs text-[#5A606B] dark:text-slate-400 truncate">
-                  {user.email}
+                  {user?.email || tempStaffSession?.roleLabel || 'Temporary Staff Session'}
                 </p>
                 <p className="mt-0.5 text-xs font-semibold text-[#004B97] dark:text-sky-400">
                   {isBootstrappedAdmin
                     ? 'Root Administrator'
                     : isAdmin
                       ? 'Staff Dispatch Admin'
-                      : 'Verified Buyer'}
+                      : isTempStaff
+                        ? 'Temporary Staff Access'
+                        : 'Verified Buyer'}
                 </p>
               </div>
             </div>
@@ -1115,7 +1128,7 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
               Nairobi Industrial Yard
             </div>
             <div className="font-mono text-xs opacity-80">
-              UID: {user.uid.slice(0, 12)}…
+              UID: {(user?.uid || 'temp-staff-session').slice(0, 12)}…
             </div>
           </div>
         </aside>
@@ -1230,10 +1243,12 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-2 font-mono text-xs text-[#5A606B] dark:text-slate-400 shrink-0">
-                      <span>UID: {user.uid.slice(0, 10)}…</span>
+                      <span>UID: {(user?.uid || 'temp-staff').slice(0, 10)}…</span>
                       <button
                         type="button"
-                        onClick={() => void handleCopyText('profile-uid', user.uid)}
+                        onClick={() =>
+                          void handleCopyText('profile-uid', user?.uid || 'temp-staff-session')
+                        }
                         className="inline-flex items-center gap-1 font-semibold text-[#004B97] dark:text-sky-400 hover:underline cursor-pointer"
                       >
                         {copiedItemKey === 'profile-uid' ? (
@@ -2887,9 +2902,9 @@ export const UserAdminPortal: React.FC<UserAdminPortalProps> = ({
                       <p className="text-[#5A606B] dark:text-slate-400 leading-relaxed">
                         Signed in as{' '}
                         <span className="font-mono font-semibold text-[#111315] dark:text-white">
-                          {user.email}
+                          {user?.email || tempStaffSession?.staffName || 'Temporary Staff'}
                         </span>{' '}
-                        (UID: <span className="font-mono">{user.uid}</span>). You have full access to{' '}
+                        (UID: <span className="font-mono">{user?.uid || 'temp-staff-session'}</span>). You have full access to{' '}
                         <strong>Overview</strong>, <strong>Orders &amp; Dispatch</strong>,{' '}
                         <strong>Inventory &amp; Catalog</strong>, and{' '}
                         <strong>Customers &amp; B2B</strong>. Only the Root Administrator (

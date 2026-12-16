@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo } from 'react';
 import { PRODUCTS } from './data/machineryData';
 import { Product, FilterState, CartItem, Category, CheckoutPlanPreset } from './types/machinery';
 import { useCatalogOverrides } from './context/CatalogOverridesContext';
@@ -7,25 +7,13 @@ import { HeroBanner } from './components/HeroBanner';
 import { CatalogSection } from './components/CatalogSection';
 import { WorkshopBundlesSection } from './components/WorkshopBundlesSection';
 import { ShowroomProofSection } from './components/ShowroomProofSection';
-import { SearchCommandModal } from './components/SearchCommandModal';
-import { ProductDetailModal } from './components/ProductDetailModal';
-import { SpecComparisonModal } from './components/SpecComparisonModal';
-import { CartDrawer } from './components/CartDrawer';
-import { CheckoutModal } from './components/CheckoutModal';
-import { CheckoutPage } from './components/CheckoutPage';
 import {
-  ThankYouPage,
   ConfirmedOrderSnapshot,
   loadConfirmedOrderSnapshot,
   saveConfirmedOrderSnapshot,
-} from './components/ThankYouPage';
-import { ReturnPolicyPage } from './components/ReturnPolicyPage';
-import { GeminiAdvisorModal } from './components/GeminiAdvisorModal';
-import { ProformaInvoiceModal } from './components/ProformaInvoiceModal';
-import { QuoteDocumentType } from './utils/quotationPdf';
-import { SpecSheetModal } from './components/SpecSheetModal';
-import { AuthModal } from './components/AuthModal';
-import { LegalComplianceModal, LegalTab } from './components/LegalComplianceModal';
+} from './utils/orderSnapshot';
+import type { QuoteDocumentType } from './utils/quotationPdf';
+import type { LegalTab } from './components/LegalComplianceModal';
 import { BuyerFaqSection } from './components/BuyerFaqSection';
 import { Footer } from './components/Footer';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
@@ -39,6 +27,46 @@ import {
   X,
   ArrowRight,
 } from 'lucide-react';
+
+const SearchCommandModal = lazy(() =>
+  import('./components/SearchCommandModal').then((m) => ({ default: m.SearchCommandModal }))
+);
+const ProductDetailModal = lazy(() =>
+  import('./components/ProductDetailModal').then((m) => ({ default: m.ProductDetailModal }))
+);
+const SpecComparisonModal = lazy(() =>
+  import('./components/SpecComparisonModal').then((m) => ({ default: m.SpecComparisonModal }))
+);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
+);
+const CheckoutModal = lazy(() =>
+  import('./components/CheckoutModal').then((m) => ({ default: m.CheckoutModal }))
+);
+const CheckoutPage = lazy(() =>
+  import('./components/CheckoutPage').then((m) => ({ default: m.CheckoutPage }))
+);
+const ThankYouPage = lazy(() =>
+  import('./components/ThankYouPage').then((m) => ({ default: m.ThankYouPage }))
+);
+const ReturnPolicyPage = lazy(() =>
+  import('./components/ReturnPolicyPage').then((m) => ({ default: m.ReturnPolicyPage }))
+);
+const GeminiAdvisorModal = lazy(() =>
+  import('./components/GeminiAdvisorModal').then((m) => ({ default: m.GeminiAdvisorModal }))
+);
+const ProformaInvoiceModal = lazy(() =>
+  import('./components/ProformaInvoiceModal').then((m) => ({ default: m.ProformaInvoiceModal }))
+);
+const SpecSheetModal = lazy(() =>
+  import('./components/SpecSheetModal').then((m) => ({ default: m.SpecSheetModal }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const LegalComplianceModal = lazy(() =>
+  import('./components/LegalComplianceModal').then((m) => ({ default: m.LegalComplianceModal }))
+);
 
 function resolveViewFromPath(
   pathname: string
@@ -506,35 +534,41 @@ export default function App() {
       {/* Main Content: Catalog vs Checkout vs Thank You vs Return Policy */}
       <main className={`flex-1 pb-14 md:pb-0 ${isPrintDocumentOpen ? 'print:hidden' : ''}`}>
         {currentView === 'return-policy' ? (
-          <ReturnPolicyPage
-            onReturnToCatalog={handleReturnHome}
-            onOpenWarrantyModal={() => setLegalModalTab('warranty')}
-          />
+          <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-16 text-xs font-mono text-[#5A606B]">Loading policy…</div>}>
+            <ReturnPolicyPage
+              onReturnToCatalog={handleReturnHome}
+              onOpenWarrantyModal={() => setLegalModalTab('warranty')}
+            />
+          </Suspense>
         ) : currentView === 'thank-you' ? (
-          <ThankYouPage
-            order={confirmedOrder}
-            urlOrderRef={urlOrderRef}
-            onReturnToCatalog={handleReturnHome}
-            onOpenProforma={() => handleOpenProforma()}
-          />
+          <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-16 text-xs font-mono text-[#5A606B]">Loading order confirmation…</div>}>
+            <ThankYouPage
+              order={confirmedOrder}
+              urlOrderRef={urlOrderRef}
+              onReturnToCatalog={handleReturnHome}
+              onOpenProforma={() => handleOpenProforma()}
+            />
+          </Suspense>
         ) : currentView === 'checkout' ? (
-          <CheckoutPage
-            cartItems={syncedCartItems}
-            initialPreset={checkoutPreset}
-            initialVoucherCode={appliedVoucherCode}
-            onVoucherChange={(code) => setAppliedVoucherCode(code)}
-            onBackToCatalog={handleReturnHome}
-            onOpenAuth={() => setIsAuthOpen(true)}
-            onOpenLegal={(tab) => setLegalModalTab(tab)}
-            onUpdateQuantity={handleUpdateCartQuantity}
-            onRemoveItem={handleRemoveFromCart}
-            onAddToCart={handleAddToCart}
-            onClearCart={() => {
-              setCartItems([]);
-              setCheckoutPreset(null);
-            }}
-            onOrderPlaced={navigateToThankYou}
-          />
+          <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-16 text-xs font-mono text-[#5A606B]">Loading checkout…</div>}>
+            <CheckoutPage
+              cartItems={syncedCartItems}
+              initialPreset={checkoutPreset}
+              initialVoucherCode={appliedVoucherCode}
+              onVoucherChange={(code) => setAppliedVoucherCode(code)}
+              onBackToCatalog={handleReturnHome}
+              onOpenAuth={() => setIsAuthOpen(true)}
+              onOpenLegal={(tab) => setLegalModalTab(tab)}
+              onUpdateQuantity={handleUpdateCartQuantity}
+              onRemoveItem={handleRemoveFromCart}
+              onAddToCart={handleAddToCart}
+              onClearCart={() => {
+                setCartItems([]);
+                setCheckoutPreset(null);
+              }}
+              onOrderPlaced={navigateToThankYou}
+            />
+          </Suspense>
         ) : (
           <>
             {/* Editorial Cinema Hero Banner */}
@@ -594,7 +628,7 @@ export default function App() {
 
       {/* Desktop Floating Spec Comparison Dock */}
       {currentView === 'catalog' && compareList.length > 0 && (
-        <div className="hidden md:flex print:hidden fixed bottom-5 right-6 z-40 items-center gap-3 rounded-lg border border-[#E2E4E8] dark:border-[#262A33] bg-white/95 dark:bg-[#15181E]/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl">
+        <div className="hidden md:flex print:hidden fixed bottom-5 right-20 z-40 items-center gap-3 rounded-lg border border-[#E2E4E8] dark:border-[#262A33] bg-white/95 dark:bg-[#15181E]/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl">
           <div className="flex items-center gap-2 text-xs">
             <GitCompare className="h-3.5 w-3.5 text-[#004B97] dark:text-sky-400 shrink-0" />
             <span className="font-mono font-semibold text-[#111315] dark:text-white tabular-nums">
@@ -626,134 +660,147 @@ export default function App() {
         </div>
       )}
 
-      {/* Modern Fast Search Command Palette (Cmd+K) */}
-      <SearchCommandModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        products={liveProducts}
-        onSelectProduct={(p) => setSelectedProduct(p)}
-        onApplyCategoryFilter={handleCategoryNav}
-      />
+      {/* Lazy-Loaded Storefront Modals, Drawers & Portals */}
+      <Suspense fallback={null}>
+        {isSearchOpen && (
+          <SearchCommandModal
+            isOpen={isSearchOpen}
+            onClose={() => setIsSearchOpen(false)}
+            products={liveProducts}
+            onSelectProduct={(p) => setSelectedProduct(p)}
+            onApplyCategoryFilter={handleCategoryNav}
+          />
+        )}
 
-      {/* Product Detail Modal (PDP & Spec Sheet) */}
-      <div className={isPrintDocumentOpen ? 'print:hidden' : undefined}>
-        <ProductDetailModal
-          key={liveSelectedProduct?.id || 'empty-modal'}
-          product={liveSelectedProduct}
-          onClose={() => setSelectedProduct(null)}
-          onAddToCart={handleAddToCart}
-          onBuyNow={handleBuyNow}
-          onToggleCompare={handleToggleCompare}
-          isCompared={liveSelectedProduct ? compareList.some((p) => p.id === liveSelectedProduct.id) : false}
-          onOpenAdvisor={() => setIsAdvisorOpen(true)}
-          onRequestProforma={(product) => handleOpenProforma(product)}
-          onOpenSpecSheet={(product, voltage, countyId) =>
-            setSpecSheetState({ product, voltage, countyId })
-          }
-          capacityVariants={
-            liveSelectedProduct &&
-            (liveSelectedProduct.id === 'hs-pt-29k' ||
-              liveSelectedProduct.id === 'hs-pt-2t-30k')
-              ? liveProducts.filter(
-                  (p) => p.id === 'hs-pt-29k' || p.id === 'hs-pt-2t-30k'
-                )
-              : undefined
-          }
-          onSelectProduct={(variant) => setSelectedProduct(variant)}
-        />
-      </div>
+        {liveSelectedProduct && (
+          <div className={isPrintDocumentOpen ? 'print:hidden' : undefined}>
+            <ProductDetailModal
+              key={liveSelectedProduct?.id || 'empty-modal'}
+              product={liveSelectedProduct}
+              onClose={() => setSelectedProduct(null)}
+              onAddToCart={handleAddToCart}
+              onBuyNow={handleBuyNow}
+              onToggleCompare={handleToggleCompare}
+              isCompared={liveSelectedProduct ? compareList.some((p) => p.id === liveSelectedProduct.id) : false}
+              onOpenAdvisor={() => setIsAdvisorOpen(true)}
+              onRequestProforma={(product) => handleOpenProforma(product)}
+              onOpenSpecSheet={(product, voltage, countyId) =>
+                setSpecSheetState({ product, voltage, countyId })
+              }
+              capacityVariants={
+                liveSelectedProduct &&
+                (liveSelectedProduct.id === 'hs-pt-29k' ||
+                  liveSelectedProduct.id === 'hs-pt-2t-30k')
+                  ? liveProducts.filter(
+                      (p) => p.id === 'hs-pt-29k' || p.id === 'hs-pt-2t-30k'
+                    )
+                  : undefined
+              }
+              onSelectProduct={(variant) => setSelectedProduct(variant)}
+            />
+          </div>
+        )}
 
-      {/* Spec Comparison Drawer / Modal */}
-      <SpecComparisonModal
-        isOpen={isComparisonOpen}
-        onClose={() => setIsComparisonOpen(false)}
-        compareList={compareList}
-        onRemoveItem={handleRemoveFromCompare}
-        onClearAll={handleClearCompare}
-        onAddToCart={(p) => handleAddToCart(p, 1)}
-        onSelectProduct={(p) => setSelectedProduct(p)}
-      />
+        {isComparisonOpen && (
+          <SpecComparisonModal
+            isOpen={isComparisonOpen}
+            onClose={() => setIsComparisonOpen(false)}
+            compareList={compareList}
+            onRemoveItem={handleRemoveFromCompare}
+            onClearAll={handleClearCompare}
+            onAddToCart={(p) => handleAddToCart(p, 1)}
+            onSelectProduct={(p) => setSelectedProduct(p)}
+          />
+        )}
 
-      {/* Slide-over Shopping Cart Drawer */}
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        cartItems={syncedCartItems}
-        onUpdateQuantity={handleUpdateCartQuantity}
-        onRemoveItem={handleRemoveFromCart}
-        onAddToCart={(p, qty = 1) => handleAddToCart(p, qty)}
-        onClearCart={() => setCartItems([])}
-        onOpenProforma={() => {
-          setIsCartOpen(false);
-          handleOpenProforma();
-        }}
-        onProceedToCheckout={() => {
-          setIsCartOpen(false);
-          setCurrentView('checkout');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      />
+        {isCartOpen && (
+          <CartDrawer
+            isOpen={isCartOpen}
+            onClose={() => setIsCartOpen(false)}
+            cartItems={syncedCartItems}
+            onUpdateQuantity={handleUpdateCartQuantity}
+            onRemoveItem={handleRemoveFromCart}
+            onAddToCart={(p, qty = 1) => handleAddToCart(p, qty)}
+            onClearCart={() => setCartItems([])}
+            onOpenProforma={() => {
+              setIsCartOpen(false);
+              handleOpenProforma();
+            }}
+            onProceedToCheckout={() => {
+              setIsCartOpen(false);
+              setCurrentView('checkout');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
 
-      {/* Commercial Freight Checkout & Tracking Modal */}
-      <CheckoutModal
-        isOpen={isCheckoutOpen}
-        onClose={() => setIsCheckoutOpen(false)}
-        cartItems={syncedCartItems}
-        onOrderCompleted={handleOrderCompleted}
-        onOrderPlaced={navigateToThankYou}
-      />
+        {isCheckoutOpen && (
+          <CheckoutModal
+            isOpen={isCheckoutOpen}
+            onClose={() => setIsCheckoutOpen(false)}
+            cartItems={syncedCartItems}
+            onOrderCompleted={handleOrderCompleted}
+            onOrderPlaced={navigateToThankYou}
+          />
+        )}
 
-      {/* Multi-turn Gemini AI Technical Advisor Modal */}
-      <GeminiAdvisorModal
-        isOpen={isAdvisorOpen}
-        onClose={() => setIsAdvisorOpen(false)}
-      />
+        {isAdvisorOpen && (
+          <GeminiAdvisorModal
+            isOpen={isAdvisorOpen}
+            onClose={() => setIsAdvisorOpen(false)}
+          />
+        )}
 
-      {/* Official B2B KRA E-TIMS Proforma Invoice & Asset Finance Pack Generator */}
-      <ProformaInvoiceModal
-        isOpen={isProformaOpen}
-        onClose={() => {
-          setIsProformaOpen(false);
-          setProformaInitialItems(null);
-        }}
-        product={liveProformaProduct}
-        initialItems={proformaInitialItems}
-        initialDocType={proformaInitialDocType}
-        cartItems={syncedCartItems}
-        products={liveProducts}
-        onSyncCartFromQuote={(quotedItems) => {
-          setCartItems(quotedItems);
-        }}
-        onProceedToCheckout={() => {
-          setIsProformaOpen(false);
-          setProformaInitialItems(null);
-          setCurrentView('checkout');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      />
+        {isProformaOpen && (
+          <ProformaInvoiceModal
+            isOpen={isProformaOpen}
+            onClose={() => {
+              setIsProformaOpen(false);
+              setProformaInitialItems(null);
+            }}
+            product={liveProformaProduct}
+            initialItems={proformaInitialItems}
+            initialDocType={proformaInitialDocType}
+            cartItems={syncedCartItems}
+            products={liveProducts}
+            onSyncCartFromQuote={(quotedItems) => {
+              setCartItems(quotedItems);
+            }}
+            onProceedToCheckout={() => {
+              setIsProformaOpen(false);
+              setProformaInitialItems(null);
+              setCurrentView('checkout');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
 
-      {/* Printable A4 Technical Specification Sheet Modal */}
-      <SpecSheetModal
-        isOpen={Boolean(specSheetState)}
-        onClose={() => setSpecSheetState(null)}
-        product={specSheetState?.product || null}
-        selectedVoltage={specSheetState?.voltage}
-        selectedCountyId={specSheetState?.countyId}
-        onRequestProforma={(product) => handleOpenProforma(product)}
-      />
+        {Boolean(specSheetState) && (
+          <SpecSheetModal
+            isOpen={Boolean(specSheetState)}
+            onClose={() => setSpecSheetState(null)}
+            product={specSheetState?.product || null}
+            selectedVoltage={specSheetState?.voltage}
+            selectedCountyId={specSheetState?.countyId}
+            onRequestProforma={(product) => handleOpenProforma(product)}
+          />
+        )}
 
-      {/* User Login & Workshop Account Modal */}
-      <AuthModal
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-      />
+        {isAuthOpen && (
+          <AuthModal
+            isOpen={isAuthOpen}
+            onClose={() => setIsAuthOpen(false)}
+          />
+        )}
 
-      {/* Commercial Legal, Warranty & Data Protection Modal */}
-      <LegalComplianceModal
-        isOpen={Boolean(legalModalTab)}
-        initialTab={legalModalTab || 'terms'}
-        onClose={() => setLegalModalTab(null)}
-      />
+        {Boolean(legalModalTab) && (
+          <LegalComplianceModal
+            isOpen={Boolean(legalModalTab)}
+            initialTab={legalModalTab || 'terms'}
+            onClose={() => setLegalModalTab(null)}
+          />
+        )}
+      </Suspense>
 
       {/* Desktop Floating WhatsApp Sales Desk Concierge */}
       <WhatsAppWidget />

@@ -93,5 +93,13 @@ async function testConnection() {
 }
 
 if (typeof window !== 'undefined') {
-  void testConnection();
+  const runProbe = () => void testConnection();
+  const win = window as unknown as {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(runProbe, { timeout: 2500 });
+  } else {
+    window.setTimeout(runProbe, 1800);
+  }
 }

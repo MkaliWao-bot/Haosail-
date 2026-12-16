@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import fs from 'fs/promises';
@@ -38,6 +39,7 @@ import {
 } from './server/seoAioService';
 import {
   ensureUploadDirectories,
+  getCatalogMediaById,
   importImageFromGoogleDrive,
   saveBase64MachineImage,
   UploadApiError,
@@ -69,9 +71,23 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = 3000;
 
+app.use(compression({ threshold: 1024 }));
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
+
 void ensureUploadDirectories();
 
-// Serve uploaded machinery photos statically with cache headers before catch-all
+// Serve static showcase media & uploaded machinery photos with efficient cache headers
+app.use(
+  '/assets/aistudio',
+  express.static(path.join(__dirname, 'public/assets/aistudio'), {
+    maxAge: '30d',
+    fallthrough: true,
+  })
+);
+
 app.use(
   '/uploads',
   express.static(UPLOAD_ROOT_DIR, {
@@ -80,8 +96,26 @@ app.use(
   })
 );
 
+app.get('/api/media/:mediaId', async (req, res) => {
+  try {
+    const media = await getCatalogMediaById(req.params.mediaId);
+    if (!media) {
+      return res.status(404).json({ error: 'Media asset not found.' });
+    }
+    return res
+      .status(200)
+      .set('Content-Type', media.mimeType)
+      .set('Cache-Control', 'public, max-age=31536000, immutable')
+      .set('X-Content-Type-Options', 'nosniff')
+      .send(media.buffer);
+  } catch (err) {
+    console.error('Media read error:', err);
+    return res.status(500).json({ error: 'Unable to load media asset.' });
+  }
+});
+
 // Larger JSON limit specifically for image upload routes only
-const uploadJsonParser = express.json({ limit: '8mb' });
+const uploadJsonParser = express.json({ limit: '10mb' });
 
 app.post('/api/uploads/image', uploadJsonParser, async (req, res) => {
   const clientIp = req.ip || 'express-client';
@@ -91,7 +125,10 @@ app.post('/api/uploads/image', uploadJsonParser, async (req, res) => {
 
   try {
     await verifyAdminCaller(req.headers.authorization);
-    const saved = await saveBase64MachineImage(req.body?.dataUrlOrBase64);
+    const saved = await saveBase64MachineImage(
+      req.body?.dataUrlOrBase64,
+      req.headers.authorization
+    );
     return res.status(201).json(saved);
   } catch (err: unknown) {
     if (err instanceof UploadApiError) {
@@ -112,7 +149,8 @@ app.post('/api/uploads/from-drive', uploadJsonParser, async (req, res) => {
     await verifyAdminCaller(req.headers.authorization);
     const saved = await importImageFromGoogleDrive(
       req.body?.fileId,
-      req.body?.driveAccessToken
+      req.body?.driveAccessToken,
+      req.headers.authorization
     );
     return res.status(201).json(saved);
   } catch (err: unknown) {
@@ -520,18 +558,57 @@ app.post('/api/notify', async (req, res) => {
   return res.json(result);
 });
 
+app.use(
+  '/api',
+  (
+    err: unknown,
+    _req: express.Request,
+    res: express.Response,
+    next: express.NextFunction
+  ) => {
+    if (!err) return next();
+    const errObj = err as { type?: string; status?: number };
+    if (errObj.type === 'entity.too.large' || errObj.status === 413) {
+      return res
+        .status(413)
+        .json({ error: 'Uploaded image payload is too large. Please choose a smaller image.' });
+    }
+    if (err instanceof SyntaxError && errObj.status === 400) {
+      return res.status(400).json({ error: 'Malformed JSON request body.' });
+    }
+    return next(err);
+  }
+);
+
 // Mount Vite middleware in dev or static files in production with dynamic SEO head injection
 async function startServer() {
   if (process.env.NODE_ENV === 'production') {
     const distDir = path.join(__dirname, 'dist');
-    app.use(express.static(distDir, { index: false }));
+    app.use(
+      '/assets',
+      express.static(path.join(distDir, 'assets'), {
+        maxAge: '365d',
+        immutable: true,
+        fallthrough: true,
+      })
+    );
+    app.use(
+      express.static(distDir, {
+        index: false,
+        maxAge: '7d',
+      })
+    );
     app.get('*', async (req, res) => {
       try {
         const rawHtml = await fs.readFile(path.join(distDir, 'index.html'), 'utf-8');
         const baseUrl = resolveRequestBaseUrl(req);
         const machineParam = typeof req.query.machine === 'string' ? req.query.machine : undefined;
         const enrichedHtml = await injectSeoHeadIntoHtml(rawHtml, baseUrl, machineParam);
-        res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(enrichedHtml);
+        res
+          .status(200)
+          .set('Content-Type', 'text/html; charset=utf-8')
+          .set('Cache-Control', 'no-cache')
+          .send(enrichedHtml);
       } catch {
         res.sendFile(path.join(distDir, 'index.html'));
       }

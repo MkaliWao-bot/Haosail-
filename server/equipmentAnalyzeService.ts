@@ -3,9 +3,12 @@ import fs from 'fs/promises';
 import path from 'path';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { isGeminiConfigured } from './advisorService';
-import { MACHINERY_UPLOAD_DIR } from './uploadService';
+import { getCatalogMediaById, MACHINERY_UPLOAD_DIR } from './uploadService';
 
-const DATA_DIR = path.resolve(process.cwd(), 'server', '.data');
+const DATA_DIR =
+  process.env.VERCEL === '1'
+    ? '/tmp/haosail-data'
+    : path.resolve(process.cwd(), 'server', '.data');
 const AI_REFS_FILE = path.resolve(DATA_DIR, 'equipment-ai-refs.json');
 
 const ANALYSIS_CACHE_TTL_MS = 10 * 60 * 1000;
@@ -215,6 +218,22 @@ export async function loadEquipmentImagePart(
 ): Promise<{ inlineData: { mimeType: string; data: string } } | null> {
   const cleanUrl = imageUrl.split('?')[0].trim();
   if (!cleanUrl) return null;
+
+  if (cleanUrl.startsWith('/api/media/')) {
+    const mediaId = cleanUrl.slice('/api/media/'.length).split('/')[0]?.trim() || '';
+    if (mediaId) {
+      const media = await getCatalogMediaById(mediaId);
+      if (media && media.buffer.length > 0 && media.buffer.length <= 6 * 1024 * 1024) {
+        return {
+          inlineData: {
+            mimeType: detectMimeFromBuffer(media.buffer) || media.mimeType,
+            data: media.buffer.toString('base64'),
+          },
+        };
+      }
+    }
+    return null;
+  }
 
   const candidatePaths: string[] = [];
 

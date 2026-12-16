@@ -128,8 +128,174 @@ function detectImageFormatFromMagicBytes(
   return null;
 }
 
+const MAX_MEDIA_DOC_BYTES = 690 * 1024; // Fits cleanly under Firestore 1 MiB document cap when base64-encoded
+
+export async function getCatalogMediaById(
+  mediaId: string
+): Promise<{ buffer: Buffer; mimeType: string } | null> {
+  const cleanId = mediaId.trim();
+  if (!/^[a-zA-Z0-9_-]{4,64}$/.test(cleanId)) {
+    return null;
+  }
+
+  const dbId =
+    (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
+  const docUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    firebaseConfig.projectId
+  )}/databases/${encodeURIComponent(dbId)}/documents/catalogMedia/${encodeURIComponent(
+    cleanId
+  )}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+
+  try {
+    const res = await fetch(docUrl);
+    if (!res.ok) return null;
+    const docData = (await res.json()) as {
+      fields?: {
+        mimeType?: { stringValue?: string };
+        dataBase64?: { stringValue?: string };
+      };
+    };
+    const mimeType = docData.fields?.mimeType?.stringValue;
+    const dataBase64 = docData.fields?.dataBase64?.stringValue;
+    if (!mimeType || !dataBase64) return null;
+    const buffer = Buffer.from(dataBase64, 'base64');
+    if (buffer.length === 0) return null;
+    return { buffer, mimeType };
+  } catch {
+    return null;
+  }
+}
+
+async function saveMediaToFirestore(
+  buffer: Buffer,
+  mimeType: string,
+  bearerHeader?: string | string[]
+): Promise<{ url: string; mimeType: string; bytes: number }> {
+  if (buffer.length > MAX_MEDIA_DOC_BYTES) {
+    throw new UploadApiError(
+      413,
+      `Image is ${(buffer.length / 1024).toFixed(
+        0
+      )} KB, above the 690 KB cloud media limit. Please pick a smaller image or allow auto-optimization.`
+    );
+  }
+
+  const raw = Array.isArray(bearerHeader) ? bearerHeader[0] : bearerHeader;
+  const idToken = raw && raw.startsWith('Bearer ') ? raw.slice('Bearer '.length).trim() : '';
+  if (!idToken || idToken.startsWith('hsstaff.')) {
+    throw new UploadApiError(
+      401,
+      'Sign in with a verified Administrator Google/Email account to upload images to cloud storage.'
+    );
+  }
+
+  const verified = await verifyFirebaseIdToken(raw);
+  if (!verified) {
+    throw new UploadApiError(401, 'Invalid or expired authentication session. Please sign in again.');
+  }
+
+  const dataBase64 = buffer.toString('base64');
+  if (dataBase64.length > 940_000) {
+    throw new UploadApiError(413, 'Image exceeds cloud media size limit. Please choose a smaller photo.');
+  }
+
+  const mediaId = `med_${Date.now().toString(36)}_${crypto.randomBytes(5).toString('hex')}`;
+  const dbId =
+    (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
+  const commitUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    firebaseConfig.projectId
+  )}/databases/${encodeURIComponent(dbId)}/documents:commit`;
+
+  const docPath = `projects/${firebaseConfig.projectId}/databases/${dbId}/documents/catalogMedia/${mediaId}`;
+
+  const commitRes = await fetch(commitUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${idToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      writes: [
+        {
+          currentDocument: { exists: false },
+          update: {
+            name: docPath,
+            fields: {
+              mediaId: { stringValue: mediaId },
+              mimeType: { stringValue: mimeType },
+              dataBase64: { stringValue: dataBase64 },
+              bytes: { integerValue: String(buffer.length) },
+              createdBy: { stringValue: verified.uid },
+            },
+          },
+          updateTransforms: [
+            {
+              fieldPath: 'createdAt',
+              setToServerValue: 'REQUEST_TIME',
+            },
+          ],
+        },
+      ],
+    }),
+  });
+
+  if (!commitRes.ok) {
+    const errText = await commitRes.text().catch(() => '');
+    console.error('Firestore catalogMedia commit error:', commitRes.status, errText);
+    if (commitRes.status === 401 || commitRes.status === 403) {
+      throw new UploadApiError(
+        403,
+        'Administrator permissions are required to publish uploaded machinery photos.'
+      );
+    }
+    throw new UploadApiError(500, 'Unable to store uploaded image in cloud media storage.');
+  }
+
+  return {
+    url: `/api/media/${mediaId}`,
+    mimeType,
+    bytes: buffer.length,
+  };
+}
+
+async function saveMediaToVercelBlob(
+  buffer: Buffer,
+  ext: string,
+  mimeType: string
+): Promise<{ url: string; mimeType: string; bytes: number } | null> {
+  const blobToken = (process.env.BLOB_READ_WRITE_TOKEN || '').trim();
+  if (!blobToken) return null;
+
+  const pathname = `machinery/mach_${Date.now()}_${crypto.randomBytes(6).toString('hex')}.${ext}`;
+  const res = await fetch(`https://blob.vercel-storage.com/${pathname}`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${blobToken}`,
+      'x-api-version': '7',
+      'x-content-type': mimeType,
+      'x-add-random-suffix': '0',
+    },
+    body: new Uint8Array(buffer),
+  });
+
+  if (!res.ok) {
+    const errTxt = await res.text().catch(() => '');
+    console.warn('Vercel Blob upload failed, falling back:', res.status, errTxt);
+    return null;
+  }
+
+  const data = (await res.json()) as { url?: string };
+  if (!data.url) return null;
+  return {
+    url: data.url,
+    mimeType,
+    bytes: buffer.length,
+  };
+}
+
 export async function saveValidatedImageBuffer(
-  buffer: Buffer
+  buffer: Buffer,
+  bearerHeader?: string | string[]
 ): Promise<{ url: string; mimeType: string; bytes: number }> {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
     throw new UploadApiError(400, 'Uploaded image payload is empty.');
@@ -149,24 +315,44 @@ export async function saveValidatedImageBuffer(
     );
   }
 
-  await ensureUploadDirectories();
-  const filename = `mach_${Date.now()}_${crypto.randomBytes(6).toString('hex')}.${detected.ext}`;
-  const targetPath = path.resolve(MACHINERY_UPLOAD_DIR, filename);
-
-  if (!targetPath.startsWith(MACHINERY_UPLOAD_DIR + path.sep)) {
-    throw new UploadApiError(400, 'Invalid destination path.');
+  // 1. Prefer Vercel Blob when configured
+  const blobResult = await saveMediaToVercelBlob(buffer, detected.ext, detected.mimeType);
+  if (blobResult) {
+    return blobResult;
   }
 
-  await fs.writeFile(targetPath, buffer);
-  return {
-    url: `/uploads/machinery/${filename}`,
-    mimeType: detected.mimeType,
-    bytes: buffer.length,
-  };
+  // 2. Use local writable filesystem when running on stateful Node/Express (non-Vercel)
+  if (process.env.VERCEL !== '1') {
+    try {
+      await ensureUploadDirectories();
+      const filename = `mach_${Date.now()}_${crypto.randomBytes(6).toString('hex')}.${detected.ext}`;
+      const targetPath = path.resolve(MACHINERY_UPLOAD_DIR, filename);
+
+      if (!targetPath.startsWith(MACHINERY_UPLOAD_DIR + path.sep)) {
+        throw new UploadApiError(400, 'Invalid destination path.');
+      }
+
+      await fs.writeFile(targetPath, buffer);
+      return {
+        url: `/uploads/machinery/${filename}`,
+        mimeType: detected.mimeType,
+        bytes: buffer.length,
+      };
+    } catch (fsErr: unknown) {
+      const code = (fsErr as { code?: string })?.code;
+      if (code !== 'EROFS' && code !== 'EACCES' && code !== 'EPERM') {
+        throw fsErr;
+      }
+    }
+  }
+
+  // 3. Fallback for read-only serverless environments (e.g. Vercel without Blob): Firestore catalogMedia
+  return saveMediaToFirestore(buffer, detected.mimeType, bearerHeader);
 }
 
 export async function saveBase64MachineImage(
-  rawPayload: unknown
+  rawPayload: unknown,
+  bearerHeader?: string | string[]
 ): Promise<{ url: string; mimeType: string; bytes: number }> {
   if (typeof rawPayload !== 'string' || !rawPayload.trim()) {
     throw new UploadApiError(400, 'Image data payload is required.');
@@ -192,12 +378,13 @@ export async function saveBase64MachineImage(
   }
 
   const buffer = Buffer.from(cleanBase64, 'base64');
-  return saveValidatedImageBuffer(buffer);
+  return saveValidatedImageBuffer(buffer, bearerHeader);
 }
 
 export async function importImageFromGoogleDrive(
   fileId: unknown,
-  driveAccessToken: unknown
+  driveAccessToken: unknown,
+  bearerHeader?: string | string[]
 ): Promise<{ url: string; mimeType: string; bytes: number; fileName: string }> {
   if (typeof fileId !== 'string' || !/^[a-zA-Z0-9_-]{6,128}$/.test(fileId.trim())) {
     throw new UploadApiError(400, 'Invalid Google Drive file identifier.');
@@ -216,7 +403,7 @@ export async function importImageFromGoogleDrive(
 
   const metaUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(
     cleanId
-  )}?fields=id,name,mimeType,size&supportsAllDrives=true`;
+  )}?fields=id,name,mimeType,size,thumbnailLink&supportsAllDrives=true`;
 
   const metaRes = await fetch(metaUrl, {
     headers: { Authorization: `Bearer ${cleanToken}` },
@@ -237,6 +424,7 @@ export async function importImageFromGoogleDrive(
     name?: string;
     mimeType?: string;
     size?: string;
+    thumbnailLink?: string;
   };
 
   if (!meta.mimeType || !meta.mimeType.startsWith('image/') || meta.mimeType === 'image/svg+xml') {
@@ -265,20 +453,38 @@ export async function importImageFromGoogleDrive(
     throw new UploadApiError(400, 'Failed to download image binary from Google Drive.');
   }
 
-  const arrayBuffer = await mediaRes.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+  let buffer = Buffer.from(await mediaRes.arrayBuffer());
 
-  if (buffer.length > MAX_UPLOAD_BYTES) {
+  const isReadOnlyVercel = process.env.VERCEL === '1' && !process.env.BLOB_READ_WRITE_TOKEN;
+  const effectiveMax = isReadOnlyVercel ? MAX_MEDIA_DOC_BYTES : MAX_UPLOAD_BYTES;
+
+  // If the original Drive asset exceeds cloud media cap on Vercel, try Google Drive's server-resized w1200 preview
+  if (buffer.length > effectiveMax && meta.thumbnailLink) {
+    const sizedThumbUrl = meta.thumbnailLink.replace(/=s\d+([^&]*)$/i, '=s1200$1');
+    const thumbRes = await fetch(sizedThumbUrl, {
+      headers: { Authorization: `Bearer ${cleanToken}` },
+    }).catch(() => null);
+    if (thumbRes?.ok) {
+      const thumbBuf = Buffer.from(await thumbRes.arrayBuffer());
+      if (thumbBuf.length > 0 && thumbBuf.length <= effectiveMax) {
+        buffer = thumbBuf;
+      }
+    }
+  }
+
+  if (buffer.length > effectiveMax) {
     throw new UploadApiError(
       413,
-      `Google Drive image "${meta.name || cleanId}" exceeds 5 MB (${(
+      `Google Drive image "${meta.name || cleanId}" is ${(
         buffer.length /
         (1024 * 1024)
-      ).toFixed(1)} MB). Please pick an image under 5 MB or upload from your computer (auto-compressed).`
+      ).toFixed(1)} MB (limit ${(effectiveMax / 1024).toFixed(
+        0
+      )} KB). Please download and upload it from your computer so it auto-optimizes.`
     );
   }
 
-  const saved = await saveValidatedImageBuffer(buffer);
+  const saved = await saveValidatedImageBuffer(buffer, bearerHeader);
   return {
     ...saved,
     fileName: (meta.name || cleanId).slice(0, 120),

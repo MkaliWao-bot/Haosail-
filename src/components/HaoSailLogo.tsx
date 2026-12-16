@@ -19,6 +19,9 @@ export const HaoSailLogo: React.FC<HaoSailLogoProps> = ({
       <img
         src="/assets/aistudio/image_35e6add1.png"
         alt="HaoSaiL Industrial Machinery"
+        width={250}
+        height={113}
+        decoding="sync"
         referrerPolicy="no-referrer"
         className="h-full w-auto object-contain block"
       />

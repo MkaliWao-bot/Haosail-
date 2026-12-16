@@ -182,53 +182,138 @@ function readFileAsDataUrl(file: File): Promise<string> {
 
 async function optimizeImageToDataUrl(file: File): Promise<string> {
   const rawDataUrl = await readFileAsDataUrl(file);
-  if (file.type === 'image/gif' && file.size <= 4 * 1024 * 1024) {
+  const normalizedType = file.type.toLowerCase();
+  if (normalizedType === 'image/gif' && rawDataUrl.length <= 850_000) {
     return rawDataUrl;
   }
 
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
-      const maxDim = 1400;
-      const longestSide = Math.max(img.width, img.height);
-      const scale = longestSide > maxDim ? maxDim / longestSide : 1;
-      const targetW = Math.max(1, Math.round(img.width * scale));
-      const targetH = Math.max(1, Math.round(img.height * scale));
+      const isStandardSmall =
+        (normalizedType === 'image/jpeg' || normalizedType === 'image/webp') &&
+        Math.max(img.width, img.height) <= 1400 &&
+        rawDataUrl.length <= 850_000;
 
-      // Keep crisp small uploads untouched when already <= 1400px and <= 450KB
-      if (scale === 1 && file.size <= 450 * 1024) {
+      if (isStandardSmall) {
         resolve(rawDataUrl);
         return;
       }
 
       const canvas = document.createElement('canvas');
-      canvas.width = targetW;
-      canvas.height = targetH;
       const ctx = canvas.getContext('2d');
       if (!ctx) {
         resolve(rawDataUrl);
         return;
       }
 
-      ctx.drawImage(img, 0, 0, targetW, targetH);
-      const targetMime =
-        file.type === 'image/png' ? 'image/webp' : file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
-      const encoded = canvas.toDataURL(targetMime, 0.88);
-      resolve(encoded.startsWith('data:image/') ? encoded : rawDataUrl);
+      const encodeAttempt = (maxDim: number, mime: 'image/webp' | 'image/jpeg', quality: number): string => {
+        const longestSide = Math.max(img.width, img.height);
+        const scale = longestSide > maxDim ? maxDim / longestSide : 1;
+        const targetW = Math.max(1, Math.round(img.width * scale));
+        const targetH = Math.max(1, Math.round(img.height * scale));
+        canvas.width = targetW;
+        canvas.height = targetH;
+        ctx.clearRect(0, 0, targetW, targetH);
+        if (mime === 'image/jpeg') {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, targetW, targetH);
+        }
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        const out = canvas.toDataURL(mime, quality);
+        // Safari/older browsers silently return image/png when image/webp is unsupported
+        if (mime === 'image/webp' && !out.startsWith('data:image/webp')) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, targetW, targetH);
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+          return canvas.toDataURL('image/jpeg', quality);
+        }
+        return out;
+      };
+
+      const preferWebp = normalizedType === 'image/png' || normalizedType === 'image/webp';
+      const firstMime: 'image/webp' | 'image/jpeg' = preferWebp ? 'image/webp' : 'image/jpeg';
+      const ladder: Array<{ maxDim: number; mime: 'image/webp' | 'image/jpeg'; quality: number }> = [
+        { maxDim: 1400, mime: firstMime, quality: 0.86 },
+        { maxDim: 1200, mime: firstMime, quality: 0.78 },
+        { maxDim: 1000, mime: 'image/jpeg', quality: 0.76 },
+        { maxDim: 840, mime: 'image/jpeg', quality: 0.7 },
+      ];
+
+      let best = rawDataUrl;
+      for (const step of ladder) {
+        const candidate = encodeAttempt(step.maxDim, step.mime, step.quality);
+        if (candidate.startsWith('data:image/')) {
+          best = candidate;
+          if (candidate.length <= 850_000) {
+            resolve(candidate);
+            return;
+          }
+        }
+      }
+
+      resolve(best);
     };
     img.onerror = () => resolve(rawDataUrl);
     img.src = rawDataUrl;
   });
 }
 
+async function getActiveBearerToken(forceRefresh = false): Promise<string | null> {
+  const currentUser = auth.currentUser;
+  if (currentUser) {
+    return currentUser.getIdToken(forceRefresh);
+  }
+  return getTempStaffToken();
+}
+
+async function parseApiResponse<T extends { error?: string }>(
+  res: Response,
+  fallbackMessage: string
+): Promise<{ data: Partial<T>; errorMessage: string }> {
+  const rawText = await res.text().catch(() => '');
+  let parsed: Partial<T> = {};
+  if (rawText) {
+    try {
+      const jsonVal = JSON.parse(rawText);
+      if (jsonVal && typeof jsonVal === 'object') {
+        parsed = jsonVal as Partial<T>;
+      }
+    } catch {
+      // Non-JSON response (e.g. 404/413/502 HTML/text)
+    }
+  }
+
+  let errorMessage = parsed.error || fallbackMessage;
+  if (!parsed.error) {
+    if (res.status === 404) {
+      errorMessage = `Upload service endpoint was not found (HTTP 404). Ensure the latest server API routes are deployed.`;
+    } else if (res.status === 413) {
+      errorMessage = `Uploaded image is too large (HTTP 413). Please select a smaller photo.`;
+    } else if (!res.ok) {
+      errorMessage = `${fallbackMessage} (HTTP ${res.status})`;
+    }
+  }
+
+  return { data: parsed, errorMessage };
+}
+
 export async function uploadLocalMachineImage(
   file: File
 ): Promise<{ url: string; bytes: number; mimeType: string; fileName: string }> {
-  const allowedMimes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+  const allowedMimes = new Set([
+    'image/jpeg',
+    'image/jpg',
+    'image/pjpeg',
+    'image/png',
+    'image/x-png',
+    'image/webp',
+    'image/gif',
+  ]);
   const lowerName = file.name.toLowerCase();
   const hasAllowedExt = /\.(jpe?g|png|webp|gif)$/.test(lowerName);
 
-  if (file.type && !allowedMimes.has(file.type)) {
+  if (file.type && !allowedMimes.has(file.type.toLowerCase()) && !hasAllowedExt) {
     throw new Error('Only JPG, PNG, WebP, or GIF image files are supported.');
   }
   if (!file.type && !hasAllowedExt) {
@@ -238,16 +323,14 @@ export async function uploadLocalMachineImage(
     throw new Error('Selected file exceeds 20 MB. Please choose a smaller image.');
   }
 
-  const currentUser = auth.currentUser;
-  const tempToken = getTempStaffToken();
-  const bearerToken = currentUser ? await currentUser.getIdToken() : tempToken;
+  let bearerToken = await getActiveBearerToken(false);
   if (!bearerToken) {
     throw new Error('Please sign in as an Admin or Staff member before uploading.');
   }
 
   const dataUrlOrBase64 = await optimizeImageToDataUrl(file);
 
-  const res = await fetch('/api/uploads/image', {
+  let res = await fetch('/api/uploads/image', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -256,15 +339,29 @@ export async function uploadLocalMachineImage(
     body: JSON.stringify({ dataUrlOrBase64 }),
   });
 
-  const body = (await res.json().catch(() => ({}))) as {
+  if (res.status === 401 && auth.currentUser) {
+    bearerToken = await getActiveBearerToken(true);
+    if (bearerToken) {
+      res = await fetch('/api/uploads/image', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${bearerToken}`,
+        },
+        body: JSON.stringify({ dataUrlOrBase64 }),
+      });
+    }
+  }
+
+  const { data: body, errorMessage } = await parseApiResponse<{
     url?: string;
     bytes?: number;
     mimeType?: string;
     error?: string;
-  };
+  }>(res, 'Failed to upload image to HaoSail server.');
 
   if (!res.ok || !body.url) {
-    throw new Error(body.error || 'Failed to upload image to HaoSail server.');
+    throw new Error(errorMessage);
   }
 
   return {
@@ -281,47 +378,59 @@ export async function importDriveImageToServer(
   if (!cachedDriveAccessToken) {
     throw new Error('DRIVE_AUTH_REQUIRED');
   }
-  const currentUser = auth.currentUser;
-  const tempToken = getTempStaffToken();
-  const bearerToken = currentUser ? await currentUser.getIdToken() : tempToken;
+  let bearerToken = await getActiveBearerToken(false);
   if (!bearerToken) {
     throw new Error('Please sign in as an Admin or Staff member before importing.');
   }
 
-  const res = await fetch('/api/uploads/from-drive', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${bearerToken}`,
-    },
-    body: JSON.stringify({
-      fileId,
-      driveAccessToken: cachedDriveAccessToken,
-    }),
-  });
+  const sendRequest = (token: string) =>
+    fetch('/api/uploads/from-drive', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        fileId,
+        driveAccessToken: cachedDriveAccessToken,
+      }),
+    });
 
-  const body = (await res.json().catch(() => ({}))) as {
+  let res = await sendRequest(bearerToken);
+  let parsed = await parseApiResponse<{
     url?: string;
     bytes?: number;
     mimeType?: string;
     fileName?: string;
     error?: string;
-  };
+  }>(res, 'Failed to import Google Drive image.');
 
-  if (res.status === 401 && body.error?.toLowerCase().includes('google drive')) {
+  if (
+    res.status === 401 &&
+    !parsed.errorMessage.toLowerCase().includes('google drive') &&
+    auth.currentUser
+  ) {
+    const refreshed = await getActiveBearerToken(true);
+    if (refreshed) {
+      res = await sendRequest(refreshed);
+      parsed = await parseApiResponse(res, 'Failed to import Google Drive image.');
+    }
+  }
+
+  if (res.status === 401 && parsed.errorMessage.toLowerCase().includes('google drive')) {
     cachedDriveAccessToken = null;
     throw new Error('DRIVE_AUTH_REQUIRED');
   }
 
-  if (!res.ok || !body.url) {
-    throw new Error(body.error || 'Failed to import Google Drive image.');
+  if (!res.ok || !parsed.data.url) {
+    throw new Error(parsed.errorMessage);
   }
 
   return {
-    url: body.url,
-    bytes: body.bytes || 0,
-    mimeType: body.mimeType || 'image/jpeg',
-    fileName: body.fileName || fileId,
+    url: parsed.data.url,
+    bytes: parsed.data.bytes || 0,
+    mimeType: parsed.data.mimeType || 'image/jpeg',
+    fileName: parsed.data.fileName || fileId,
   };
 }
 
@@ -433,28 +542,38 @@ export async function analyzeMachineSpecifications(
   },
   signal?: AbortSignal
 ): Promise<EquipmentAiAnalysis> {
-  const currentUser = auth.currentUser;
-  const tempToken = getTempStaffToken();
-  const bearerToken = currentUser ? await currentUser.getIdToken() : tempToken;
+  let bearerToken = await getActiveBearerToken(false);
   if (!bearerToken) {
     throw new Error('Please sign in as an Admin or Staff member to run AI specification detection.');
   }
 
-  const res = await fetch('/api/equipment/analyze', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${bearerToken}`,
-    },
-    body: JSON.stringify(input),
-    signal,
-  });
+  const sendAnalyze = (token: string) =>
+    fetch('/api/equipment/analyze', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(input),
+      signal,
+    });
 
-  const body = (await res.json().catch(() => ({}))) as EquipmentAiAnalysis & { error?: string };
-  if (!res.ok) {
-    throw new Error(body.error || 'Unable to analyze equipment specifications right now.');
+  let res = await sendAnalyze(bearerToken);
+  if (res.status === 401 && auth.currentUser) {
+    const refreshed = await getActiveBearerToken(true);
+    if (refreshed) {
+      res = await sendAnalyze(refreshed);
+    }
   }
-  return body;
+
+  const { data: body, errorMessage } = await parseApiResponse<EquipmentAiAnalysis & { error?: string }>(
+    res,
+    'Unable to analyze equipment specifications right now.'
+  );
+  if (!res.ok) {
+    throw new Error(errorMessage);
+  }
+  return body as EquipmentAiAnalysis;
 }
 
 export async function saveMachineAiReference(input: {
@@ -470,9 +589,7 @@ export async function saveMachineAiReference(input: {
   analyzedImage?: boolean;
 }): Promise<void> {
   try {
-    const currentUser = auth.currentUser;
-    const tempToken = getTempStaffToken();
-    const bearerToken = currentUser ? await currentUser.getIdToken() : tempToken;
+    const bearerToken = await getActiveBearerToken(false);
     if (!bearerToken) return;
 
     await fetch('/api/equipment/reference', {

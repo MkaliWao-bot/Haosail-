@@ -97,7 +97,6 @@ h1, h2, h3, h4, h5, h6, .font-display, .font-title {
       border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
       color 150ms cubic-bezier(0.16, 1, 0.3, 1),
       opacity 150ms cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform;
   }
 
   .btn-press:not(:disabled):active {
@@ -123,14 +122,12 @@ h1, h2, h3, h4, h5, h6, .font-display, .font-title {
     white-space: nowrap;
     transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
       opacity 180ms cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform, opacity;
   }
 
   .btn-nudge .btn-arrow,
   .btn-nudge-left .btn-arrow,
   .btn-nudge-tr .btn-arrow {
     transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform;
   }
 
   .btn-nudge:not(:disabled):hover .btn-arrow {

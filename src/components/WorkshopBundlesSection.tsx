@@ -134,6 +134,10 @@ export const WorkshopBundlesSection: React.FC<WorkshopBundlesSectionProps> = ({
                                     <img
                                       src={machine.image}
                                       alt={machine.name}
+                                      width={36}
+                                      height={36}
+                                      loading="lazy"
+                                      decoding="async"
                                       onError={() =>
                                         setFailedImages((prev) => ({ ...prev, [machine.id]: true }))
                                       }

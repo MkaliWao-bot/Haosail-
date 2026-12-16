@@ -32,7 +32,7 @@ service cloud.firestore {
     }
 
     function isBootstrappedAdmin() {
-      return isSignedIn() && request.auth.token.email == 'felitexcyber001@gmail.com';
+      return isSignedIn() && request.auth.token.email.lower() == 'felitexcyber001@gmail.com';
     }
 
     function isAdmin() {
@@ -152,6 +152,26 @@ service cloud.firestore {
         && data.updatedBy is string && data.updatedBy == request.auth.uid && isValidId(data.updatedBy)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: CatalogMedia (/catalogMedia/{mediaId})
+    function isValidCatalogMedia(data, mediaId) {
+      return data.keys().hasAll(['mediaId', 'mimeType', 'dataBase64', 'bytes', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['mediaId', 'mimeType', 'dataBase64', 'bytes', 'createdBy', 'createdAt'])
+        && data.mediaId is string
+        && data.mediaId == mediaId
+        && isOrderId(data.mediaId)
+        && data.mimeType in ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+        && data.dataBase64 is string
+        && data.dataBase64.size() >= 16
+        && data.dataBase64.size() <= 940000
+        && data.bytes is int
+        && data.bytes >= 12
+        && data.bytes <= 700000
+        && data.createdBy is string
+        && data.createdBy == request.auth.uid
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp;
     }
 
     // Validation Blueprint: UserAccount (/users/{userId})
@@ -284,6 +304,21 @@ service cloud.firestore {
         ]);
 
       allow delete: if isOrderId(productId) && isAdmin();
+    }
+
+    // Admin-Uploaded Compressed Machinery Images (read by ID for CDN media delivery; Admin-only create/delete)
+    match /catalogMedia/{mediaId} {
+      allow get: if isOrderId(mediaId);
+      allow list: if false;
+
+      allow create: if isOrderId(mediaId)
+        && isAdmin()
+        && isValidCatalogMedia(incoming(), mediaId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isOrderId(mediaId) && isAdmin();
     }
 
     // Staff Email Invitations (Root-admin issued; claimed atomically by verified invited email)

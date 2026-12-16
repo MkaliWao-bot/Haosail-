@@ -68,7 +68,7 @@ export const WhatsAppWidget: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="flex print:hidden fixed bottom-16 left-3 md:bottom-4 md:left-4 z-40 flex-col items-start gap-2"
+      className="flex print:hidden fixed bottom-16 right-3 md:bottom-4 md:right-4 z-40 flex-col items-end gap-2"
     >
       {isOpen && (
         <div

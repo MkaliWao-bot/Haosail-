@@ -1,7 +1,10 @@
 import fs from 'fs/promises';
 import path from 'path';
 
-const DATA_DIR = path.resolve(process.cwd(), 'server', '.data');
+const DATA_DIR =
+  process.env.VERCEL === '1'
+    ? '/tmp/haosail-data'
+    : path.resolve(process.cwd(), 'server', '.data');
 const TEMP_CATALOG_FILE = path.resolve(DATA_DIR, 'temp-catalog.json');
 
 async function ensureCatalogDir(): Promise<void> {

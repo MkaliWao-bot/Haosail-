@@ -220,4 +220,20 @@ export const DIRTY_DOZEN_PAYLOADS: DirtyDozenCase[] = [
     },
     expectedResult: 'PERMISSION_DENIED',
   },
+  {
+    id: 19,
+    name: 'Non-Admin Catalog Media Injection',
+    targetPath: '/catalogMedia/med_spoof_01',
+    operation: 'create',
+    uid: 'buyer_uid',
+    emailVerified: true,
+    payload: {
+      mediaId: 'med_spoof_01',
+      mimeType: 'image/jpeg',
+      dataBase64: 'a'.repeat(32),
+      bytes: 24,
+      createdBy: 'buyer_uid',
+    },
+    expectedResult: 'PERMISSION_DENIED',
+  },
 ];

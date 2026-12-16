@@ -220,7 +220,7 @@ function formatAuthError(error: unknown): string {
         typeof window !== 'undefined' && window.location.hostname
           ? window.location.hostname
           : 'this domain';
-      return `Sign-in blocked for "${currentHost}". Add "${currentHost}" in Firebase Console → Project "${firebaseConfig.projectId}" → Authentication → Settings → Authorized domains (or reload the preview if you just connected Firebase).`;
+      return `Google sign-in is blocked because "${currentHost}" is not yet in Firebase Authorized Domains for project "${firebaseConfig.projectId}". Add "${currentHost}" in Firebase Console → Authentication → Settings → Authorized domains, or sign in with Email & Password below.`;
     }
     case 'auth/operation-not-allowed':
       return `This sign-in method isn't enabled yet in Firebase Console for project "${firebaseConfig.projectId}". Enable it under Authentication → Sign-in method, or use Continue with Google.`;

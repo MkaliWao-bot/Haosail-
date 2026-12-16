@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
   limit,
   onSnapshot,
@@ -175,6 +176,36 @@ function sanitizeSafeImageUrl(raw: string): string {
     return '';
   }
   return trimmed;
+}
+
+function formatFirestoreWriteError(error: unknown, fallback: string): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code || '').toLowerCase()
+      : '';
+  const msg = error instanceof Error ? error.message : String(error || '');
+  const lowerMsg = msg.toLowerCase();
+
+  if (code.includes('permission-denied') || lowerMsg.includes('missing or insufficient permissions')) {
+    return 'Permission denied by Firestore rules. Verify your Administrator sign-in and email verification.';
+  }
+  if (code.includes('unauthenticated')) {
+    return 'Your sign-in session expired. Please sign in again before saving.';
+  }
+  if (code.includes('invalid-argument')) {
+    return 'One or more equipment fields exceed validation limits (check URL length, stock, or price).';
+  }
+  if (code.includes('resource-exhausted') || lowerMsg.includes('quota')) {
+    return 'Firestore quota limit reached. Check your Firebase billing plan or try again shortly.';
+  }
+  if (
+    code.includes('unavailable') ||
+    lowerMsg.includes('offline') ||
+    lowerMsg.includes('network')
+  ) {
+    return 'Unable to reach Firestore right now. Check your internet connection and try again.';
+  }
+  return msg ? `${fallback} (${msg})` : fallback;
 }
 
 function sanitizeCustomProductPayload(
@@ -455,12 +486,16 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
       });
       return { ok: true };
     } catch (error) {
+      const friendlyError = formatFirestoreWriteError(
+        error,
+        'Unable to save catalog override to Firestore.'
+      );
       try {
         handleFirestoreError(error, OperationType.WRITE, path);
       } catch {
-        return { ok: false, error: 'Unable to save catalog override to Firestore.' };
+        return { ok: false, error: friendlyError };
       }
-      return { ok: false, error: 'Unable to save catalog override.' };
+      return { ok: false, error: friendlyError };
     }
   };
 
@@ -509,12 +544,13 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
       await deleteDoc(doc(db, 'catalogOverrides', cleanId));
       return { ok: true };
     } catch (error) {
+      const friendlyError = formatFirestoreWriteError(error, 'Unable to clear catalog override.');
       try {
         handleFirestoreError(error, OperationType.DELETE, path);
       } catch {
-        return { ok: false, error: 'Unable to clear catalog override.' };
+        return { ok: false, error: friendlyError };
       }
-      return { ok: false, error: 'Unable to clear catalog override.' };
+      return { ok: false, error: friendlyError };
     }
   };
 
@@ -579,12 +615,16 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
       });
       return { ok: true, productId };
     } catch (error) {
+      const friendlyError = formatFirestoreWriteError(
+        error,
+        'Unable to add new machine to Firestore catalog.'
+      );
       try {
         handleFirestoreError(error, OperationType.CREATE, path);
       } catch {
-        return { ok: false, error: 'Unable to add new machine to Firestore catalog.' };
+        return { ok: false, error: friendlyError };
       }
-      return { ok: false, error: 'Unable to add new machine to Firestore catalog.' };
+      return { ok: false, error: friendlyError };
     }
   };
 
@@ -627,16 +667,20 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
       const { productId: _pid, ...updatableFields } = payload;
       await updateDoc(doc(db, 'catalogProducts', cleanId), {
         ...updatableFields,
+        ...(updatableFields.subCategory ? {} : { subCategory: deleteField() }),
+        ...(updatableFields.subCategoryLabel ? {} : { subCategoryLabel: deleteField() }),
+        ...(updatableFields.originalPriceKes ? {} : { originalPriceKes: deleteField() }),
         updatedAt: serverTimestamp(),
       });
       return { ok: true };
     } catch (error) {
+      const friendlyError = formatFirestoreWriteError(error, 'Unable to update machine details.');
       try {
         handleFirestoreError(error, OperationType.UPDATE, path);
       } catch {
-        return { ok: false, error: 'Unable to update machine details.' };
+        return { ok: false, error: friendlyError };
       }
-      return { ok: false, error: 'Unable to update machine details.' };
+      return { ok: false, error: friendlyError };
     }
   };
 
@@ -675,12 +719,16 @@ export const CatalogOverridesProvider: React.FC<{ children: React.ReactNode }> =
       }
       return { ok: true };
     } catch (error) {
+      const friendlyError = formatFirestoreWriteError(
+        error,
+        'Unable to remove machine from Firestore catalog.'
+      );
       try {
         handleFirestoreError(error, OperationType.DELETE, path);
       } catch {
-        return { ok: false, error: 'Unable to remove machine from Firestore catalog.' };
+        return { ok: false, error: friendlyError };
       }
-      return { ok: false, error: 'Unable to remove machine from Firestore catalog.' };
+      return { ok: false, error: friendlyError };
     }
   };
 
