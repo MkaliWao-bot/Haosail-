@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
-import firebaseConfig from '../firebase-applet-config.json';
+import { getFirebaseServerConfig } from './firebaseConfigServer';
 import { verifyFirebaseIdToken } from './orderService';
 import { verifyTempStaffBearerToken } from './staffAuthService';
 
@@ -55,8 +55,8 @@ export async function verifyAdminCaller(
   }
 
   const idToken = raw.slice('Bearer '.length).trim();
-  const dbId =
-    (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
+  const firebaseConfig = getFirebaseServerConfig();
+  const dbId = firebaseConfig.firestoreDatabaseId || '(default)';
   const docUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
     firebaseConfig.projectId
   )}/databases/${encodeURIComponent(dbId)}/documents/admins/${encodeURIComponent(verified.uid)}`;
@@ -138,8 +138,8 @@ export async function getCatalogMediaById(
     return null;
   }
 
-  const dbId =
-    (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
+  const firebaseConfig = getFirebaseServerConfig();
+  const dbId = firebaseConfig.firestoreDatabaseId || '(default)';
   const docUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
     firebaseConfig.projectId
   )}/databases/${encodeURIComponent(dbId)}/documents/catalogMedia/${encodeURIComponent(
@@ -200,8 +200,8 @@ async function saveMediaToFirestore(
   }
 
   const mediaId = `med_${Date.now().toString(36)}_${crypto.randomBytes(5).toString('hex')}`;
-  const dbId =
-    (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
+  const firebaseConfig = getFirebaseServerConfig();
+  const dbId = firebaseConfig.firestoreDatabaseId || '(default)';
   const commitUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
     firebaseConfig.projectId
   )}/databases/${encodeURIComponent(dbId)}/documents:commit`;

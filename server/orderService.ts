@@ -4,7 +4,7 @@ import {
   SERVER_SERVICE_FEES,
 } from './catalogManifest';
 import { sendTransactionalEmail, NotificationResult } from './notificationService';
-import firebaseConfig from '../firebase-applet-config.json';
+import { getFirebaseServerConfig } from './firebaseConfigServer';
 import { readTempCatalog } from './staffCatalogStore';
 
 interface CatalogOverrideRecord {
@@ -102,8 +102,8 @@ async function runFirestoreCollectionQuery(
     >
   >
 > {
-  const dbId =
-    (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
+  const firebaseConfig = getFirebaseServerConfig();
+  const dbId = firebaseConfig.firestoreDatabaseId || '(default)';
   const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
     firebaseConfig.projectId
   )}/databases/${encodeURIComponent(dbId)}/documents:runQuery?key=${encodeURIComponent(
@@ -244,6 +244,7 @@ export async function verifyFirebaseIdToken(
   if (!idToken || idToken.length > 4096) return null;
 
   try {
+    const firebaseConfig = getFirebaseServerConfig();
     const res = await fetch(
       `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(
         firebaseConfig.apiKey

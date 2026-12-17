@@ -1,5 +1,5 @@
 import type { Request } from 'express';
-import firebaseConfig from '../firebase-applet-config.json';
+import { getFirebaseServerConfig } from './firebaseConfigServer';
 import {
   SERVER_CATALOG_ITEMS,
   SERVER_COUNTY_HUBS,
@@ -89,8 +89,8 @@ function parseNumberField(f: FirestoreFieldValue | undefined): number | undefine
 }
 
 async function runPublicCollectionQuery(collectionId: string): Promise<Array<Record<string, FirestoreFieldValue>>> {
-  const dbId =
-    (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId || '(default)';
+  const firebaseConfig = getFirebaseServerConfig();
+  const dbId = firebaseConfig.firestoreDatabaseId || '(default)';
   const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
     firebaseConfig.projectId
   )}/databases/${encodeURIComponent(dbId)}/documents:runQuery?key=${encodeURIComponent(
